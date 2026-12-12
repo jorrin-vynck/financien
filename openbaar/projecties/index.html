@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="nl">
+<head><meta name="robots" content="noindex, nofollow"><script>window.SITE_MODE = true; window.PUBLIC = true;</script><link rel="icon" type="image/png" sizes="64x64" href="/financien/favicon.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="/financien/favicon-32.png?v=2"><link rel="shortcut icon" href="/financien/favicon.png?v=2"><link rel="apple-touch-icon" href="/financien/apple-touch-icon.png?v=2">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Projecties</title>
+<style>
+.cols { display: flex; flex-direction: column; gap: var(--gap); }
+@media (min-width: 900px) { .cols { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: start; gap: var(--gap); } }
+.col { display: flex; flex-direction: column; gap: var(--gap); }
+#hero { padding: var(--sp2) 0 var(--sp2); }
+.hlabel { color: var(--muted); font-size: 14px; font-weight: 500; min-height: 20px; }
+.hval { font-size: 40px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; margin: 2px 0 4px; }
+.hsub { font-size: 14px; color: var(--text-2); min-height: 20px; }
+.hsub b { font-weight: 650; }
+#mc { margin: var(--sp4) 0 var(--sp3); }
+.lgd { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); }
+.lgd i { display: inline-block; width: 14px; height: 0; border-top: 2px solid; vertical-align: 3px; margin-right: 5px; }
+.lgd i.bd { height: 9px; border: 0; border-radius: 3px; vertical-align: -1px; }
+#hor { display: flex; width: 100%; } #hor button { flex: 1; }
+.ctl { display: grid; gap: var(--sp4); }
+.ctl .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ctl .lbl { font-weight: 600; }
+.ctl input[type=range] { width: 100%; accent-color: var(--accent); margin: 4px 0 0; }
+.ctl input[type=number] { width: 104px; text-align: right; }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
+.switch input { appearance: none; -webkit-appearance: none; width: 46px; height: 28px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--border); position: relative; cursor: pointer; flex: none; padding: 0; }
+.switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 99px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: left .15s; }
+.switch input:checked { background: var(--pos); border-color: var(--pos); } .switch input:checked::after { left: 20px; }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: var(--sp3); font-size: 15px; }
+.kv > div:nth-child(even) { text-align: right; font-weight: 600; white-space: nowrap; }
+.hnote { font-size: 13px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+table td, table th { padding: 9px 6px; } table td:first-child, table th:first-child { padding-left: 0; } table td:last-child, table th:last-child { padding-right: 0; }
+</style>
+<meta name="theme-color" content="#f2f2f6" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><script>window.PAGE = "proj";</script><style>/* Gedeeld thema voor elke pagina (overzicht, beleggen, projecties, boodschappen, beheer).
+   Mobiel eerst: tabbalk onderaan op gsm, bovenaan op computer. Licht en donker volgen het toestel. */
+:root {
+  color-scheme: light;
+  --bg: #f2f2f6; --surface: #ffffff; --surface-2: #f5f5f8; --border: #e5e5ea; --card: #ffffff;
+  --text: #0c0c10; --text-2: #4d4d57; --muted: #8a8a94; --grid: #ececf1; --hover: rgba(0,0,0,.04);
+  --accent: #5b5bd6; --accent-soft: rgba(91,91,214,.12);
+  --pos: #0f9f5a; --neg: #e5484d; --pos-soft: rgba(15,159,90,.12); --neg-soft: rgba(229,72,77,.12);
+  --in: #0f9f5a; --out: #e5484d; --ref: #9a9aa4;
+  --s1: #5b5bd6; --s2: #f59e0b; --s3: #10b981; --s4: #ec4899; --s1-fill: rgba(91,91,214,.12);
+  --p1: #5b5bd6; --p2: #f59e0b; --p3: #10b981; --p4: #ec4899;
+  --amber: #f59e0b; --org: #f97316; --cyan: #0ea5e9; --yl: #5b5bd6;
+  --revolut: #000000; --revolut-fg: #ffffff; --ing: #ff6200; --crelan: #3fa535;
+  --shadow: 0 1px 2px rgba(0,0,0,.04);
+  --radius: 20px; --tabbar: 64px;
+  /* spatiëring: altijd een van deze stappen */
+  --sp1: 4px; --sp2: 8px; --sp3: 12px; --sp4: 16px; --sp5: 24px; --sp6: 32px;
+  --pad: var(--sp4); --gap: var(--sp4);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #000000; --surface: #111114; --surface-2: #1a1a1f; --border: #26262d; --card: #111114;
+    --text: #f4f4f6; --text-2: #b4b4be; --muted: #7d7d89; --grid: #202027; --hover: rgba(255,255,255,.05);
+    --accent: #8b8cff; --accent-soft: rgba(139,140,255,.16);
+    --pos: #2fd075; --neg: #ff5c61; --pos-soft: rgba(47,208,117,.14); --neg-soft: rgba(255,92,97,.14);
+    --in: #2fd075; --out: #ff5c61; --ref: #8a8a96;
+    --s1: #8b8cff; --s2: #fbbf24; --s3: #34d399; --s4: #f472b6; --s1-fill: rgba(139,140,255,.16);
+    --p1: #8b8cff; --p2: #fbbf24; --p3: #34d399; --p4: #f472b6;
+    --amber: #fbbf24; --org: #fb923c; --cyan: #38bdf8; --yl: #8b8cff;
+    --revolut: #000000; --revolut-fg: #ffffff; --ing: #ff6200; --crelan: #3fa535;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg) !important; color: var(--text) !important;
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif !important;
+  -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1080px !important; margin: 0 auto; padding: var(--sp2) var(--sp4) calc(var(--tabbar) + var(--sp6) + env(safe-area-inset-bottom)) !important; }
+@media (min-width: 900px) { :root { --pad: var(--sp5); --gap: var(--sp5); } .wrap { padding-left: var(--sp5) !important; padding-right: var(--sp5) !important; } }
+body > .wrap > header, .wrap > header { display: none !important; }
+h1 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; margin: 0; }
+h2 { font-size: 17px !important; font-weight: 650 !important; letter-spacing: -.01em; margin: 0 0 var(--sp3) !important; color: var(--text) !important; text-transform: none !important; }
+h3 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+a { color: var(--accent); text-decoration: none; }
+.sub, .note, .label, .src { color: var(--muted) !important; font-size: 13px; }
+.pos, .up, .g { color: var(--pos) !important; } .neg, .dn, .r { color: var(--neg) !important; }
+.card { background: var(--surface) !important; border: 0 !important; border-radius: var(--radius) !important; box-shadow: var(--shadow) !important; padding: var(--pad) !important; }
+.section { margin-top: var(--gap) !important; }
+.grid { gap: var(--gap) !important; }
+.row2 { margin-top: 12px !important; }
+.tile .label { font-size: 13px; } .tile .value { font-size: 22px; font-weight: 650; letter-spacing: -.01em; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+th { text-align: left; color: var(--muted) !important; font-weight: 500; font-size: 12.5px; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+td { padding: 10px 8px; border-bottom: 1px solid var(--grid); }
+tbody tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+@media (max-width: 600px) { .hide-s { display: none !important; } }
+input, select, textarea { font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+input[type=search] { -webkit-appearance: none; appearance: none; }
+button { font: inherit; cursor: pointer; }
+.btn { font: inherit; font-size: 14px; font-weight: 600; border: 0; background: var(--text); color: var(--bg); border-radius: 999px; padding: 9px 16px; cursor: pointer; }
+.btn.soft { background: var(--surface-2); color: var(--text); }
+.btn:disabled, button:disabled { opacity: .45; cursor: default; }
+.chip, .tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; border-radius: 999px; padding: 3px 10px; background: var(--surface-2); color: var(--text-2); border: 0; }
+/* gesegmenteerde knoppen (perioden, filters) */
+.seg, .seg-toggle, .ranges { display: inline-flex; gap: 2px; padding: 3px; background: var(--surface-2); border-radius: 999px; border: 0 !important; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.seg::-webkit-scrollbar, .ranges::-webkit-scrollbar { display: none; }
+.seg button, .seg-toggle button, .ranges button { font: inherit; font-size: 13px; font-weight: 600; border: 0 !important; background: transparent !important; color: var(--muted) !important;
+  padding: 6px 12px !important; border-radius: 999px !important; white-space: nowrap; min-height: 32px; }
+.seg button.on, .seg-toggle button.on, .ranges button.on { background: var(--surface) !important; color: var(--text) !important; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .seg button.on, :root:not([data-theme="light"]) .ranges button.on, :root:not([data-theme="light"]) .seg-toggle button.on { background: #2a2a31 !important; } }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--text-2); }
+svg text { fill: var(--muted); font-size: 11px; font-family: inherit; }
+svg { touch-action: pan-y; }
+details summary { cursor: pointer; color: var(--accent); font-weight: 600; list-style: none; }
+details summary::-webkit-details-marker { display: none; }
+::selection { background: var(--accent-soft); }
+
+/* ---------- bovenbalk + tabbalk ---------- */
+.appbar { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px); padding-top: env(safe-area-inset-top); }
+.appbar .in { max-width: 1080px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 16px; min-height: 56px; }
+.appbar h1 { font-size: 24px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.appbar .acts { display: flex; gap: 6px; }
+.iconbtn { width: 40px; height: 40px; border-radius: 999px; border: 0; background: var(--surface); color: var(--text); display: grid; place-items: center; cursor: pointer; padding: 0; box-shadow: var(--shadow); }
+.iconbtn svg { width: 20px; height: 20px; touch-action: manipulation; }
+.iconbtn.on { background: var(--text); color: var(--bg); }
+.iconbtn.spin svg { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; justify-content: space-around;
+  background: color-mix(in srgb, var(--surface) 88%, transparent); -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px);
+  border-top: 1px solid var(--border); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+.tabs a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--muted); font-size: 10.5px; font-weight: 600; text-decoration: none; padding: 4px 0; min-height: 48px; justify-content: center; }
+.tabs a svg { width: 24px; height: 24px; }
+.tabs a.on { color: var(--text); }
+@media (min-width: 900px) {
+  :root { --tabbar: 0px; }
+  .tabs { position: static; background: transparent; border: 0; padding: 0; backdrop-filter: none; -webkit-backdrop-filter: none; justify-content: flex-end; gap: 4px; flex: none; }
+  .tabs a { flex: none; flex-direction: row; gap: 6px; font-size: 14px; padding: 8px 12px; border-radius: 999px; min-height: 0; }
+  .tabs a svg { width: 18px; height: 18px; }
+  .tabs a.on { background: var(--surface); box-shadow: var(--shadow); }
+  .appbar h1 { font-size: 22px; }
+}
+
+/* ---------- bedragen verbergen ---------- */
+html.priv .pm { letter-spacing: .02em; }
+
+/* ---------- melding ---------- */
+.toast { position: fixed; left: 50%; bottom: calc(var(--tabbar) + 20px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--text); color: var(--bg);
+  padding: 10px 16px; border-radius: 14px; z-index: 99; font-size: 14px; font-weight: 500; max-width: calc(100vw - 32px); box-shadow: 0 8px 30px rgba(0,0,0,.25); }
+.toast.err { background: var(--neg); color: #fff; }
+
+/* ---------- onderblad (gsm) / venster (computer) ---------- */
+.sheet-bg { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.45); opacity: 0; transition: opacity .2s; }
+.sheet-bg.open { opacity: 1; }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 91; background: var(--surface); border-radius: 22px 22px 0 0; max-height: 88vh; overflow: auto;
+  padding: 8px 18px calc(22px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform .25s cubic-bezier(.2,.8,.2,1); overscroll-behavior: contain; }
+.sheet.open { transform: none; }
+.sheet .grab { width: 40px; height: 5px; border-radius: 9px; background: var(--border); margin: 0 auto 12px; }
+.sheet h3 { font-size: 18px; margin: 0 0 4px; }
+.sheet .srow { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; } .sheet .srow > * { flex: 1; min-width: 0; }
+.sheet .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.sheet .opt { padding: 10px 12px; border-radius: 12px; background: var(--surface-2); cursor: pointer; font-size: 14px; }
+.sheet .opt.on { background: var(--text); color: var(--bg); }
+.sheet label { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--text-2); margin-top: 10px; }
+.sheet .close { position: absolute; right: 14px; top: 12px; }
+@media (min-width: 700px) {
+  .sheet { left: 50%; right: auto; bottom: auto; top: 50%; width: 460px; border-radius: 22px; transform: translate(-50%, -46%); opacity: 0; transition: transform .2s, opacity .2s; padding-bottom: 22px; }
+  .sheet.open { transform: translate(-50%, -50%); opacity: 1; }
+  .sheet .grab { display: none; }
+}
+
+/* ---------- klein venster naast een element (oude pagina's) ---------- */
+.pop { position: fixed; z-index: 80; background: var(--surface); border-radius: 14px; padding: 12px; min-width: 240px; max-width: calc(100vw - 20px); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+.pop h4 { margin: 0 0 8px; font-size: 14px; }
+.pop .row { display: flex; gap: 6px; margin: 6px 0; align-items: center; flex-wrap: wrap; } .pop .row > * { flex: 1; }
+.pop .opts { max-height: 260px; overflow: auto; }
+.pop .opt { padding: 7px 10px; cursor: pointer; border-radius: 8px; } .pop .opt:hover, .pop .opt.on { background: var(--surface-2); }
+.pop .muted { color: var(--muted); font-size: 12.5px; }
+
+/* ---------- tooltip van oudere grafieken: op een aanraakscherm boven je vinger ---------- */
+#tip, .tip { background: var(--text) !important; color: var(--bg) !important; border: 0 !important; border-radius: 10px !important; padding: 7px 10px !important; font-size: 12.5px !important; line-height: 1.45; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+#tip .sub, .tip .sub { color: inherit !important; opacity: .7; }
+html.touch #tip { transform: translate(-40%, calc(-100% - 46px)); }
+
+/* ---------- gedeelde grafiek met slepen ---------- */
+.fchart { position: relative; user-select: none; -webkit-user-select: none; touch-action: pan-y; cursor: crosshair; }
+.fchart svg { display: block; width: 100%; overflow: visible; }
+.fchart .flabel { position: absolute; top: 0; transform: translateX(-50%); font-size: 12px; color: var(--muted); white-space: nowrap; pointer-events: none; font-weight: 500; }
+
+/* ---------- lijsten in apps-stijl ---------- */
+.list { display: flex; flex-direction: column; }
+.li { display: flex; align-items: center; gap: var(--sp3); padding: var(--sp2) 0; min-height: 56px; cursor: pointer; border-radius: 12px; }
+.li .av { flex: none; width: 40px; height: 40px; border-radius: 999px; display: grid; place-items: center; font-size: 17px; font-weight: 700; background: var(--surface-2); color: var(--text-2); }
+.li .mid { flex: 1; min-width: 0; }
+.li .t { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.li .s { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.li .end { text-align: right; font-weight: 600; white-space: nowrap; font-size: 15px; }
+.li .end .s { font-weight: 500; }
+@media (hover: hover) { .li:hover { background: var(--hover); box-shadow: -8px 0 0 var(--hover), 8px 0 0 var(--hover); } }
+
+/* oude terminalkleuren in kleine stukjes tekst */
+.a { color: var(--amber); } .c { color: var(--cyan); } .m { color: var(--muted); } .y { color: var(--accent); }
+.alert { background: var(--surface) !important; border-radius: var(--radius) !important; border: 0 !important; padding: 14px 16px !important; margin-bottom: 12px !important; box-shadow: inset 3px 0 0 var(--neg); }
+#logout { position: static !important; }
+
+[hidden] { display: none !important; }
+
+/* =====================================================================
+   ASCII-STIJL (aan via de schakelaar op het inlogscherm of in Beheer)
+   Tekstbord-look: geen vakken of kaders, knoppen zijn [links], secties gescheiden door lijnen.
+   Zelfde indeling, spatiëring en grafieken.
+   ===================================================================== */
+html.ascii {
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --pix: "Silkscreen", "IBM Plex Mono", ui-monospace, monospace;  /* vierkante pixelcijfers */
+  --frame: color-mix(in srgb, var(--text) 28%, transparent);
+  --link: var(--accent);
+}
+html.ascii body { font-family: var(--mono) !important; font-size: 14px !important; letter-spacing: -.01em; }
+html.ascii *, html.ascii *::before, html.ascii *::after { border-radius: 0 !important; }
+html.ascii ::selection { background: var(--accent); color: var(--bg); }
+html.ascii input, html.ascii select, html.ascii textarea, html.ascii button { font-family: var(--mono) !important; }
+
+/* geen vakken: kaarten zonder achtergrond, gescheiden door een stippellijn */
+html.ascii .card { background: transparent !important; box-shadow: none !important; border-top: 1px dashed var(--frame) !important; }
+html.ascii :is(.tile3, .stats > div, .mstats > div, .facts > div, .nut) { background: transparent !important; box-shadow: none !important; }
+html.ascii .li .av { background: transparent; }
+
+/* titels als citaatlinks */
+html.ascii h2 { text-transform: uppercase !important; letter-spacing: .04em; font-size: 15px !important; }
+html.ascii h2::before { content: ">> "; color: var(--accent); white-space: pre; }
+html.ascii .card h2 { justify-content: flex-start !important; } html.ascii .card h2 > :last-child { margin-left: auto; }
+html.ascii .appbar h1 { font-family: var(--pix); font-weight: 400; font-size: 24px; text-transform: uppercase; letter-spacing: .02em; line-height: 1; text-shadow: 0 0 10px color-mix(in srgb, var(--text) 35%, transparent); }
+html.ascii .appbar h1::after { content: "_"; margin-left: 2px; animation: ablink 1s steps(1) infinite; color: var(--accent); }
+@keyframes ablink { 50% { opacity: 0; } }
+html.ascii .appbar { background: var(--bg); border-bottom: 1px dashed var(--frame); }
+
+/* grote getallen in pixelletters */
+html.ascii :is(.hval, .bbig, .sbig, .big, .readout .big, .acc .at, .stats .v, .tile3 .v) {
+  font-family: var(--pix) !important; font-weight: 400 !important; letter-spacing: 0 !important; line-height: 1.1 !important;
+  text-shadow: 0 0 10px color-mix(in srgb, currentColor 40%, transparent); }
+html.ascii .hval { font-size: 38px; } html.ascii .bbig { font-size: 28px; } html.ascii .sbig { font-size: 30px; }
+html.ascii :is(.big, .readout .big) { font-size: 26px; } html.ascii .acc .at { font-size: 19px; }
+html.ascii .stats .v { font-size: 20px; } html.ascii .tile3 .v { font-size: 20px; white-space: nowrap; }
+html.ascii :is(.dhead, .grp, .tile3 .l, .stats .l, .hlabel, .l) { text-transform: uppercase; letter-spacing: .05em; }
+
+/* knoppen = [links] */
+html.ascii :is(.seg, .seg-toggle, .ranges) { background: transparent !important; outline: 0; box-shadow: none; }
+:root.ascii:not(.x) :is(.seg, .seg-toggle, .ranges) button, html.ascii :is(.btn, .addbtn, .fchip, .opt, .tile3) {
+  background: transparent !important; color: var(--link) !important; box-shadow: none !important; outline: 0 !important; border: 0 !important; text-transform: uppercase; letter-spacing: .03em; }
+:root.ascii:not(.x) :is(.seg, .seg-toggle, .ranges) button::before, html.ascii :is(.btn, .addbtn, .fchip)::before { content: "["; color: var(--muted); }
+:root.ascii:not(.x) :is(.seg, .seg-toggle, .ranges) button::after, html.ascii :is(.btn, .addbtn, .fchip)::after { content: "]"; color: var(--muted); }
+:root.ascii:not(.x) :is(.seg, .seg-toggle, .ranges) button.on, html.ascii :is(.fchip.on, .sheet .opt.on) {
+  background: transparent !important; color: var(--text) !important; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-shadow: 0 0 8px color-mix(in srgb, var(--text) 40%, transparent); }
+html.ascii :is(button, a, .li, .acc, .opt):hover { text-decoration: underline; text-underline-offset: 3px; }
+html.ascii .tile3 { color: var(--text) !important; text-transform: none; }
+html.ascii .tile3:hover { text-decoration: none; } html.ascii .tile3:hover .l { text-decoration: underline; }
+html.ascii .iconbtn { background: transparent; box-shadow: none; outline: 0; color: var(--link); width: auto; padding: 0 6px; }
+html.ascii .iconbtn::before { content: "["; color: var(--muted); font: 16px var(--mono); } html.ascii .iconbtn::after { content: "]"; color: var(--muted); font: 16px var(--mono); }
+html.ascii .iconbtn { display: inline-flex; align-items: center; gap: 2px; }
+html.ascii .sheet .opt { padding: 6px 0; }
+
+/* invoervelden: enkel een onderlijn */
+html.ascii input:not([type=checkbox]):not([type=range]), html.ascii select, html.ascii textarea {
+  background: transparent !important; border: 0 !important; border-bottom: 1px dashed var(--frame) !important; caret-color: var(--accent); }
+
+/* status: gekleurde tekst tussen haakjes */
+html.ascii .pill { background: transparent !important; outline: 0; text-transform: uppercase; letter-spacing: 0; padding: 0 !important; font-size: 12px; }
+html.ascii .pill::before { content: "["; } html.ascii .pill::after { content: "]"; }
+
+/* rekeningen: tekstregels met puntjes, in de kleur van de bank */
+html.ascii .acc { background: transparent !important; box-shadow: none !important; padding-left: 0; padding-right: 0; border-bottom: 1px dashed var(--frame); }
+html.ascii .acc.rev { color: var(--text) !important; } html.ascii .acc.ing { color: var(--ing); } html.ascii .acc.cre { color: var(--crelan); } html.ascii .acc.bel { color: #4d8bf0; }
+html.ascii .acc .an, html.ascii .acc .al div span:first-child { overflow: hidden; white-space: nowrap; }
+html.ascii .acc .an::after, html.ascii .acc .al div span:first-child::after { content: " ................................................................"; opacity: .45; }
+html.ascii .acc .al { border-top: 0; opacity: 1; color: var(--text-2); }
+html.ascii .acc .al div { justify-content: flex-start; } html.ascii .acc .al div span:first-child { flex: 1 1 0; min-width: 0; } html.ascii .acc .al div span:last-child { flex: none; }
+html.ascii .acc .an { min-width: 0; }
+
+/* balkjes worden blokjes ▮▮▮ (grafieken blijven zoals ze zijn) */
+html.ascii :is(.pbar, .bbar, .cb, .share, .bar, .alloc, .mac, .sbar, .pbar3) > :is(i, span, div) {
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px); mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px); }
+
+/* tabbalk: [LINKS] */
+html.ascii .tabs { border-top: 1px dashed var(--frame); background: var(--bg) !important; backdrop-filter: none; }
+html.ascii .tabs a { color: var(--link) !important; }
+html.ascii .tabs a span { text-transform: uppercase; letter-spacing: .04em; }
+html.ascii .tabs a.on { color: var(--text) !important; }
+html.ascii .tabs a.on span::before { content: ">"; color: var(--accent); } html.ascii .tabs a.on span::after { content: "<"; color: var(--accent); }
+@media (min-width: 900px) { html.ascii .tabs { border-top: 0; } html.ascii .tabs a.on { background: transparent; box-shadow: none; } }
+
+/* onderblad, melding */
+html.ascii .sheet { box-shadow: none !important; border-top: 1px dashed var(--frame); }
+html.ascii .sheet .grab { background: none; height: auto; width: auto; text-align: center; color: var(--muted); font: 12px/1 var(--mono); }
+html.ascii .sheet .grab::before { content: "═══════"; }
+html.ascii .toast { font-family: var(--mono); box-shadow: none; }
+html.ascii .toast::before { content: "> "; }
+
+/* CRT: dunne scanlijnen over alles */
+html.ascii body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 300;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 1px, transparent 1px 3px); }
+
+/* effecten bij tikken */
+html.ascii .a-hit { animation: ahit .16s steps(2) 1; }
+@keyframes ahit { 0% { filter: invert(1) contrast(1.3); } 100% { filter: none; } }
+.a-spark { position: fixed; z-index: 400; pointer-events: none; font: 600 14px/1 "IBM Plex Mono", ui-monospace, monospace; color: var(--accent);
+  transition: transform .45s cubic-bezier(.2,.7,.3,1), opacity .45s; text-shadow: 0 0 6px currentColor; }
+@media (prefers-reduced-motion: reduce) { html.ascii .a-hit, html.ascii .appbar h1::after { animation: none; } }
+html.ascii .acc { overflow: hidden; min-width: 0; } html.ascii .acc .al { min-width: 0; } html.ascii .acc .al div { min-width: 0; }
+:root.ascii:not(.x) :is(.seg, .seg-toggle, .ranges) button { padding-left: 4px !important; padding-right: 4px !important; }
+html.ascii .card h2 .sub { font-size: 12px; text-transform: none; }
+</style><script>// Gedeeld thema: bovenbalk + tabbalk, bedragen verbergen, server-API, onderbladen en grafieken waarop je kan slepen.
+(() => {
+  const TAILNET = "https://servermad.tailf0e9e1.ts.net";
+  const onServer = !window.SITE_MODE && location.protocol.startsWith("http") && !location.hostname.endsWith("github.io");
+  const snap = location.protocol === "file:";  // openbare momentopname wordt uit een bestand opgebouwd
+  const pub = snap || !!window.PUBLIC || location.pathname.includes("/openbaar/");
+  const ghBase = snap ? "/financien/" : (() => { const p = location.pathname, i = p.indexOf("/financien/"); return i >= 0 ? p.slice(0, i + 11) : "/"; })();
+  const base = onServer ? "/" : ghBase + (pub ? "openbaar/" : "");
+  const I = {
+    dash: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    bel: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
+    proj: '<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>',
+    bood: '<circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/><path d="M2 3h3l2.6 12.2h11.2L21.5 7H6"/>',
+    beheer: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+    kaart: '<path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
+    bots: '<rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M9 13v2M15 13v2"/><circle cx="12" cy="3.5" r="1"/>',
+    eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    eyeoff: '<path d="M2 12s3.6-7 10-7c2 0 3.8.7 5.2 1.6M22 12s-3.6 7-10 7c-2 0-3.8-.7-5.2-1.6"/><path d="M3 3l18 18"/>',
+    refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    out: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M10 17l5-5-5-5M15 12H3"/>',
+  };
+  const svgI = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+  const PAGES = [["dash", "Overzicht", ""], ["bel", "Beleggen", "beleggingen"], ["bood", "Boodschappen", "boodschappen"], ["kaart", "Kaart", "kaart"], ["bots", "Bots", "bots"], ["beheer", "Beheer", "beheer"]];  // toekomst zit nu in Beleggen
+  const TITLES = { dash: "Overzicht", bel: "Beleggingen", proj: "Toekomst", bood: "Boodschappen", kaart: "Kaart", bots: "Tradingbots", beheer: "Beheer" };
+  const href = p => p === "beheer" ? (onServer ? "/beheer" : base + "beheer/") : base + (p ? (onServer ? p : p + "/") : "");  // Beheer staat nu ook op de online site
+  window.FIN = window.FIN || {};
+
+  // ---------- ASCII-stijl: zelfde app, andere letters en effecten (voorkeur op dit toestel) ----------
+  const FONTS = "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Silkscreen&display=swap";
+  const loadFonts = () => { if (document.getElementById("asciiFonts")) return;
+    const l = document.createElement("link"); l.id = "asciiFonts"; l.rel = "stylesheet"; l.href = FONTS; document.head.appendChild(l); };
+  FIN.ascii = () => document.documentElement.classList.contains("ascii");
+  FIN.setStyle = on => { document.documentElement.classList.toggle("ascii", on); try { localStorage.setItem("fin_style", on ? "ascii" : "normaal"); } catch (e) {}
+    if (on) { loadFonts(); setTimeout(decodeAll, 50); } };
+  // stijl meegegeven in de link (Beheer draait op een ander adres, dat de keuze anders niet kent)
+  try { const st = new URLSearchParams(location.search).get("stijl");
+    if (st === "ascii" || st === "normaal") { localStorage.setItem("fin_style", st);
+      const u = new URL(location.href); u.searchParams.delete("stijl"); history.replaceState(null, "", u.pathname + u.search + u.hash); } } catch (e) {}
+  let styleOn = false; try { styleOn = localStorage.getItem("fin_style") === "ascii"; } catch (e) {}  // normale stijl is de standaard
+  if (styleOn) { document.documentElement.classList.add("ascii"); loadFonts(); }
+
+  // grote getallen "ontcijferen" bij het openen
+  const GLYPHS = "0123456789#%&$@*+=?";
+  function decode(el) {
+    const nodes = []; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (/\d/.test(n.nodeValue)) nodes.push([n, n.nodeValue]);
+    if (!nodes.length) return; const t0 = performance.now(), D = 520;
+    const step = t => { const k = Math.min(1, (t - t0) / D);
+      for (const [nd, fin] of nodes) { if (!nd.isConnected) continue; let i = 0;
+        nd.nodeValue = fin.replace(/\d/g, ch => (i++ / 12 < k * 1.15 ? ch : GLYPHS[Math.random() * GLYPHS.length | 0])); }
+      if (k < 1) requestAnimationFrame(step); else for (const [nd, fin] of nodes) if (nd.isConnected) nd.nodeValue = fin; };
+    requestAnimationFrame(step);
+  }
+  function decodeAll() { if (!FIN.ascii() || document.documentElement.classList.contains("priv") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.querySelectorAll(".hval, .bbig, .acc .at, .stats .v, .tile3 .v, .readout .big, #nutri .big").forEach(decode); }
+  addEventListener("load", () => setTimeout(decodeAll, 80));
+
+  // tikken: kort omgekeerd oplichten + ASCII-vonken
+  const SPARK = ["*", "+", "·", "×", "#", "░", "▒", "/"];
+  document.addEventListener("pointerdown", e => {
+    if (!FIN.ascii() || e.button > 0) return;
+    const hit = e.target.closest && e.target.closest("button, a, .li, .acc, .tile3, .pot, .opt, input[type=range]");
+    if (hit && !hit.closest(".fchart")) { hit.classList.remove("a-hit"); void hit.offsetWidth; hit.classList.add("a-hit"); setTimeout(() => hit.classList.remove("a-hit"), 200); }
+    if (e.target.closest && e.target.closest(".fchart")) return;  // in een grafiek: enkel slepen, geen vonken
+    for (let i = 0; i < 7; i++) {
+      const sp = document.createElement("span"); sp.className = "a-spark"; sp.textContent = SPARK[Math.random() * SPARK.length | 0];
+      sp.style.left = e.clientX - 4 + "px"; sp.style.top = e.clientY - 7 + "px"; document.body.appendChild(sp);
+      const ang = Math.random() * Math.PI * 2, dist = 18 + Math.random() * 26;
+      requestAnimationFrame(() => { sp.style.transform = `translate(${Math.cos(ang) * dist}px, ${Math.sin(ang) * dist}px) rotate(${(Math.random() - .5) * 90}deg)`; sp.style.opacity = "0"; });
+      setTimeout(() => sp.remove(), 480);
+    }
+  }, { passive: true, capture: true });
+  FIN.onServer = onServer; FIN.public = pub; FIN.canEdit = !pub;
+  FIN.apiBase = onServer ? "" : TAILNET;
+  FIN.icon = svgI;
+  FIN.href = k => { const p = PAGES.find(x => x[0] === k); return p ? href(p[2] === "beheer" ? "beheer" : p[2]) : "#"; };
+
+  // ---------- opmaak ----------
+  FIN.eur = (v, d = 0) => (v < 0 ? "−" : "") + "€" + Math.abs(v).toLocaleString("nl-BE", { minimumFractionDigits: d, maximumFractionDigits: d });
+  FIN.signed = (v, d = 0) => (v >= 0 ? "+" : "−") + "€" + Math.abs(v).toLocaleString("nl-BE", { minimumFractionDigits: d, maximumFractionDigits: d });
+  FIN.pct = v => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toLocaleString("nl-BE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
+  FIN.esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // ---------- bedragen verbergen ----------
+  const EURO = /([−+\-]?\s?€\s?)(\d[\d.  ]*(?:,\d+)?)/g;
+  const orig = new Map();
+  const maskNode = n => {
+    const t = n.nodeValue; if (!t || !t.includes("€") || !/€\s?\d/.test(t)) return;
+    if (!orig.has(n)) orig.set(n, t);
+    n.nodeValue = t.replace(EURO, (m, pre, num) => pre + (pub ? "•••" : num.replace(/\d/g, "•")));  // openbaar: ook de grootte verbergen
+  };
+  const walk = root => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) maskNode(n); };
+  let mo = null;
+  FIN.setPriv = on => {
+    document.documentElement.classList.toggle("priv", on);
+    if (!pub) try { localStorage.setItem("fin_priv", on ? "1" : "0"); } catch (e) {}
+    const b = document.getElementById("privBtn"); if (b) { b.innerHTML = svgI(on ? "eyeoff" : "eye"); b.title = on ? "Bedragen tonen" : "Bedragen verbergen"; }
+    if (on) { walk(document.body);
+      mo = mo || new MutationObserver(ms => { for (const m of ms) { if (m.type === "characterData") maskNode(m.target); else m.addedNodes.forEach(x => x.nodeType === 3 ? maskNode(x) : x.nodeType === 1 && walk(x)); } });
+      mo.observe(document.body, { subtree: true, childList: true, characterData: true });
+    } else { if (mo) mo.disconnect(); for (const [n, t] of orig) if (n.isConnected && /•/.test(n.nodeValue)) n.nodeValue = t; orig.clear(); }
+  };
+
+  // ---------- melding ----------
+  FIN.toast = (msg, err = false, ms = 3000) => {
+    document.querySelectorAll(".toast").forEach(t => t.remove());
+    const t = document.createElement("div"); t.className = "toast" + (err ? " err" : ""); t.textContent = msg;
+    document.body.appendChild(t); setTimeout(() => t.remove(), ms);
+  };
+
+  // ---------- server-API (beheer-acties) ----------
+  FIN.api = async (action, args = {}) => {
+    let r;
+    try { r = await fetch(FIN.apiBase + "/api/beheer", { method: "POST", headers: { "X-Dashboard": "1", "Content-Type": "application/json" }, body: JSON.stringify({ action, args }) }); }
+    catch (e) { throw new Error(onServer ? "server niet bereikbaar" : "server niet bereikbaar: staat Tailscale aan?"); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.fout || "serverfout " + r.status);
+    return j;
+  };
+
+  // ---------- onderblad (gsm) / venster (computer) ----------
+  let sheet = null;
+  FIN.closeSheet = () => { if (!sheet) return; const [bg, s] = sheet; sheet = null; bg.classList.remove("open"); s.classList.remove("open"); setTimeout(() => { bg.remove(); s.remove(); }, 250); document.documentElement.style.overflow = ""; };
+  FIN.sheet = html => {
+    FIN.closeSheet(); FIN.closePop();
+    const bg = document.createElement("div"); bg.className = "sheet-bg";
+    const s = document.createElement("div"); s.className = "sheet"; s.setAttribute("role", "dialog");
+    s.innerHTML = `<div class="grab"></div>${html}`;
+    document.body.append(bg, s); sheet = [bg, s];
+    document.documentElement.style.overflow = "hidden";
+    requestAnimationFrame(() => { bg.classList.add("open"); s.classList.add("open"); });
+    bg.onclick = FIN.closeSheet;
+    // naar beneden vegen om te sluiten
+    let y0 = null;
+    s.addEventListener("touchstart", e => { y0 = s.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+    s.addEventListener("touchmove", e => { if (y0 == null) return; const dy = e.touches[0].clientY - y0; if (dy > 0) { s.style.transition = "none"; s.style.transform = `translateY(${dy}px)`; } }, { passive: true });
+    s.addEventListener("touchend", e => { if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; s.style.transition = ""; s.style.transform = ""; y0 = null; if (dy > 90) FIN.closeSheet(); });
+    return s;
+  };
+
+  // ---------- klein venster naast een element (oudere pagina's) ----------
+  let pop = null;
+  FIN.closePop = () => { if (pop) { pop.remove(); pop = null; } };
+  FIN.pop = (anchor, html) => {
+    if (matchMedia("(max-width: 700px)").matches) return FIN.sheet(html.replace(/<h4>/g, "<h3>").replace(/<\/h4>/g, "</h3>"));
+    FIN.closePop(); pop = document.createElement("div"); pop.className = "pop"; pop.innerHTML = html; document.body.appendChild(pop);
+    const r = anchor.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    pop.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + "px";
+    pop.style.top = (r.bottom + h + 8 < innerHeight ? r.bottom + 4 : Math.max(8, r.top - h - 4)) + "px";
+    setTimeout(() => { const f = pop && pop.querySelector("input,select"); if (f) f.focus(); }, 0);
+    return pop;
+  };
+  document.addEventListener("mousedown", e => { if (pop && !pop.contains(e.target)) FIN.closePop(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { FIN.closePop(); FIN.closeSheet(); } });
+
+  // ---------- grafieken waarop je kan slepen ----------
+  // Muis: bewegen = waarde zien. Aanraakscherm: vinger op de grafiek en zijwaarts slepen (verticaal = gewoon scrollen).
+  function scrubber(el, n, xOf, onMove, onEnd, onTap) {
+    let active = false, sx = 0, moved = false;
+    const idx = e => { const r = el.getBoundingClientRect(), px = e.clientX - r.left; let best = 0, bd = 1e9;
+      for (let i = 0; i < n; i++) { const d = Math.abs(xOf(i) - px); if (d < bd) { bd = d; best = i; } } return best; };
+    el.addEventListener("pointerdown", e => { active = true; sx = e.clientX; moved = false; if (e.pointerType !== "mouse") { try { el.setPointerCapture(e.pointerId); } catch (_) {} } onMove(idx(e)); });
+    el.addEventListener("pointermove", e => { if (Math.abs(e.clientX - sx) > 6) moved = true; if (active || e.pointerType === "mouse") onMove(idx(e)); });
+    const end = e => { const was = active; active = false; if (e.type === "pointerup" && was && !moved && onTap) onTap(idx(e)); if (e.pointerType !== "mouse" || e.type === "pointerleave") onEnd(); };
+    el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end); el.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") end(e); });
+  }
+  const niceStep = span => { const raw = span / 3, p = Math.pow(10, Math.floor(Math.log10(raw || 1))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(s => raw <= s); };
+
+  /* FIN.line(el, {series:[{vals, color, width, dash, fill}], height, base (gestippelde nullijn), axis (y-labels rechts), fmt, label(i), onScrub(i|null)}) */
+  FIN.line = (el, o) => {
+    o = { ...o, label: null };  // geen zwevende labels: de waarde staat bovenaan de pagina, zoals in een bank-app
+    const S = o.series.filter(s => s.vals && s.vals.length), n = S.length ? S[0].vals.length : 0;
+    const W = Math.max(200, el.clientWidth), H = o.height || 200, T = o.label ? 22 : 8, B = o.xlabels ? 22 : 6, R = o.axis ? 46 : 2, L = 2;
+    el.classList.add("fchart");
+    if (!n) { el.innerHTML = `<div class="sub" style="padding:20px 0">Nog geen gegevens.</div>`; return; }
+    const all = S.flatMap(s => s.lo ? [...s.vals, ...s.lo] : s.vals).filter(v => v != null); if (o.base != null) all.push(o.base); if (o.zero) all.push(0);
+    let lo = Math.min(...all), hi = Math.max(...all); if (hi - lo < 1e-9) { hi += 1; lo -= 1; }
+    let step = null; if (o.axis) { step = niceStep(hi - lo); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step; }
+    else { const pad = (hi - lo) * .08; lo -= pad; hi += pad; }
+    const x = i => L + (W - L - R) * (n === 1 ? .5 : i / (n - 1)), y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+    const P = vals => { let s = "", on = false; vals.forEach((v, i) => { if (v == null) { on = false; return; } s += `${on ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`; on = true; }); return s; };
+    let g = "";
+    if (o.axis) for (let v = lo; v <= hi + step / 2; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${W - R + 6}" y="${y(v) + 4}">${(o.fmt || FIN.eur)(Math.abs(v) < step / 1e6 ? 0 : v)}</text>`;
+    if (o.xlabels) { const k = Math.min(n, W < 420 ? 3 : 5); for (let j = 0; j < k; j++) { const i = Math.round(j * (n - 1) / Math.max(1, k - 1));
+      g += `<text x="${x(i)}" y="${H - 5}" text-anchor="${j === 0 ? "start" : j === k - 1 ? "end" : "middle"}">${o.xlabels(i)}</text>`; } }
+    if (o.base != null) g += `<line x1="${L}" x2="${W - R}" y1="${y(o.base)}" y2="${y(o.base)}" stroke="var(--muted)" stroke-dasharray="1 4" stroke-linecap="round" opacity=".7"/>`;
+    const gid = "g" + Math.random().toString(36).slice(2, 8);
+    S.forEach((s, k) => {
+      if (s.lo) {  // band tussen twee reeksen (bv. kansmarge)
+        g += `<path d="${P(s.vals)}${s.lo.map((v, i) => `L${x(s.lo.length - 1 - i).toFixed(1)},${y(s.lo[s.lo.length - 1 - i]).toFixed(1)}`).join("")}Z" fill="${s.color}" opacity="${s.opacity || .15}"/>`;
+        return; }
+      if (s.fill) { const first = s.vals.findIndex(v => v != null);
+        g += `<defs><linearGradient id="${gid}${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.color}" stop-opacity=".22"/><stop offset="1" stop-color="${s.color}" stop-opacity="0"/></linearGradient></defs>
+          <path d="${P(s.vals)}L${x(n - 1)},${H - B}L${x(first)},${H - B}Z" fill="url(#${gid}${k})"/>`; }
+      g += `<path d="${P(s.vals)}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2}" stroke-linejoin="round" stroke-linecap="round" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""}/>`;
+    });
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}">${g}<line class="cx" y1="${T - 4}" y2="${H - B}" stroke="var(--muted)" stroke-width="1" opacity="0"/>
+      ${S.map((s, k) => s.dot === false || s.lo ? "" : `<circle class="cd" data-k="${k}" r="5" fill="${s.color}" stroke="var(--surface)" stroke-width="2" opacity="0"/>`).join("")}</svg>${o.label ? `<div class="flabel" style="opacity:0"></div>` : ""}`;
+    const svg = el.querySelector("svg"), cx = svg.querySelector(".cx"), dots = [...svg.querySelectorAll(".cd")], lab = el.querySelector(".flabel");
+    scrubber(el, n, x, i => {
+      cx.setAttribute("x1", x(i)); cx.setAttribute("x2", x(i)); cx.setAttribute("opacity", .6);
+      dots.forEach(d => { const v = S[+d.dataset.k].vals[i]; if (v == null) return d.setAttribute("opacity", 0); d.setAttribute("cx", x(i)); d.setAttribute("cy", y(v)); d.setAttribute("opacity", 1); });
+      if (lab) { lab.textContent = o.label(i); lab.style.opacity = 1; lab.style.left = Math.max(lab.offsetWidth / 2, Math.min(W - R - lab.offsetWidth / 2, x(i))) + "px"; }
+      if (o.onScrub) o.onScrub(i);
+    }, () => { cx.setAttribute("opacity", 0); dots.forEach(d => d.setAttribute("opacity", 0)); if (lab) lab.style.opacity = 0; if (o.onScrub) o.onScrub(null); });
+  };
+
+  /* FIN.bars(el, {labels, series:[{vals, color (kleur of functie v,i)}], height, axis, fmt, xlabel(i), selected, onScrub(i|null), onPick(i)}) */
+  FIN.bars = (el, o) => {
+    const n = o.labels.length, S = o.series, W = Math.max(200, el.clientWidth), H = o.height || 180, T = 8, B = 22, R = o.axis ? 46 : 0, L = 0;
+    el.classList.add("fchart");
+    if (!n) { el.innerHTML = `<div class="sub" style="padding:20px 0">Nog geen gegevens.</div>`; return; }
+    const all = S.flatMap(s => s.vals); let lo = Math.min(0, ...all), hi = Math.max(0, ...all, 1e-9);
+    const step = niceStep(hi - lo); lo = Math.floor(lo / step + 1e-9) * step; hi = Math.ceil(hi / step - 1e-9) * step; if (hi === lo) hi = lo + step;
+    const slot = (W - L - R) / n, x = i => L + slot * (i + .5), y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+    const gap = S.length > 1 ? 2 : 0, bw = Math.max(3, Math.min(26, (slot * .62 - gap * (S.length - 1)) / S.length));
+    let g = "";
+    if (o.axis) for (let v = lo; v <= hi + step / 2; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${W - R + 6}" y="${y(v) + 4}">${(o.fmt || FIN.eur)(Math.abs(v) < step / 1e6 ? 0 : v)}</text>`;
+    if (lo < 0) g += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)" opacity=".5"/>`;
+    for (let i = 0; i < n; i++) {
+      const tot = S.length * bw + gap * (S.length - 1); let bars = "";
+      S.forEach((s, k) => { const v = s.vals[i]; if (!v) return; const x0 = x(i) - tot / 2 + k * (bw + gap), y0 = y(0), y1 = y(v), h = Math.abs(y0 - y1), r = Math.min(4, h, bw / 2), up = v > 0;
+        const c = typeof s.color === "function" ? s.color(v, i) : s.color;
+        bars += up ? `<path d="M${x0},${y0}V${y1 + r}q0,-${r} ${r},-${r}H${x0 + bw - r}q${r},0 ${r},${r}V${y0}Z" fill="${c}"/>`
+                   : `<path d="M${x0},${y0}V${y1 - r}q0,${r} ${r},${r}H${x0 + bw - r}q${r},0 ${r},-${r}V${y0}Z" fill="${c}"/>`; });
+      g += `<g class="bg" data-i="${i}" opacity="${o.selected != null && o.selected !== i ? .4 : 1}">${bars}</g>`;
+    }
+    const k = n <= 13 ? n : Math.min(n, W < 420 ? 4 : 6), every = n <= 13 ? (W / n < 26 ? 2 : 1) : null;
+    if (o.xlabel) for (let j = 0; j < (every ? n : k); j++) { const i = every ? j : Math.round(j * (n - 1) / Math.max(1, k - 1)); if (every && (n - 1 - i) % every) continue;
+      g += `<text x="${x(i)}" y="${H - 5}" text-anchor="middle" style="${o.selected === i ? "fill:var(--text);font-weight:700" : ""}">${o.xlabel(i)}</text>`; }
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}">${g}</svg>`;
+    const groups = [...el.querySelectorAll(".bg")];
+    const dim = i => groups.forEach((gg, j) => gg.setAttribute("opacity", i == null ? (o.selected != null && o.selected !== j ? .4 : 1) : j === i ? 1 : .35));
+    scrubber(el, n, x, i => { dim(i); if (o.onScrub) o.onScrub(i); }, () => { dim(null); if (o.onScrub) o.onScrub(null); }, o.onPick);
+  };
+
+  // ---------- oudere grafieken (mousemove) laten werken met een vinger ----------
+  let tsvg = null;
+  addEventListener("pointerdown", e => { if (e.pointerType === "touch") document.documentElement.classList.add("touch"); }, { passive: true, capture: true });
+  const fwd = e => {
+    if (e.pointerType !== "touch") return;
+    const t = document.elementFromPoint(e.clientX, e.clientY), s = t && t.closest && t.closest("svg");
+    if (e.type === "pointerdown") tsvg = s && !s.closest(".fchart") ? s : null;
+    if (!tsvg) return;
+    (t && tsvg.contains(t) ? t : tsvg).dispatchEvent(new MouseEvent("mousemove", { clientX: e.clientX, clientY: e.clientY, bubbles: true }));
+  };
+  addEventListener("pointerdown", fwd, { passive: true }); addEventListener("pointermove", fwd, { passive: true });
+  const tend = () => { if (tsvg) { tsvg.dispatchEvent(new MouseEvent("mouseleave")); tsvg = null; } };
+  addEventListener("pointerup", tend); addEventListener("pointercancel", tend);
+
+  // ---------- bovenbalk + tabbalk ----------
+  const queued = [];
+  FIN.addAction = (icon, title, onclick, id) => {
+    const acts = document.querySelector(".appbar .acts"); if (!acts) { queued.push([icon, title, onclick, id]); return null; }
+    const b = document.createElement("button"); b.className = "iconbtn"; b.title = title; b.setAttribute("aria-label", title); b.innerHTML = svgI(icon); b.onclick = onclick; if (id) b.id = id;
+    acts.prepend(b); return b;
+  };
+  function bar() {
+    const page = window.PAGE || "dash";
+    const pages = PAGES.filter(([k]) => !(pub && (k === "beheer" || k === "bots")));
+    const el = document.createElement("div"); el.className = "appbar";
+    el.innerHTML = `<div class="in"><h1>${TITLES[page] || ""}</h1><nav class="tabs" id="tabs">${pages.map(([k, l, p]) =>
+      `<a href="${href(p === "beheer" ? "beheer" : p)}" class="${k === page ? "on" : ""}" ${k === page ? 'aria-current="page"' : ""}>${svgI(k)}<span>${l}</span></a>`).join("")}</nav>
+      <div class="acts">${pub ? "" : `<button id="privBtn" class="iconbtn" aria-label="Bedragen verbergen">${svgI("eye")}</button>`}</div></div>`;
+    document.body.prepend(el);
+    // op gsm staat de tabbalk vast onderaan; op een computer in de bovenbalk
+    const tabs = el.querySelector(".tabs"), mq = matchMedia("(min-width: 900px)");
+    const place = () => { if (mq.matches) el.querySelector(".in").insertBefore(tabs, el.querySelector(".acts")); else document.body.appendChild(tabs); };
+    place(); mq.addEventListener ? mq.addEventListener("change", place) : mq.addListener(place);
+    // naar een ander adres (bv. Beheer op de server): de gekozen stijl meegeven
+    tabs.addEventListener("click", e => { const t = e.target.closest("a"); if (!t) return;
+      try { const u = new URL(t.href, location.href); if (u.origin !== location.origin) { u.searchParams.set("stijl", FIN.ascii() ? "ascii" : "normaal"); t.href = u.href; } } catch (er) {} });
+    const pb = document.getElementById("privBtn"); if (pb) pb.onclick = () => FIN.setPriv(!document.documentElement.classList.contains("priv"));
+    const lo = document.getElementById("logout"); if (lo) { lo.className = "iconbtn"; lo.removeAttribute("style"); lo.innerHTML = svgI("out"); lo.title = "Afmelden"; el.querySelector(".acts").appendChild(lo); }
+    document.addEventListener("keydown", e => {
+      if (e.metaKey || e.ctrlKey || e.altKey || /input|select|textarea/i.test(document.activeElement.tagName)) return;
+      if (/^[1-6]$/.test(e.key)) { const a = document.querySelectorAll("#tabs a")[+e.key - 1]; if (a) a.click(); }
+      else if (e.key.toLowerCase() === "b" && pb) pb.click();
+      else if (e.key === "/") { const q = document.querySelector("input[type=search]"); if (q) { e.preventDefault(); q.focus(); } }
+    });
+    queued.splice(0).forEach(a => FIN.addAction(...a));
+    let on = false; try { on = localStorage.getItem("fin_priv") === "1"; } catch (e) {}
+    if (pub) { FIN.setPriv(true);  // openbaar: bedragen altijd verborgen, met een knop om te ontgrendelen
+      const lock = FIN.addAction("lock", "Ontgrendelen met code", () => { location.href = ghBase; }); }
+    else if (on) FIN.setPriv(true);
+    document.dispatchEvent(new Event("fin:ready"));
+  }
+  // de afmeldknop wordt pas na de pagina toegevoegd: dan alsnog in de bovenbalk zetten
+  addEventListener("load", () => { const lo = document.getElementById("logout"), acts = document.querySelector(".appbar .acts");
+    if (lo && acts && !acts.contains(lo)) { lo.className = "iconbtn"; lo.removeAttribute("style"); lo.innerHTML = svgI("out"); lo.title = "Afmelden"; acts.appendChild(lo); } });
+  // online: aangemeld zolang de app of site open is (en je de laatste 30 min iets deed); sluiten = afgemeld
+  if (window.SITE_MODE && !pub) {
+    const touch = () => { try { const s = JSON.parse(sessionStorage.getItem("fin_sess") || "null"); if (s) { s.exp = Date.now() + 30 * 60 * 1000; sessionStorage.setItem("fin_sess", JSON.stringify(s)); } } catch (e) {} };
+    let last = 0; ["click", "keydown", "scroll", "touchstart"].forEach(ev => addEventListener(ev, () => { if (Date.now() - last > 30000) { last = Date.now(); touch(); } }, { passive: true }));
+    touch();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bar); else bar();
+})();
+</script></head>
+<body>
+<div class="wrap">
+  <div hidden><div id="mcNote"></div><span id="hY"></span><div id="sum"></div><table id="whatif"></table><div id="crash"></div><table id="crashT"></table><div id="crashNote"></div></div>
+  <div class="cols">
+    <div class="col">
+      <section id="hero">
+        <div class="hlabel" id="hlabel"></div>
+        <div class="hval" id="hval"></div>
+        <div class="hsub" id="hsub"></div>
+        <div id="mc"></div>
+        <div class="seg" id="hor"><button data-y="5">5J</button><button data-y="10">10J</button><button data-y="20">20J</button><button data-y="30">30J</button><button data-y="40">40J</button></div>
+      </section>
+
+      <section class="card">
+        <div class="ctl">
+          <div><div class="row"><span class="lbl">Inleg per maand</span><input type="number" id="depN" min="0" step="10" inputmode="numeric"></div>
+            <input type="range" id="dep" min="0" max="1500" step="10"></div>
+          <label class="switch"><span>In euro van vandaag (2% inflatie)</span><input type="checkbox" id="real"></label>
+          <div class="sub" id="basis" hidden></div>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="col">
+      <section class="card"><h2>Mijlpalen</h2><table id="miles"></table></section>
+      <section class="card"><h2>Financiële vrijheid</h2><div class="kv" id="fire"></div></section>
+    </div>
+  </div>
+</div>
+<script>
+const D = {"beleg": [["2023-10-13", 2.21, 2.21], ["2023-10-14", 2.21, 2.21], ["2023-10-15", 2.21, 2.21], ["2023-10-16", 2.21, 2.21], ["2023-10-17", 2.18, 2.21], ["2023-10-18", 2.17, 2.21], ["2023-10-19", 2.15, 2.21], ["2023-10-20", 2.15, 2.21], ["2023-10-21", 2.15, 2.21], ["2023-10-22", 2.15, 2.21], ["2023-10-23", 2.1, 2.21], ["2023-10-24", 2.13, 2.21], ["2023-10-25", 2.1, 2.21], ["2023-10-26", 2.05, 2.21], ["2023-10-27", 2.05, 2.21], ["2023-10-28", 2.05, 2.21], ["2023-10-29", 2.05, 2.21], ["2023-10-30", 2.1, 2.21], ["2023-10-31", 2.09, 2.21], ["2023-11-01", 2.14, 2.21], ["2023-11-02", 2.18, 2.21], ["2023-11-03", 2.17, 2.21], ["2023-11-04", 2.17, 2.21], ["2023-11-05", 2.17, 2.21], ["2023-11-06", 2.17, 2.21], ["2023-11-07", 2.21, 2.21], ["2023-11-08", 2.22, 2.21], ["2023-11-09", 2.21, 2.21], ["2023-11-10", 2.27, 2.21], ["2023-11-11", 2.27, 2.21], ["2023-11-12", 2.27, 2.21], ["2023-11-13", 2.24, 2.21], ["2023-11-14", 2.27, 2.21], ["2023-11-15", 2.24, 2.21], ["2023-11-16", 2.27, 2.21], ["2023-11-17", 2.27, 2.21], ["2023-11-18", 2.27, 2.21], ["2023-11-19", 2.27, 2.21], ["2023-11-20", 2.28, 2.21], ["2023-11-21", 2.27, 2.21], ["2023-11-22", 2.27, 2.21], ["2023-11-23", 2.27, 2.21], ["2023-11-24", 2.27, 2.21], ["2023-11-25", 2.27, 2.21], ["2023-11-26", 2.27, 2.21], ["2023-11-27", 2.25, 2.21], ["2023-11-28", 2.26, 2.21], ["2023-11-29", 2.24, 2.21], ["2023-11-30", 2.25, 2.21], ["2023-12-01", 2.28, 2.21], ["2023-12-02", 2.28, 2.21], ["2023-12-03", 2.28, 2.21], ["2023-12-04", 2.26, 2.21], ["2023-12-05", 2.32, 2.21], ["2023-12-06", 2.31, 2.21], ["2023-12-07", 2.34, 2.21], ["2023-12-08", 2.36, 2.21], ["2023-12-09", 2.36, 2.21], ["2023-12-10", 2.36, 2.21], ["2023-12-11", 2.34, 2.21], ["2023-12-12", 2.35, 2.21], ["2023-12-13", 2.38, 2.21], ["2023-12-14", 79.68, 79.59], ["2023-12-15", 79.42, 79.59], ["2023-12-16", 79.42, 79.59], ["2023-12-17", 79.42, 79.59], ["2023-12-18", 79.45, 79.59], ["2023-12-19", 79.56, 79.59], ["2023-12-20", 79.82, 79.59], ["2023-12-21", 79.22, 79.59], ["2023-12-22", 77.95, 78.03], ["2023-12-23", 77.95, 78.03], ["2023-12-24", 77.95, 78.03], ["2023-12-25", 77.95, 78.03], ["2023-12-26", 77.95, 78.03], ["2023-12-27", 77.67, 78.03], ["2023-12-28", 77.98, 78.03], ["2023-12-29", 78.15, 78.03], ["2023-12-30", 78.15, 78.03], ["2023-12-31", 78.15, 78.03], ["2024-01-01", 78.14, 78.03], ["2024-01-02", 78.11, 78.04], ["2024-01-03", 77.75, 78.04], ["2024-01-04", 77.71, 78.04], ["2024-01-05", 77.55, 78.04], ["2024-01-06", 77.55, 78.04], ["2024-01-07", 77.55, 78.04], ["2024-01-08", 77.71, 78.04], ["2024-01-09", 78.27, 78.04], ["2024-01-10", 78.32, 78.04], ["2024-01-11", 77.99, 78.04], ["2024-01-12", 78.56, 78.04], ["2024-01-13", 78.56, 78.04], ["2024-01-14", 78.56, 78.04], ["2024-01-15", 78.61, 78.04], ["2024-01-16", 78.82, 78.04], ["2024-01-17", 78.27, 78.04], ["2024-01-18", 78.59, 78.04], ["2024-01-19", 78.86, 78.04], ["2024-01-20", 78.86, 78.04], ["2024-01-21", 78.86, 78.04], ["2024-01-22", 79.76, 78.04], ["2024-01-23", 79.86, 78.04], ["2024-01-24", 80.3, 78.04], ["2024-01-25", 80.65, 78.04], ["2024-01-26", 115.92, 113.56], ["2024-01-27", 115.92, 113.56], ["2024-01-28", 115.92, 113.56], ["2024-01-29", 117.74, 113.56], ["2024-01-30", 118.11, 113.56], ["2024-01-31", 116.79, 113.56], ["2024-02-01", 116.89, 113.56], ["2024-02-02", 117.77, 113.56], ["2024-02-03", 117.77, 113.56], ["2024-02-04", 117.77, 113.56], ["2024-02-05", 116.86, 113.56], ["2024-02-06", 117.97, 113.56], ["2024-02-07", 118.76, 113.56], ["2024-02-08", 119.11, 113.56], ["2024-02-09", 120.02, 113.56], ["2024-02-10", 120.02, 113.56], ["2024-02-11", 120.02, 113.56], ["2024-02-12", 119.59, 113.56], ["2024-02-13", 118.13, 113.56], ["2024-02-14", 118.25, 113.56], ["2024-02-15", 118.66, 113.56], ["2024-02-16", 119.0, 113.56], ["2024-02-17", 83.49, 78.05], ["2024-02-18", 83.49, 78.05], ["2024-02-19", 83.33, 78.05], ["2024-02-20", 82.5, 78.05], ["2024-02-21", 82.4, 78.05], ["2024-02-22", 83.81, 78.05], ["2024-02-23", 84.14, 78.05], ["2024-02-24", 84.14, 78.05], ["2024-02-25", 84.14, 78.05], ["2024-02-26", 83.8, 78.05], ["2024-02-27", 83.7, 78.05], ["2024-02-28", 83.73, 78.05], ["2024-02-29", 83.96, 78.05], ["2024-03-01", 84.52, 78.05], ["2024-03-02", 84.52, 78.05], ["2024-03-03", 84.52, 78.05], ["2024-03-04", 84.48, 78.05], ["2024-03-05", 83.93, 78.05], ["2024-03-06", 84.28, 78.05], ["2024-03-07", 84.62, 78.05], ["2024-03-08", 84.63, 78.05], ["2024-03-09", 84.63, 78.05], ["2024-03-10", 84.63, 78.05], ["2024-03-11", 84.08, 78.05], ["2024-03-12", 84.77, 78.05], ["2024-03-13", 84.81, 78.05], ["2024-03-14", 84.89, 78.05], ["2024-03-15", 84.35, 78.05], ["2024-03-16", 84.35, 78.05], ["2024-03-17", 84.35, 78.05], ["2024-03-18", 85.1, 78.05], ["2024-03-19", 85.23, 78.05], ["2024-03-20", 162.52, 155.43], ["2024-03-21", 165.9, 155.43], ["2024-03-22", 129.8, 119.78], ["2024-03-23", 129.8, 119.78], ["2024-03-24", 129.8, 119.78], ["2024-03-25", 129.5, 119.78], ["2024-03-26", 129.67, 119.78], ["2024-03-27", 129.44, 119.78], ["2024-03-28", 130.32, 119.78], ["2024-03-29", 130.32, 119.78], ["2024-03-30", 130.32, 119.78], ["2024-03-31", 130.32, 119.78], ["2024-04-01", 130.32, 119.78], ["2024-04-02", 129.43, 119.78], ["2024-04-03", 207.0, 196.83], ["2024-04-04", 206.21, 196.83], ["2024-04-05", 204.81, 196.83], ["2024-04-06", 204.81, 196.83], ["2024-04-07", 204.81, 196.83], ["2024-04-08", 205.86, 196.83], ["2024-04-09", 205.04, 196.83], ["2024-04-10", 206.02, 196.83], ["2024-04-11", 206.92, 196.83], ["2024-04-12", 207.25, 196.83], ["2024-04-13", 207.25, 196.83], ["2024-04-14", 207.25, 196.83], ["2024-04-15", 206.59, 196.83], ["2024-04-16", 204.49, 196.83], ["2024-04-17", 203.25, 196.83], ["2024-04-18", 202.62, 196.83], ["2024-04-19", 200.42, 196.83], ["2024-04-20", 200.42, 196.83], ["2024-04-21", 200.42, 196.83], ["2024-04-22", 200.07, 196.83], ["2024-04-23", 202.06, 196.83], ["2024-04-24", 272.31, 266.92], ["2024-04-25", 271.01, 266.92], ["2024-04-26", 273.72, 266.92], ["2024-04-27", 273.72, 266.92], ["2024-04-28", 273.72, 266.92], ["2024-04-29", 272.88, 266.92], ["2024-04-30", 272.09, 266.92], ["2024-05-01", 271.34, 266.92], ["2024-05-02", 269.65, 266.92], ["2024-05-03", 271.25, 266.92], ["2024-05-04", 271.25, 266.92], ["2024-05-05", 271.25, 266.92], ["2024-05-06", 273.7, 266.92], ["2024-05-07", 275.86, 266.92], ["2024-05-08", 275.69, 266.92], ["2024-05-09", 275.97, 266.92], ["2024-05-10", 276.71, 266.92], ["2024-05-11", 276.71, 266.92], ["2024-05-12", 276.71, 266.92], ["2024-05-13", 276.66, 266.92], ["2024-05-14", 276.19, 266.92], ["2024-05-15", 278.21, 266.92], ["2024-05-16", 278.84, 266.92], ["2024-05-17", 278.13, 266.92], ["2024-05-18", 278.13, 266.92], ["2024-05-19", 278.13, 266.92], ["2024-05-20", 279.14, 266.92], ["2024-05-21", 201.15, 189.27], ["2024-05-22", 201.79, 189.27], ["2024-05-23", 202.46, 189.27], ["2024-05-24", 202.31, 189.27], ["2024-05-25", 202.31, 189.27], ["2024-05-26", 202.31, 189.27], ["2024-05-27", 202.82, 189.27], ["2024-05-28", 202.78, 189.27], ["2024-05-29", 202.04, 189.27], ["2024-05-30", 201.23, 189.27], ["2024-05-31", 199.39, 189.27], ["2024-06-01", 199.39, 189.27], ["2024-06-02", 199.39, 189.27], ["2024-06-03", 210.72, 203.5], ["2024-06-04", 209.64, 203.5], ["2024-06-05", 214.29, 203.5], ["2024-06-06", 252.8, 238.12], ["2024-06-07", 248.84, 241.69], ["2024-06-08", 248.84, 241.69], ["2024-06-09", 248.84, 241.69], ["2024-06-10", 235.21, 241.69], ["2024-06-11", 241.72, 241.69], ["2024-06-12", 237.0, 241.69], ["2024-06-13", 242.25, 241.69], ["2024-06-14", 242.55, 241.69], ["2024-06-15", 242.55, 241.69], ["2024-06-16", 242.55, 241.69], ["2024-06-17", 238.07, 241.69], ["2024-06-18", 238.89, 241.69], ["2024-06-19", 239.21, 241.69], ["2024-06-20", 240.67, 241.69], ["2024-06-21", 239.28, 241.69], ["2024-06-22", 239.28, 241.69], ["2024-06-23", 239.28, 241.69], ["2024-06-24", 235.83, 241.69], ["2024-06-25", 237.37, 241.69], ["2024-06-26", 236.6, 241.69], ["2024-06-27", 237.36, 241.69], ["2024-06-28", 238.56, 241.69], ["2024-06-29", 238.56, 241.69], ["2024-06-30", 238.56, 241.69], ["2024-07-01", 234.96, 241.69], ["2024-07-02", 236.31, 241.69], ["2024-07-03", 237.74, 241.69], ["2024-07-04", 238.13, 241.69], ["2024-07-05", 238.22, 241.69], ["2024-07-06", 238.22, 241.69], ["2024-07-07", 238.22, 241.69], ["2024-07-08", 239.12, 241.69], ["2024-07-09", 239.6, 241.69], ["2024-07-10", 241.16, 241.69], ["2024-07-11", 240.71, 241.69], ["2024-07-12", 241.43, 241.69], ["2024-07-13", 241.43, 241.69], ["2024-07-14", 241.43, 241.69], ["2024-07-15", 242.96, 241.69], ["2024-07-16", 244.45, 241.69], ["2024-07-17", 240.28, 241.69], ["2024-07-18", 235.78, 241.69], ["2024-07-19", 246.53, 253.25], ["2024-07-20", 374.21, 380.93], ["2024-07-21", 374.21, 380.93], ["2024-07-22", 364.8, 380.93], ["2024-07-23", 367.94, 380.93], ["2024-07-24", 360.77, 380.93], ["2024-07-25", 358.16, 380.93], ["2024-07-26", 358.59, 380.93], ["2024-07-27", 358.59, 380.93], ["2024-07-28", 358.59, 380.93], ["2024-07-29", 358.8, 380.93], ["2024-07-30", 356.49, 380.93], ["2024-07-31", 361.93, 380.93], ["2024-08-01", 357.28, 380.93], ["2024-08-02", 345.2, 380.93], ["2024-08-03", 345.2, 380.93], ["2024-08-04", 345.2, 380.93], ["2024-08-05", 504.98, 547.3], ["2024-08-06", 509.37, 547.3], ["2024-08-07", 515.97, 547.3], ["2024-08-08", 517.13, 547.3], ["2024-08-09", 518.56, 547.3], ["2024-08-10", 518.56, 547.3], ["2024-08-11", 518.56, 547.3], ["2024-08-12", 520.22, 547.3], ["2024-08-13", 526.02, 547.3], ["2024-08-14", 527.02, 547.3], ["2024-08-15", 536.92, 547.3], ["2024-08-16", 537.73, 547.3], ["2024-08-17", 537.73, 547.3], ["2024-08-18", 537.73, 547.3], ["2024-08-19", 611.76, 620.25], ["2024-08-20", 610.35, 620.25], ["2024-08-21", 611.23, 620.25], ["2024-08-22", 610.78, 620.25], ["2024-08-23", 610.59, 620.25], ["2024-08-24", 610.59, 620.25], ["2024-08-25", 610.59, 620.25], ["2024-08-26", 607.62, 620.25], ["2024-08-27", 607.19, 620.25], ["2024-08-28", 605.47, 620.25], ["2024-08-29", 614.21, 620.25], ["2024-08-30", 612.26, 620.25], ["2024-08-31", 612.26, 620.25], ["2024-09-01", 612.26, 620.25], ["2024-09-02", 615.64, 620.25], ["2024-09-03", 609.04, 620.25], ["2024-09-04", 600.54, 620.25], ["2024-09-05", 597.26, 620.25], ["2024-09-06", 588.21, 620.25], ["2024-09-07", 588.21, 620.25], ["2024-09-08", 588.21, 620.25], ["2024-09-09", 596.41, 620.25], ["2024-09-10", 596.72, 620.25], ["2024-09-11", 592.67, 620.25], ["2024-09-12", 602.97, 620.25], ["2024-09-13", 607.08, 620.25], ["2024-09-14", 607.08, 620.25], ["2024-09-15", 607.08, 620.25], ["2024-09-16", 603.24, 620.25], ["2024-09-17", 607.04, 620.25], ["2024-09-18", 603.39, 620.25], ["2024-09-19", 611.86, 620.25], ["2024-09-20", 606.99, 620.25], ["2024-09-21", 606.99, 620.25], ["2024-09-22", 606.99, 620.25], ["2024-09-23", 614.7, 620.25], ["2024-09-24", 615.73, 620.25], ["2024-09-25", 616.6, 620.25], ["2024-09-26", 619.58, 620.25], ["2024-09-27", 620.94, 620.25], ["2024-09-28", 620.94, 620.25], ["2024-09-29", 620.94, 620.25], ["2024-09-30", 619.61, 620.25], ["2024-10-01", 618.05, 620.25], ["2024-10-02", 620.78, 620.25], ["2024-10-03", 619.46, 620.25], ["2024-10-04", 622.78, 620.25], ["2024-10-05", 622.78, 620.25], ["2024-10-06", 622.78, 620.25], ["2024-10-07", 624.83, 620.25], ["2024-10-08", 776.22, 764.95], ["2024-10-09", 849.74, 834.59], ["2024-10-10", 850.82, 834.59], ["2024-10-11", 852.77, 834.59], ["2024-10-12", 852.77, 834.59], ["2024-10-13", 852.77, 834.59], ["2024-10-14", 866.85, 834.59], ["2024-10-15", 862.76, 834.59], ["2024-10-16", 862.04, 834.59], ["2024-10-17", 867.63, 834.59], ["2024-10-18", 866.32, 834.59], ["2024-10-19", 866.32, 834.59], ["2024-10-20", 866.32, 834.59], ["2024-10-21", 863.14, 834.59], ["2024-10-22", 864.23, 834.59], ["2024-10-23", 861.87, 834.59], ["2024-10-24", 861.38, 834.59], ["2024-10-25", 864.69, 834.59], ["2024-10-26", 864.69, 834.59], ["2024-10-27", 864.69, 834.59], ["2024-10-28", 854.34, 823.09], ["2024-10-29", 855.55, 823.09], ["2024-10-30", 852.34, 823.09], ["2024-10-31", 840.28, 823.09], ["2024-11-01", 845.09, 823.09], ["2024-11-02", 845.09, 823.09], ["2024-11-03", 845.09, 823.09], ["2024-11-04", 841.24, 823.09], ["2024-11-05", 844.32, 823.09], ["2024-11-06", 860.43, 823.09], ["2024-11-07", 865.8, 823.09], ["2024-11-08", 870.53, 823.09], ["2024-11-09", 870.53, 823.09], ["2024-11-10", 870.53, 823.09], ["2024-11-11", 877.85, 823.09], ["2024-11-12", 875.36, 823.09], ["2024-11-13", 875.69, 823.09], ["2024-11-14", 876.71, 823.09], ["2024-11-15", 867.38, 823.09], ["2024-11-16", 867.38, 823.09], ["2024-11-17", 867.38, 823.09], ["2024-11-18", 868.75, 823.09], ["2024-11-19", 869.33, 823.09], ["2024-11-20", 870.05, 823.09], ["2024-11-21", 876.89, 823.09], ["2024-11-22", 883.73, 823.09], ["2024-11-23", 883.73, 823.09], ["2024-11-24", 883.73, 823.09], ["2024-11-25", 885.58, 823.09], ["2024-11-26", 885.84, 823.09], ["2024-11-27", 879.63, 823.09], ["2024-11-28", 883.66, 823.09], ["2024-11-29", 883.76, 823.09], ["2024-11-30", 883.76, 823.09], ["2024-12-01", 883.76, 823.09], ["2024-12-02", 887.79, 823.09], ["2024-12-03", 887.91, 823.09], ["2024-12-04", 889.69, 823.09], ["2024-12-05", 890.59, 823.09], ["2024-12-06", 893.55, 823.09], ["2024-12-07", 893.55, 823.09], ["2024-12-08", 893.55, 823.09], ["2024-12-09", 890.32, 823.09], ["2024-12-10", 889.15, 823.09], ["2024-12-11", 890.92, 835.05], ["2024-12-12", 889.1, 835.05], ["2024-12-13", 887.66, 835.05], ["2024-12-14", 887.66, 835.05], ["2024-12-15", 887.66, 835.05], ["2024-12-16", 891.59, 835.05], ["2024-12-17", 892.24, 835.05], ["2024-12-18", 890.56, 835.05], ["2024-12-19", 880.51, 835.05], ["2024-12-20", 883.04, 835.05], ["2024-12-21", 883.04, 835.05], ["2024-12-22", 883.04, 835.05], ["2024-12-23", 884.04, 835.05], ["2024-12-24", 884.45, 835.05], ["2024-12-25", 884.45, 835.05], ["2024-12-26", 886.79, 835.05], ["2024-12-27", 888.73, 835.05], ["2024-12-28", 888.73, 835.05], ["2024-12-29", 888.73, 835.05], ["2024-12-30", 904.07, 835.05], ["2024-12-31", 903.32, 835.05], ["2025-01-01", 903.32, 835.05], ["2025-01-02", 916.11, 835.05], ["2025-01-03", 917.02, 835.05], ["2025-01-04", 917.02, 835.05], ["2025-01-05", 917.02, 835.05], ["2025-01-06", 926.56, 835.05], ["2025-01-07", 920.35, 835.05], ["2025-01-08", 919.52, 835.05], ["2025-01-09", 920.22, 835.05], ["2025-01-10", 910.91, 835.05], ["2025-01-11", 910.91, 835.05], ["2025-01-12", 910.91, 835.05], ["2025-01-13", 907.7, 835.05], ["2025-01-14", 902.1, 835.05], ["2025-01-15", 915.93, 835.05], ["2025-01-16", 919.08, 835.05], ["2025-01-17", 926.26, 835.05], ["2025-01-18", 926.26, 835.05], ["2025-01-19", 926.26, 835.05], ["2025-01-20", 922.64, 835.05], ["2025-01-21", 922.27, 835.05], ["2025-01-22", 931.73, 835.05], ["2025-01-23", 931.52, 835.05], ["2025-01-24", 926.12, 835.05], ["2025-01-25", 1235.64, 1144.57], ["2025-01-26", 1235.64, 1144.57], ["2025-01-27", 1213.22, 1144.57], ["2025-01-28", 1222.97, 1144.57], ["2025-01-29", 1227.05, 1144.57], ["2025-01-30", 1230.42, 1144.57], ["2025-01-31", 1239.84, 1144.57], ["2025-02-01", 1239.84, 1144.57], ["2025-02-02", 1239.84, 1144.57], ["2025-02-03", 1230.32, 1144.57], ["2025-02-04", 1230.3, 1144.57], ["2025-02-05", 1227.01, 1144.57], ["2025-02-06", 1235.58, 1144.57], ["2025-02-07", 1233.42, 1144.57], ["2025-02-08", 1233.42, 1144.57], ["2025-02-09", 1233.42, 1144.57], ["2025-02-10", 1242.61, 1144.57], ["2025-02-11", 1240.3, 1144.57], ["2025-02-12", 1232.61, 1144.57], ["2025-02-13", 1237.34, 1144.57], ["2025-02-14", 1236.21, 1144.57], ["2025-02-15", 1236.21, 1144.57], ["2025-02-16", 1236.21, 1144.57], ["2025-02-17", 1240.46, 1144.57], ["2025-02-18", 1241.71, 1144.57], ["2025-02-19", 1245.2, 1144.57], ["2025-02-20", 1237.92, 1144.57], ["2025-02-21", 1237.64, 1144.57], ["2025-02-22", 1237.64, 1144.57], ["2025-02-23", 1237.64, 1144.57], ["2025-02-24", 1225.1, 1144.57], ["2025-02-25", 1209.14, 1144.57], ["2025-02-26", 1220.69, 1144.57], ["2025-02-27", 1220.4, 1144.57], ["2025-02-28", 1210.94, 1144.57], ["2025-03-01", 1210.94, 1144.57], ["2025-03-02", 1210.94, 1144.57], ["2025-03-03", 1210.76, 1144.57], ["2025-03-04", 1183.31, 1144.57], ["2025-03-05", 1171.34, 1144.57], ["2025-03-06", 1170.14, 1144.57], ["2025-03-07", 1155.87, 1144.57], ["2025-03-08", 1155.87, 1144.57], ["2025-03-09", 1155.87, 1144.57], ["2025-03-10", 1147.86, 1144.57], ["2025-03-11", 1133.71, 1144.57], ["2025-03-12", 1141.48, 1144.57], ["2025-03-13", 1135.83, 1144.57], ["2025-03-14", 1146.91, 1144.57], ["2025-03-15", 1146.91, 1144.57], ["2025-03-16", 1146.91, 1144.57], ["2025-03-17", 1149.62, 1144.57], ["2025-03-18", 1145.76, 1144.57], ["2025-03-19", 1153.96, 1144.57], ["2025-03-20", 1156.82, 1144.57], ["2025-03-21", 1155.81, 1144.57], ["2025-03-22", 1155.81, 1144.57], ["2025-03-23", 1155.81, 1144.57], ["2025-03-24", 1172.35, 1144.57], ["2025-03-25", 1172.34, 1144.57], ["2025-03-26", 1170.87, 1144.57], ["2025-03-27", 1158.83, 1144.57], ["2025-03-28", 1140.78, 1144.57], ["2025-03-29", 1140.78, 1144.57], ["2025-03-30", 1140.78, 1144.57], ["2025-03-31", 1135.86, 1144.57], ["2025-04-01", 1145.95, 1144.57], ["2025-04-02", 1145.71, 1144.57], ["2025-04-03", 1103.62, 1144.57], ["2025-04-04", 1070.55, 1144.57], ["2025-04-05", 1070.55, 1144.57], ["2025-04-06", 1070.55, 1144.57], ["2025-04-07", 1058.57, 1144.57], ["2025-04-08", 1078.82, 1144.57], ["2025-04-09", 1046.96, 1144.57], ["2025-04-10", 1072.63, 1144.57], ["2025-04-11", 1066.75, 1144.57], ["2025-04-12", 1066.75, 1144.57], ["2025-04-13", 1066.75, 1144.57], ["2025-04-14", 1087.28, 1144.57], ["2025-04-15", 1094.02, 1144.57], ["2025-04-16", 1082.07, 1144.57], ["2025-04-17", 1074.18, 1144.57], ["2025-04-18", 1074.18, 1144.57], ["2025-04-19", 1074.18, 1144.57], ["2025-04-20", 1074.18, 1144.57], ["2025-04-21", 1074.47, 1144.57], ["2025-04-22", 758.43, 833.58], ["2025-04-23", 1273.76, 1246.17], ["2025-04-24", 1280.67, 1246.17], ["2025-04-25", 1286.93, 1246.17], ["2025-04-26", 1287.03, 1246.17], ["2025-04-27", 1285.29, 1246.17], ["2025-04-28", 1305.74, 1246.17], ["2025-04-29", 1306.91, 1246.17], ["2025-04-30", 1312.23, 1246.17], ["2025-05-01", 1237.36, 1161.13], ["2025-05-02", 1258.65, 1161.13], ["2025-05-03", 1254.42, 1161.13], ["2025-05-04", 1235.23, 1161.13], ["2025-05-05", 1237.06, 1161.13], ["2025-05-06", 1238.64, 1161.13], ["2025-05-07", 1238.47, 1161.13], ["2025-05-08", 1333.05, 1174.79], ["2025-05-09", 1330.48, 1174.79], ["2025-05-10", 1337.69, 1174.79], ["2025-05-11", 1371.52, 1174.79], ["2025-05-12", 1403.01, 1174.79], ["2025-05-13", 1409.97, 1174.79], ["2025-05-14", 1406.61, 1174.79], ["2025-05-15", 1396.93, 1174.79], ["2025-05-16", 1388.44, 1161.32], ["2025-05-17", 1387.18, 1161.32], ["2025-05-18", 1411.75, 1161.32], ["2025-05-19", 1387.47, 1161.32], ["2025-05-20", 1391.26, 1161.32], ["2025-05-21", 1406.33, 1161.32], ["2025-05-22", 1425.76, 1161.32], ["2025-05-23", 1393.96, 1161.32], ["2025-05-24", 1396.04, 1161.32], ["2025-05-25", 1387.89, 1161.32], ["2025-05-26", 1396.71, 1161.32], ["2025-05-27", 1408.96, 1161.32], ["2025-05-28", 1406.84, 1161.32], ["2025-05-29", 1372.81, 1161.32], ["2025-05-30", 1365.21, 1161.32], ["2025-05-31", 1367.86, 1161.32], ["2025-06-01", 1360.48, 1161.32], ["2025-06-02", 1353.64, 1161.32], ["2025-06-03", 1366.13, 1161.32], ["2025-06-04", 1361.82, 1161.32], ["2025-06-05", 1336.44, 1161.32], ["2025-06-06", 1352.71, 1161.32], ["2025-06-07", 1357.76, 1161.32], ["2025-06-08", 1370.41, 1161.32], ["2025-06-09", 1401.72, 1161.32], ["2025-06-10", 1401.73, 1161.32], ["2025-06-11", 1379.31, 1161.32], ["2025-06-12", 1348.36, 1161.32], ["2025-06-13", 1347.6, 1161.32], ["2025-06-14", 1345.09, 1161.32], ["2025-06-15", 1334.43, 1161.32], ["2025-06-16", 1345.13, 1161.32], ["2025-06-17", 1327.12, 1161.32], ["2025-06-18", 1328.7, 1161.32], ["2025-06-19", 1319.29, 1161.32], ["2025-06-20", 1315.86, 1161.32], ["2025-06-21", 1311.59, 1161.32], ["2025-06-22", 1295.86, 1161.32], ["2025-06-23", 1319.6, 1161.32], ["2025-06-24", 1330.38, 1161.32], ["2025-06-25", 1321.75, 1161.32], ["2025-06-26", 1320.87, 1161.32], ["2025-06-27", 1326.17, 1161.32], ["2025-06-28", 1327.13, 1161.32], ["2025-06-29", 1342.16, 1161.32], ["2025-06-30", 1333.12, 1161.32], ["2025-07-01", 1311.9, 1161.32], ["2025-07-02", 1339.9, 1161.32], ["2025-07-03", 1351.99, 1161.32], ["2025-07-04", 1339.31, 1161.32], ["2025-07-05", 1340.1, 1161.32], ["2025-07-06", 1343.93, 1161.32], ["2025-07-07", 1343.82, 1161.32], ["2025-07-08", 1348.51, 1161.32], ["2025-07-09", 1371.34, 1161.32], ["2025-07-10", 1409.87, 1161.32], ["2025-07-11", 1412.18, 1161.32], ["2025-07-12", 1411.84, 1161.32], ["2025-07-13", 1419.02, 1161.32], ["2025-07-14", 1423.88, 1161.32], ["2025-07-15", 1436.5, 1161.32], ["2025-07-16", 1436.26, 1161.32], ["2025-07-17", 1445.2, 1161.32], ["2025-07-18", 1436.13, 1161.32], ["2025-07-19", 1435.88, 1161.32], ["2025-07-20", 1444.48, 1161.32], ["2025-07-21", 1443.44, 1161.32], ["2025-07-22", 1443.92, 1161.32], ["2025-07-23", 1430.36, 1161.32], ["2025-07-24", 1419.99, 1161.32], ["2025-07-25", 1419.01, 1161.32], ["2025-07-26", 1420.26, 1161.32], ["2025-07-27", 1437.19, 1161.32], ["2025-07-28", 1436.19, 1161.32], ["2025-07-29", 1442.09, 1161.32], ["2025-07-30", 1441.26, 1161.32], ["2025-07-31", 1434.16, 1161.32], ["2025-08-01", 1392.07, 1161.32], ["2025-08-02", 1388.91, 1161.32], ["2025-08-03", 1382.68, 1161.32], ["2025-08-04", 1406.52, 1161.32], ["2025-08-05", 1388.99, 1161.32], ["2025-08-06", 1400.31, 1161.32], ["2025-08-07", 1412.38, 1161.32], ["2025-08-08", 1412.85, 1161.32], ["2025-08-09", 1411.98, 1161.32], ["2025-08-10", 1435.1, 1161.32], ["2025-08-11", 1506.09, 1237.35], ["2025-08-12", 1521.87, 1237.35], ["2025-08-13", 1534.33, 1237.35], ["2025-08-14", 1511.03, 1237.35], ["2025-08-15", 1499.13, 1237.35], ["2025-08-16", 1499.5, 1237.35], ["2025-08-17", 1498.68, 1237.35], ["2025-08-18", 1497.54, 1237.35], ["2025-08-19", 1472.11, 1237.35], ["2025-08-20", 1480.12, 1237.35], ["2025-08-21", 1467.38, 1237.35], ["2025-08-22", 1488.12, 1237.35], ["2025-08-23", 1482.21, 1237.35], ["2025-08-24", 1485.45, 1237.35], ["2025-08-25", 1464.78, 1237.35], ["2025-08-26", 1469.82, 1237.35], ["2025-08-27", 1474.17, 1237.35], ["2025-08-28", 1476.99, 1237.35], ["2025-08-29", 1450.34, 1237.35], ["2025-08-30", 1451.89, 1237.35], ["2025-08-31", 1449.36, 1237.35], ["2025-09-01", 1442.73, 1237.35], ["2025-09-02", 1454.1, 1237.35], ["2025-09-03", 1460.83, 1237.35], ["2025-09-04", 1452.68, 1237.35], ["2025-09-05", 1446.41, 1237.35], ["2025-09-06", 1444.9, 1237.35], ["2025-09-07", 1459.69, 1237.35], ["2025-09-08", 1468.55, 1237.35], ["2025-09-09", 1470.77, 1237.35], ["2025-09-10", 1501.25, 1237.35], ["2025-09-11", 1512.79, 1237.35], ["2025-09-12", 1516.02, 1237.35], ["2025-09-13", 1515.48, 1237.35], ["2025-09-14", 1525.06, 1237.35], ["2025-09-15", 1514.76, 1237.35], ["2025-09-16", 1510.15, 1237.35], ["2025-09-17", 1510.46, 1237.35], ["2025-09-18", 1531.51, 1237.35], ["2025-09-19", 1525.93, 1237.35], ["2025-09-20", 1525.96, 1237.35], ["2025-09-21", 1514.0, 1237.35], ["2025-09-22", 1506.15, 1237.35], ["2025-09-23", 1505.14, 1237.35], ["2025-09-24", 1511.69, 1237.35], ["2025-09-25", 1484.83, 1237.35], ["2025-09-26", 1484.74, 1237.35], ["2025-09-27", 1484.71, 1237.35], ["2025-09-28", 1494.01, 1237.35], ["2025-09-29", 1508.65, 1237.35], ["2025-09-30", 1505.15, 1237.35], ["2025-10-01", 1543.78, 1237.35], ["2025-10-02", 1561.09, 1237.35], ["2025-10-03", 1571.06, 1237.35], ["2025-10-04", 1571.9, 1237.35], ["2025-10-05", 1577.45, 1237.35], ["2025-10-06", 1588.86, 1237.35], ["2025-10-07", 1561.27, 1237.35], ["2025-10-08", 1591.53, 1237.35], ["2025-10-09", 1578.45, 1237.35], ["2025-10-10", 1518.93, 1237.35], ["2025-10-11", 1509.16, 1237.35], ["2025-10-12", 1515.81, 1237.35], ["2025-10-13", 1527.82, 1237.35], ["2025-10-14", 1511.85, 1237.35], ["2025-10-15", 1496.37, 1237.35], ["2025-10-16", 1485.72, 1237.35], ["2025-10-17", 1467.57, 1237.35], ["2025-10-18", 1470.64, 1237.35], ["2025-10-19", 1476.82, 1237.35], ["2025-10-20", 1507.48, 1237.35], ["2025-10-21", 1501.29, 1237.35], ["2025-10-22", 1487.88, 1237.35], ["2025-10-23", 1504.91, 1237.35], ["2025-10-24", 1508.5, 1237.35], ["2025-10-25", 1510.96, 1237.35], ["2025-10-26", 1522.16, 1237.35], ["2025-10-27", 1541.16, 1237.35], ["2025-10-28", 1538.15, 1237.35], ["2025-10-29", 1535.46, 1237.35], ["2025-10-30", 1518.81, 1237.35], ["2025-10-31", 1534.43, 1237.35], ["2025-11-01", 1536.7, 1237.35], ["2025-11-02", 1541.6, 1237.35], ["2025-11-03", 1517.41, 1237.35], ["2025-11-04", 1490.81, 1236.99], ["2025-11-05", 1501.54, 1236.99], ["2025-11-06", 1471.57, 1236.99], ["2025-11-07", 1459.46, 1236.99], ["2025-11-08", 1455.03, 1236.99], ["2025-11-09", 1465.9, 1236.99], ["2025-11-10", 1497.33, 1236.99], ["2025-11-11", 1483.42, 1236.99], ["2025-11-12", 1485.33, 1236.99], ["2025-11-13", 1446.46, 1236.99], ["2025-11-14", 1424.72, 1236.99], ["2025-11-15", 1429.42, 1236.99], ["2025-11-16", 1424.15, 1236.99], ["2025-11-17", 1411.41, 1236.99], ["2025-11-18", 1399.38, 1236.99], ["2025-11-19", 1398.32, 1236.99], ["2025-11-20", 1373.77, 1236.99], ["2025-11-21", 1348.85, 1236.99], ["2025-11-22", 1346.92, 1236.99], ["2025-11-23", 1356.1, 1236.99], ["2025-11-24", 1392.38, 1236.99], ["2025-11-25", 1385.75, 1236.99], ["2025-11-26", 1415.32, 1236.99], ["2025-11-27", 1417.93, 1236.99], ["2025-11-28", 1422.41, 1236.99], ["2025-11-29", 1422.13, 1236.99], ["2025-11-30", 1420.14, 1236.99], ["2025-12-01", 1388.51, 1236.99], ["2025-12-02", 1421.87, 1236.99], ["2025-12-03", 1431.26, 1236.99], ["2025-12-04", 1428.91, 1236.99], ["2025-12-05", 1411.95, 1236.99], ["2025-12-06", 1411.53, 1236.99], ["2025-12-07", 1416.21, 1236.99], ["2025-12-08", 1429.22, 1236.99], ["2025-12-09", 1439.67, 1236.99], ["2025-12-10", 1432.99, 1236.99], ["2025-12-11", 1425.42, 1236.99], ["2025-12-12", 1394.01, 1236.99], ["2025-12-13", 1394.32, 1236.99], ["2025-12-14", 1385.81, 1236.99], ["2025-12-15", 1378.65, 1236.99], ["2025-12-16", 1374.93, 1236.99], ["2025-12-17", 1359.8, 1236.99], ["2025-12-18", 1371.33, 1236.99], ["2025-12-19", 1389.74, 1236.99], ["2025-12-20", 1390.73, 1236.99], ["2025-12-21", 1391.89, 1236.99], ["2025-12-22", 1394.36, 1236.99], ["2025-12-23", 1390.98, 1236.99], ["2025-12-24", 1392.27, 1236.99], ["2025-12-25", 1390.48, 1248.59], ["2025-12-26", 1391.09, 1248.59], ["2025-12-27", 1393.06, 1248.59], ["2025-12-28", 1393.25, 1248.59], ["2025-12-29", 1394.46, 1248.59], ["2025-12-30", 1403.64, 1248.59], ["2025-12-31", 1400.44, 1248.59], ["2026-01-01", 1404.78, 1248.59], ["2026-01-02", 1435.99, 1248.59], ["2026-01-03", 1438.59, 1248.59], ["2026-01-04", 1442.53, 1248.59], ["2026-01-05", 1482.38, 1248.59], ["2026-01-06", 1489.97, 1248.59], ["2026-01-07", 1482.98, 1325.97], ["2026-01-08", 1463.94, 1325.97], ["2026-01-09", 1478.16, 1325.97], ["2026-01-10", 1477.65, 1325.97], ["2026-01-11", 1479.78, 1325.97], ["2026-01-12", 1480.8, 1325.97], ["2026-01-13", 1514.49, 1325.97], ["2026-01-14", 1499.69, 1325.97], ["2026-01-15", 1516.71, 1325.97], ["2026-01-16", 1515.49, 1325.97], ["2026-01-17", 1513.63, 1325.97], ["2026-01-18", 1507.11, 1325.97], ["2026-01-19", 1474.12, 1325.97], ["2026-01-20", 1448.68, 1325.97], ["2026-01-21", 1460.31, 1325.97], ["2026-01-22", 1465.33, 1325.97], ["2026-01-23", 1458.83, 1325.97], ["2026-01-24", 1457.19, 1325.97], ["2026-01-25", 1446.19, 1325.97], ["2026-01-26", 1445.67, 1325.97], ["2026-01-27", 1449.62, 1325.97], ["2026-01-28", 1458.68, 1325.97], ["2026-01-29", 1428.39, 1325.97], ["2026-01-30", 1439.51, 1325.97], ["2026-01-31", 1417.68, 1325.97], ["2026-02-01", 1411.34, 1325.97], ["2026-02-02", 1416.62, 1325.97], ["2026-02-03", 1396.66, 1325.97], ["2026-02-04", 1372.18, 1325.97], ["2026-02-05", 1312.35, 1325.97], ["2026-02-06", 1371.63, 1325.97], ["2026-02-07", 1366.56, 1325.97], ["2026-02-08", 1370.25, 1325.97], ["2026-02-09", 1374.45, 1325.97], ["2026-02-10", 1369.23, 1325.97], ["2026-02-11", 1367.26, 1325.97], ["2026-02-12", 1353.88, 1325.97], ["2026-02-13", 1364.93, 1325.97], ["2026-02-14", 1368.47, 1325.97], ["2026-02-15", 1364.71, 1325.97], ["2026-02-16", 1362.63, 1325.97], ["2026-02-17", 1361.35, 1325.97], ["2026-02-18", 1373.98, 1325.97], ["2026-02-19", 1370.83, 1325.97], ["2026-02-20", 1381.69, 1325.97], ["2026-02-21", 1381.85, 1325.97], ["2026-02-22", 1379.3, 1325.97], ["2026-02-23", 1358.57, 1325.97], ["2026-02-24", 1369.06, 1325.97], ["2026-02-25", 1393.06, 1325.97], ["2026-02-26", 1382.44, 1325.97], ["2026-02-27", 1368.5, 1325.97], ["2026-02-28", 1372.94, 1325.97], ["2026-03-01", 1369.24, 1325.97], ["2026-03-02", 1385.31, 1325.97], ["2026-03-03", 1356.14, 1325.97], ["2026-03-04", 1400.37, 1325.97], ["2026-03-05", 1376.6, 1325.97], ["2026-03-06", 1365.34, 1325.97], ["2026-03-07", 1361.98, 1325.97], ["2026-03-08", 1358.85, 1325.97], ["2026-03-09", 1345.91, 1325.97], ["2026-03-10", 1373.31, 1325.97], ["2026-03-11", 1376.16, 1325.97], ["2026-03-12", 1366.48, 1325.97], ["2026-03-13", 1369.61, 1325.97], ["2026-03-14", 1370.68, 1325.97], ["2026-03-15", 1377.87, 1325.97], ["2026-03-16", 1405.0, 1325.97], ["2026-03-17", 1399.88, 1325.97], ["2026-03-18", 1388.59, 1325.97], ["2026-03-19", 1351.51, 1325.97], ["2026-03-20", 1341.7, 1325.97], ["2026-03-21", 1333.96, 1325.97], ["2026-03-22", 1331.05, 1325.97], ["2026-03-23", 1347.76, 1325.97], ["2026-03-24", 1358.66, 1325.97], ["2026-03-25", 1373.55, 1325.97], ["2026-03-26", 1333.88, 1325.97], ["2026-03-27", 1306.84, 1325.97], ["2026-03-28", 1306.74, 1325.97], ["2026-03-29", 1306.58, 1325.97], ["2026-03-30", 1309.1, 1325.97], ["2026-03-31", 1308.93, 1325.97], ["2026-04-01", 1341.26, 1325.97], ["2026-04-02", 1334.43, 1325.97], ["2026-04-03", 1335.08, 1325.97], ["2026-04-04", 1336.57, 1325.97], ["2026-04-05", 1343.83, 1325.97], ["2026-04-06", 1342.49, 1325.97], ["2026-04-07", 1360.69, 1325.97], ["2026-04-08", 1396.5, 1325.97], ["2026-04-09", 1405.24, 1325.97], ["2026-04-10", 1419.27, 1325.97], ["2026-04-11", 1419.67, 1325.97], ["2026-04-12", 1400.38, 1325.97], ["2026-04-13", 1423.83, 1325.97], ["2026-04-14", 1438.12, 1325.97], ["2026-04-15", 1444.05, 1325.97], ["2026-04-16", 1458.41, 1325.97], ["2026-04-17", 1918.24, 1763.17], ["2026-04-18", 1912.68, 1763.17], ["2026-04-19", 1906.18, 1763.17], ["2026-04-20", 1908.46, 1763.17], ["2026-04-21", 1914.38, 1763.17], ["2026-04-22", 1935.74, 1763.17], ["2026-04-23", 1901.36, 1716.75], ["2026-04-24", 1954.49, 1763.17], ["2026-04-25", 1908.68, 1716.75], ["2026-04-26", 1835.87, 1639.37], ["2026-04-27", 1826.64, 1639.37], ["2026-04-28", 1806.47, 1639.37], ["2026-04-29", 1740.6, 1561.98], ["2026-04-30", 1755.19, 1561.98], ["2026-05-01", 1762.87, 1561.98], ["2026-05-02", 1842.01, 1639.37], ["2026-05-03", 1764.23, 1561.98], ["2026-05-04", 1915.25, 1693.53], ["2026-05-05", 1948.59, 1693.53], ["2026-05-06", 1976.78, 1693.53], ["2026-05-07", 1949.75, 1670.32], ["2026-05-08", 1941.4, 1647.1], ["2026-05-09", 1931.86, 1635.5], ["2026-05-10", 1938.14, 1635.5], ["2026-05-11", 1956.57, 1635.5], ["2026-05-12", 1918.95, 1635.5], ["2026-05-13", 1948.74, 1635.5], ["2026-05-14", 1980.31, 1635.5], ["2026-05-15", 1948.0, 1635.5], ["2026-05-16", 1944.11, 1635.5], ["2026-05-17", 1941.8, 1635.5], ["2026-05-18", 1917.91, 1635.5], ["2026-05-19", 1905.42, 1635.5], ["2026-05-20", 1943.08, 1635.5], ["2026-05-21", 1948.73, 1635.5], ["2026-05-22", 1972.53, 1635.5], ["2026-05-23", 1977.44, 1635.5], ["2026-05-24", 1977.6, 1635.5], ["2026-05-25", 1999.4, 1635.5], ["2026-05-26", 2001.82, 1635.5], ["2026-05-27", 1977.84, 1635.5], ["2026-05-28", 1990.79, 1635.5], ["2026-05-29", 1988.83, 1635.5], ["2026-05-30", 1990.35, 1635.5], ["2026-05-31", 1990.02, 1635.5], ["2026-06-01", 2378.01, 2022.4], ["2026-06-02", 2389.87, 2022.4], ["2026-06-03", 2546.02, 2177.71], ["2026-06-04", 2523.09, 2177.71], ["2026-06-05", 2465.12, 2177.71], ["2026-06-06", 2464.92, 2177.71], ["2026-06-07", 2474.86, 2177.71], ["2026-06-08", 2479.79, 2177.71], ["2026-06-09", 2429.31, 2177.71], ["2026-06-10", 2420.73, 2177.71], ["2026-06-11", 2454.86, 2177.71], ["2026-06-12", 2599.15, 2253.94], ["2026-06-13", 2602.81, 2253.94], ["2026-06-14", 2607.19, 2253.94], ["2026-06-15", 2576.14, 2175.61], ["2026-06-16", 2554.15, 2175.61], ["2026-06-17", 4480.62, 4085.2], ["2026-06-18", 4541.1, 4085.2], ["2026-06-19", 4552.19, 4085.2], ["2026-06-20", 4555.16, 4085.2], ["2026-06-21", 4551.26, 4085.2], ["2026-06-22", 4594.31, 4085.2], ["2026-06-23", 4479.83, 4085.2], ["2026-06-24", 4484.55, 4085.2], ["2026-06-25", 4490.9, 4085.2], ["2026-06-26", 4446.16, 4085.2], ["2026-06-27", 4445.9, 4085.2], ["2026-06-28", 4444.26, 4085.2], ["2026-06-29", 4448.46, 4085.2], ["2026-06-30", 4540.93, 4085.2], ["2026-07-01", 4508.81, 4085.2], ["2026-07-02", 4433.14, 4085.2], ["2026-07-03", 4474.97, 4085.2], ["2026-07-04", 4477.31, 4085.2], ["2026-07-05", 4490.78, 4085.2], ["2026-07-06", 4504.52, 4085.2], ["2026-07-07", 4381.95, 4085.2], ["2026-07-08", 4374.09, 4085.2], ["2026-07-09", 4480.35, 4085.2], ["2026-07-10", 4472.55, 4085.2], ["2026-07-11", 4471.3, 4085.2], ["2026-07-12", 4471.46, 4085.2], ["2026-07-13", 4437.77, 4085.2], ["2026-07-14", 4454.21, 4085.2], ["2026-07-15", 4419.79, 4085.2], ["2026-07-16", 4383.18, 4085.2], ["2026-07-17", 4314.74, 4085.2], ["2026-07-18", 4318.49, 4085.2], ["2026-07-19", 4318.32, 4085.2], ["2026-07-20", 4353.22, 4085.2], ["2026-07-21", 4416.89, 4085.2], ["2026-07-22", 4430.51, 4085.2], ["2026-07-23", 4377.13, 4085.2], ["2026-07-24", 4361.98, 4085.2], ["2026-07-25", 4362.86, 4085.2], ["2026-07-26", 4366.61, 4085.2], ["2026-07-27", 4284.44, 4085.2], ["2026-07-28", 4258.08, 4085.2], ["2026-07-29", 4197.68, 4085.2], ["2026-07-30", 4245.47, 4085.2], ["2026-07-31", 4254.44, 4085.2], ["2026-08-01", 4254.24, 4085.2], ["2026-08-02", 4256.93, 4085.2], ["2026-08-03", 4295.11, 4085.2], ["2026-08-04", 4405.44, 4085.2], ["2026-08-05", 4409.36, 4085.2], ["2026-08-06", 4407.63, 4085.2], ["2026-08-07", 4415.29, 4085.2], ["2026-08-08", 4415.44, 4085.2], ["2026-08-09", 4415.18, 4085.2], ["2026-08-10", 4402.92, 4085.2], ["2026-08-11", 4404.33, 4085.2], ["2026-08-12", 4444.05, 4085.2], ["2026-08-13", 4482.53, 4085.2], ["2026-08-14", 4435.45, 4085.2], ["2026-08-15", 4435.61, 4085.2], ["2026-08-16", 4434.55, 4085.2], ["2026-08-17", 4482.02, 4085.2], ["2026-08-18", 4372.02, 4085.2], ["2026-08-19", 4359.1, 4085.2], ["2026-08-20", 4353.4, 4085.2], ["2026-08-21", 4390.82, 4085.2], ["2026-08-22", 4385.78, 4085.2], ["2026-08-23", 4399.8, 4085.2], ["2026-08-24", 4363.82, 4085.2], ["2026-08-25", 4393.11, 4085.2], ["2026-08-26", 4402.89, 4085.2], ["2026-08-27", 4426.18, 4085.2], ["2026-08-28", 4441.52, 4085.2], ["2026-08-29", 4443.26, 4085.2], ["2026-08-30", 4231.6, 3887.11], ["2026-08-31", 4437.75, 4133.92], ["2026-09-01", 4412.94, 4133.92], ["2026-09-02", 4416.27, 4133.92], ["2026-09-03", 4458.11, 4133.92], ["2026-09-04", 4480.86, 4133.92], ["2026-09-05", 4481.59, 4133.92], ["2026-09-06", 4483.8, 4133.92], ["2026-09-07", 4505.64, 4133.92], ["2026-09-08", 4515.53, 4133.92], ["2026-09-09", 4464.68, 4133.92], ["2026-09-10", 4422.89, 4133.92], ["2026-09-11", 4468.93, 4133.92], ["2026-09-12", 4469.37, 4133.92], ["2026-09-13", 4467.9, 4133.92], ["2026-09-14", 4401.78, 4133.92], ["2026-09-15", 4379.44, 4133.92], ["2026-09-16", 4422.17, 4133.92], ["2026-09-17", 4484.4, 4133.92], ["2026-09-18", 4507.14, 4133.92], ["2026-09-19", 4508.77, 4133.92], ["2026-09-20", 4508.39, 4133.92], ["2026-09-21", 4641.61, 4133.92], ["2026-09-22", 4676.44, 4133.92], ["2026-09-23", 4649.9, 4133.92], ["2026-09-24", 4616.27, 4133.92], ["2026-09-25", 4653.18, 4133.92], ["2026-09-26", 4654.74, 4133.92], ["2026-09-27", 4655.33, 4133.92], ["2026-09-28", 4622.09, 4133.92], ["2026-09-29", 4662.38, 4133.92], ["2026-09-30", 4662.79, 4133.92], ["2026-10-01", 4674.6, 4133.92], ["2026-10-02", 4748.42, 4133.92], ["2026-10-03", 4749.54, 4133.92], ["2026-10-04", 4756.74, 4133.92], ["2026-10-05", 4781.02, 4133.92], ["2026-10-06", 4793.07, 4133.92], ["2026-10-07", 4754.02, 4133.92], ["2026-10-08", 4716.72, 4133.92], ["2026-10-09", 4712.08, 4133.92], ["2026-10-10", 4713.66, 4133.92], ["2026-10-11", 4716.87, 4133.92], ["2026-10-12", 4695.86, 4133.92], ["2026-10-13", 4649.13, 4133.92], ["2026-10-14", 4642.3, 4133.92], ["2026-10-15", 4955.28, 4520.82], ["2026-10-16", 4917.38, 4520.82], ["2026-10-17", 4916.89, 4520.82], ["2026-10-18", 4919.86, 4520.82], ["2026-10-19", 4949.85, 4520.82], ["2026-10-20", 4926.41, 4520.82], ["2026-10-21", 4969.71, 4520.82], ["2026-10-22", 4831.98, 4520.82], ["2026-10-23", 4836.45, 4520.82], ["2026-10-24", 4835.19, 4520.82], ["2026-10-25", 4831.58, 4520.82], ["2026-10-26", 4878.86, 4520.82], ["2026-10-27", 4975.14, 4520.82], ["2026-10-28", 5016.2, 4520.82], ["2026-10-29", 4982.61, 4520.82], ["2026-10-30", 4820.87, 4520.82], ["2026-10-31", 4822.01, 4520.82], ["2026-11-01", 4826.69, 4520.82], ["2026-11-02", 4827.17, 4520.82], ["2026-11-03", 4787.23, 4520.82], ["2026-11-04", 4792.9, 4520.82], ["2026-11-05", 4739.27, 4520.82], ["2026-11-06", 4750.95, 4520.82], ["2026-11-07", 4750.95, 4520.82], ["2026-11-08", 4746.02, 4520.82], ["2026-11-09", 4845.61, 4520.82], ["2026-11-10", 4857.88, 4520.82], ["2026-11-11", 5036.09, 4520.82], ["2026-11-12", 5027.4, 4520.82], ["2026-11-13", 4901.23, 4520.82], ["2026-11-14", 4883.66, 4520.82], ["2026-11-15", 4888.65, 4520.82], ["2026-11-16", 4834.1, 4520.82], ["2026-11-17", 4704.91, 4520.82], ["2026-11-18", 4725.22, 4520.82], ["2026-11-19", 4735.1, 4520.82], ["2026-11-20", 4442.38, 4520.82], ["2026-11-21", 4448.04, 4520.82], ["2026-11-22", 4452.53, 4520.82], ["2026-11-23", 4700.08, 4520.82], ["2026-11-24", 4509.01, 4520.82], ["2026-11-25", 4370.61, 4520.82], ["2026-11-26", 4554.74, 4520.82], ["2026-11-27", 4636.46, 4520.82], ["2026-11-28", 4634.08, 4520.82], ["2026-11-29", 4637.14, 4520.82], ["2026-11-30", 4746.84, 4520.82], ["2026-12-01", 4810.1, 4520.82], ["2026-12-02", 4797.88, 4520.82], ["2026-12-03", 4853.41, 4520.82], ["2026-12-04", 4704.63, 4520.82], ["2026-12-05", 4694.52, 4520.82], ["2026-12-06", 4709.36, 4559.51], ["2026-12-07", 4602.34, 4559.51], ["2026-12-08", 4595.22, 4559.51], ["2026-12-09", 4661.99, 4559.51], ["2026-12-10", 4600.18, 4559.51], ["2026-12-11", 4600.18, 4559.51], ["2026-12-12", 4602.94, 4559.51]], "maanden": [{"m": "2024-10", "inc": 300.11, "out": 325.91, "saved": 0.0}, {"m": "2024-11", "inc": 504.35, "out": 640.01, "saved": -77.6}, {"m": "2024-12", "inc": 554.34, "out": 442.71, "saved": 20.71}, {"m": "2025-01", "inc": 613.46, "out": 497.41, "saved": 201.19}, {"m": "2025-02", "inc": 402.21, "out": 462.16, "saved": 0.0}, {"m": "2025-03", "inc": 407.84, "out": 352.41, "saved": 0.0}, {"m": "2025-04", "inc": 403.29, "out": 368.0, "saved": 91.72}, {"m": "2025-05", "inc": 465.81, "out": 177.38, "saved": 197.08}, {"m": "2025-06", "inc": 369.45, "out": 213.24, "saved": 126.22}, {"m": "2025-07", "inc": 585.98, "out": 459.61, "saved": 230.29}, {"m": "2025-08", "inc": 1189.36, "out": 781.89, "saved": 684.76}, {"m": "2025-09", "inc": 791.46, "out": 1341.15, "saved": 78.16}, {"m": "2025-10", "inc": 2283.66, "out": 2133.34, "saved": 1289.86}, {"m": "2025-11", "inc": 898.75, "out": 1308.58, "saved": 60.36}, {"m": "2025-12", "inc": 2177.81, "out": 2269.3, "saved": 1033.04}, {"m": "2026-01", "inc": 1257.34, "out": 968.33, "saved": 52.68}, {"m": "2026-02", "inc": 440.93, "out": 730.48, "saved": 0.0}, {"m": "2026-03", "inc": 781.83, "out": 804.21, "saved": 0.0}, {"m": "2026-04", "inc": 958.27, "out": 1246.14, "saved": -277.39}, {"m": "2026-05", "inc": 626.29, "out": 722.02, "saved": 73.52}, {"m": "2026-06", "inc": 582.58, "out": 511.68, "saved": -83.72}, {"m": "2026-07", "inc": 469.44, "out": 431.39, "saved": 0.0}, {"m": "2026-08", "inc": 2272.79, "out": 1210.6, "saved": 74.34}, {"m": "2026-09", "inc": 2071.82, "out": 2649.88, "saved": 64.13}, {"m": "2026-10", "inc": 978.17, "out": 1160.36, "saved": 386.9}, {"m": "2026-11", "inc": 1313.93, "out": 1401.23, "saved": 154.76}, {"m": "2026-12", "inc": 824.48, "out": 281.58, "saved": 38.69}], "generated": "12/12/2026 07:31", "spaar": 940.61, "vermogen": {"datum": "2026-12-12", "Zichtrekeningen": 192.38, "Spaargeld": 940.61, "Beleggingen": 4346.65, "Crypto": 252.6, "geschat": false}, "buffer_doel": 2321.42};
+const MONTHS = ["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
+const nl = (v, d = 0) => Math.abs(v).toLocaleString("nl-BE", { minimumFractionDigits: d, maximumFractionDigits: d });
+const eur = v => (v < 0 ? "−" : "") + "€" + nl(v);
+const short = v => Math.abs(v) >= 1e6 ? (v < 0 ? "−" : "") + "€" + (Math.abs(v) / 1e6).toLocaleString("nl-BE", { maximumFractionDigits: 2 }) + "M"
+  : Math.abs(v) >= 1e4 ? (v < 0 ? "−" : "") + "€" + Math.round(Math.abs(v) / 1e3) + "k" : eur(v);
+const pct = (v, d = 1) => (v >= 0 ? "+" : "−") + nl(v * 100, d) + "%";
+
+// ---------- vertrekpunt uit je eigen cijfers ----------
+const B = D.beleg, last = B.at(-1) || ["", 0, 0], V0 = last[1], I0 = last[2];
+const mEnd = {}; B.forEach(r => mEnd[r[0].slice(0, 7)] = r);
+const MS = Object.keys(mEnd).sort(), ME = MS.map(m => mEnd[m]);
+const deps12 = ME.slice(-13).map((r, i, a) => i ? r[2] - a[i - 1][2] : 0).slice(1);
+const avgDep = Math.max(0, Math.round(deps12.reduce((a, b) => a + b, 0) / Math.max(1, deps12.length) / 10) * 10);
+// maandrendementen (zonder stortingen) → beweeglijkheid van jouw portefeuille
+const rets = []; for (let i = 1; i < ME.length; i++) { const p = ME[i - 1], c = ME[i]; if (p[1] > 300) rets.push((c[1] - p[1] - (c[2] - p[2])) / p[1]); }
+const mean = rets.reduce((a, b) => a + b, 0) / Math.max(1, rets.length);
+const sdM = Math.sqrt(rets.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, rets.length - 1));
+const SIGMA = Math.min(0.35, Math.max(0.12, sdM * Math.sqrt(12) || 0.17));
+const full = D.maanden.slice(0, -1).slice(-12);
+const yearOut = full.reduce((a, m) => a + m.out, 0) * 12 / Math.max(1, full.length);
+const SC = [["goed", 0.10, "g", "↗"], ["normaal", 0.07, "y", "→"], ["slecht", 0.02, "r", "↘"]];
+let DEP = avgDep, YRS = 20, REAL = false;
+try { const s = JSON.parse(localStorage.getItem("projSet") || "{}"); if (s.dep != null) DEP = s.dep; if (s.yrs) YRS = s.yrs; if (s.real) REAL = s.real; } catch (e) {}
+
+// ---------- rekenen ----------
+function path(rate, months, dep, shock = null) {   // waarde per maand bij vast jaarrendement
+  const rm = Math.pow(1 + rate, 1 / 12) - 1, out = [V0]; let v = V0;
+  for (let m = 1; m <= months; m++) { v = v * (1 + rm) + dep; if (shock && m === shock.m) v *= 1 - shock.d; out.push(v); }
+  return out;
+}
+const deflate = (v, m) => REAL ? v / Math.pow(1.02, m / 12) : v;
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function monteCarlo(months, dep, n = 2000) {
+  const r = rng(42), mu = Math.log(1.07) / 12 - (SIGMA ** 2) / 24, sm = SIGMA / Math.sqrt(12);
+  const qs = [0.05, 0.25, 0.5, 0.75, 0.95], step = Math.max(1, Math.round(months / 120)), idx = [];
+  for (let m = 0; m <= months; m += step) idx.push(m); if (idx.at(-1) !== months) idx.push(months);
+  const snaps = idx.map(() => new Float64Array(n));
+  for (let k = 0; k < n; k++) { let v = V0, j = 0;
+    for (let m = 0; m <= months; m++) {
+      if (m) { const z = Math.sqrt(-2 * Math.log(r() || 1e-12)) * Math.cos(2 * Math.PI * r()); v = v * Math.exp(mu + sm * z) + dep; }
+      if (m === idx[j]) { snaps[j][k] = v; j++; } } }
+  return { idx, q: snaps.map(a => { const s = Array.from(a).sort((x, y) => x - y); return qs.map(q => s[Math.floor(q * (n - 1))]); }) };
+}
+function whenReach(target, rate, dep, max = 600) { const p = path(rate, max, dep); for (let m = 0; m < p.length; m++) if (deflate(p[m], m) >= target) return m; return null; }
+const yrsLbl = m => m == null ? "—" : m === 0 ? "nu" : m < 12 ? `${m} mnd` : `${(m / 12).toLocaleString("nl-BE", { maximumFractionDigits: 1 })} j`;
+const yearOf = m => m == null ? "" : String(new Date().getFullYear() + Math.floor((new Date().getMonth() + m) / 12));
+
+// ---------- tekenen ----------
+let MC = null;
+function renderMC() {
+  const M = YRS * 12, xs = MC.idx, q = MC.q.map((r, j) => r.map(v => deflate(v, xs[j])));
+  const det = SC.map(([, r]) => { const p = path(r, M, DEP); return xs.map(m => deflate(p[m], m)); });
+  const inl = xs.map(m => deflate(I0 + DEP * m, m)), n = xs.length - 1;
+  const head = j => {
+    const m = xs[j];
+    document.getElementById("hlabel").textContent = j === n ? `Verwacht over ${YRS} jaar` : `In ${yearOf(m)} (over ${yrsLbl(m)})`;
+    document.getElementById("hval").textContent = eur(det[1][j]);
+    document.getElementById("hsub").innerHTML = `<span class="g">goed <b>${short(det[0][j])}</b></span> · <span class="r">slecht <b>${short(det[2][j])}</b></span> · ingelegd <b>${short(inl[j])}</b>` +
+      (j === n ? "" : `<br>90% kans tussen <b>${short(q[j][0])}</b> en <b>${short(q[j][4])}</b>`);
+  };
+  head(n);
+  FIN.line(document.getElementById("mc"), { height: 240, axis: true, zero: true, fmt: short,
+    xlabels: j => xs[j] ? "+" + Math.round(xs[j] / 12) + "j" : "nu", label: j => `${yearOf(xs[j])} · 90%: ${short(q[j][0])} – ${short(q[j][4])}`,
+    series: [{ vals: q.map(r => r[4]), lo: q.map(r => r[0]), color: "var(--accent)", opacity: .12 }, { vals: q.map(r => r[3]), lo: q.map(r => r[1]), color: "var(--accent)", opacity: .22 },
+      { vals: inl, color: "var(--muted)", width: 1.3, dash: "3 4", dot: false }, { vals: det[0], color: "var(--pos)", width: 1.5 }, { vals: det[2], color: "var(--neg)", width: 1.5 },
+      { vals: det[1], color: "var(--accent)", width: 2.4 }],
+    onScrub: j => head(j == null ? n : j) });
+  const loss = q.at(-1)[0] < deflate(I0 + DEP * M, M);
+  document.getElementById("mcNote").innerHTML = (loss ? `<span class="r">In de slechtste 5% eindig je onder je inleg.</span>` : `<span class="g">Zelfs in de slechtste 5% eindig je boven je inleg.</span>`);
+  document.getElementById("hY").textContent = YRS;
+  const mc = MC.q.at(-1).map(v => deflate(v, M));
+  document.getElementById("sum").innerHTML = [
+    ["<span class=g>↗ Goed (10% per jaar)</span>", `<span class=g>${eur(det[0][n])}</span>`], ["<span class=y>→ Normaal (7%)</span>", `<span class=y>${eur(det[1][n])}</span>`],
+    ["<span class=r>↘ Slecht (2%)</span>", `<span class=r>${eur(det[2][n])}</span>`], ["Ingelegd", eur(inl[n])],
+    ["90% kans op meer dan", eur(mc[0])], ["50% kans op meer dan", eur(mc[2])], ["10% kans op meer dan", eur(mc[4])],
+    ["Per maand op te nemen (4%-regel)", eur(det[1][n] * 0.04 / 12)],
+  ].map(([a, b]) => `<div>${a}</div><div>${b}</div>`).join("");
+}
+function renderTables() {
+  const M = YRS * 12;
+  document.getElementById("miles").innerHTML = `<tr><th>Doel</th><th class="num g">goed</th><th class="num y">normaal</th><th class="num r">slecht</th></tr>` +
+    [10e3, 25e3, 50e3, 100e3, 250e3, 500e3, 1e6].map(t => `<tr><td>${short(t)}</td>${SC.map(([, r, c]) => { const m = whenReach(t, r, DEP); return `<td class="num ${c}" title="${yearOf(m)}">${yrsLbl(m)}</td>`; }).join("")}</tr>`).join("");
+  const base = deflate(path(0.07, M, DEP).at(-1), M);
+  const wi = [["+€50/maand", DEP + 50], ["+€100/maand", DEP + 100], ["2× inleg", DEP * 2], ["stoppen met inleggen", 0], ["−€100/maand", Math.max(0, DEP - 100)]]
+    .map(([l, d]) => { const v = deflate(path(0.07, M, d).at(-1), M); return [l, v, v - base]; });
+  const later = deflate(path(0.07, M - 60, DEP).at(-1), M);
+  wi.push(["5 jaar wachten", later, later - base]);
+  document.getElementById("whatif").innerHTML = `<tr><th>Scenario (normaal)</th><th class="num">na ${YRS}j</th><th class="num">verschil</th></tr>` +
+    `<tr><td class="y">zoals nu (${eur(DEP)}/m)</td><td class="num">${short(base)}</td><td class="num m">—</td></tr>` +
+    wi.map(([l, v, d]) => `<tr><td>${l}</td><td class="num">${short(v)}</td><td class="num ${d >= 0 ? "g" : "r"}">${d >= 0 ? "+" : "−"}${short(Math.abs(d))}</td></tr>`).join("");
+  // crashtest: −35% na 1 jaar, en −35% in het laatste jaar
+  const normal = path(0.07, M, DEP), early = path(0.07, M, DEP, { m: 12, d: 0.35 }), lateC = path(0.07, M, DEP, { m: M - 6, d: 0.35 });
+  let back = null; for (let m = 13; m <= M; m++) if (early[m] >= normal[12]) { back = m - 12; break; }
+  document.getElementById("crash").innerHTML = `<div class="sub" style="margin-bottom:6px">De beurs zakt 35%, zoals in 2008 of 2020.</div>`;
+  document.getElementById("crashT").innerHTML = `<tr><th>Wanneer</th><th class="num">na ${YRS}j</th><th class="num">verlies</th></tr>` +
+    [["geen crash", normal.at(-1), 0], ["over 1 jaar", early.at(-1), early.at(-1) - normal.at(-1)], ["vlak voor het einde", lateC.at(-1), lateC.at(-1) - normal.at(-1)]]
+      .map(([l, v, d]) => `<tr><td>${l}</td><td class="num">${short(deflate(v, M))}</td><td class="num ${d < 0 ? "r" : "m"}">${d ? "−" + short(Math.abs(deflate(d, M))) : "—"}</td></tr>`).join("") +
+    "";
+  document.getElementById("crashNote").textContent = `Bij een vroege crash ben je terug op het niveau van ervoor na ${yrsLbl(back)}.`;
+  const target = yearOut * 25, fm = SC.map(([, r]) => whenReach(target, r, DEP));
+  document.getElementById("fire").innerHTML = [["Uitgaven per jaar", eur(yearOut)], ["Nodig (25× uitgaven)", `<span class=y>${eur(target)}</span>`],
+    ...SC.map(([n, , c], i) => [`<span class=${c}>${n}</span>`, `<span class=${c}>${fm[i] == null ? "niet binnen 50j" : `${yrsLbl(fm[i])} · ${yearOf(fm[i])}`}</span>`]),
+    ["Nu bereikt", `${nl(V0 / target * 100, 1)}%`]].map(([a, b]) => `<div>${a}</div><div>${b}</div>`).join("");
+  const spaar = D.spaar, monthOut = yearOut / 12, goal = D.buffer_doel || 3000, saveM = Math.max(0, full.reduce((a, m) => a + m.inc - m.out, 0) / Math.max(1, full.length));
+  (document.getElementById("buf") || {}).innerHTML = [["Spaargeld", eur(spaar)], ["= maanden uitgaven", `<span class="${spaar / monthOut >= 3 ? "g" : "r"}">${nl(spaar / monthOut, 1)}</span>`],
+    ["Doel", eur(goal)], ["Nog nodig", eur(Math.max(0, goal - spaar))], ["Gem. over per maand", eur(saveM)],
+    ["Buffer vol over", saveM > 0 ? yrsLbl(Math.ceil(Math.max(0, goal - spaar) / saveM)) : "<span class=r>nooit aan dit tempo</span>"]].map(([a, b]) => `<div>${a}</div><div>${b}</div>`).join("");
+  const first = B.find(r => r[2] > 0) || last, yrs = (new Date(last[0]) - new Date(first[0])) / 3.156e10;
+  (document.getElementById("past") || {}).innerHTML = [["Belegt sinds", first[0].split("-").reverse().join("/")], ["Ingelegd", eur(I0)], ["Waarde", eur(V0)],
+    ["Winst", `<span class="${V0 >= I0 ? "g" : "r"}">${V0 >= I0 ? "+" : "−"}${eur(Math.abs(V0 - I0))}</span>`], ["Gem. inleg (12m)", eur(avgDep) + "/m"],
+    ["Beste maand", (() => { let b = -1e9, m = ""; for (let i = 1; i < ME.length; i++) { const d = ME[i][1] - ME[i - 1][1] - (ME[i][2] - ME[i - 1][2]); if (d > b) { b = d; m = MS[i]; } } return `<span class=g>+${eur(b)}</span> ${MONTHS[+m.slice(5) - 1]} ${m.slice(2, 4)}`; })()],
+    ["Slechtste maand", (() => { let b = 1e9, m = ""; for (let i = 1; i < ME.length; i++) { const d = ME[i][1] - ME[i - 1][1] - (ME[i][2] - ME[i - 1][2]); if (d < b) { b = d; m = MS[i]; } } return `<span class=r>−${eur(Math.abs(b))}</span> ${MONTHS[+m.slice(5) - 1]} ${m.slice(2, 4)}`; })()],
+  ].map(([a, b]) => `<div>${a}</div><div>${b}</div>`).join("");
+  document.getElementById("basis").textContent = `Vertrekt van ${eur(V0)} belegd en ${yrs.toLocaleString("nl-BE", { maximumFractionDigits: 1 })} jaar eigen historiek.`;
+}
+function all() {
+  try { localStorage.setItem("projSet", JSON.stringify({ dep: DEP, yrs: YRS, real: REAL })); } catch (e) {}
+  MC = monteCarlo(YRS * 12, DEP); renderMC(); renderTables();
+}
+const dep = document.getElementById("dep"), depN = document.getElementById("depN");
+dep.value = depN.value = DEP; document.getElementById("real").checked = REAL;
+let t; const setDep = v => { DEP = Math.max(0, +v || 0); dep.value = depN.value = DEP; clearTimeout(t); t = setTimeout(all, 60); };
+dep.oninput = e => setDep(e.target.value); depN.oninput = e => setDep(e.target.value);
+document.getElementById("real").onchange = e => { REAL = e.target.checked; all(); };
+document.querySelectorAll("#hor button").forEach(b => { b.classList.toggle("on", +b.dataset.y === YRS);
+  b.onclick = () => { YRS = +b.dataset.y; document.querySelectorAll("#hor button").forEach(x => x.classList.toggle("on", x === b)); all(); }; });
+all();
+let rw = innerWidth, rt; addEventListener("resize", () => { if (innerWidth === rw) return; rw = innerWidth; clearTimeout(rt); rt = setTimeout(renderMC, 150); });
+</script>
+</body>
+</html>
