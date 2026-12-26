@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="nl">
+<head><meta name="robots" content="noindex, nofollow"><script>window.SITE_MODE = true; window.PUBLIC = true;</script><link rel="icon" type="image/png" sizes="64x64" href="/financien/favicon.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="/financien/favicon-32.png?v=2"><link rel="shortcut icon" href="/financien/favicon.png?v=2"><link rel="apple-touch-icon" href="/financien/apple-touch-icon.png?v=2">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mijn beleggingen</title>
+<style>
+#hero { order: 1; } #statCard { order: 2; } #posCard { order: 3; } #splitCard { order: 4; } #xirrCard { order: 5; } #futCard { order: 6; }
+#plats { margin-top: var(--sp2); } #splitBy { margin-bottom: var(--sp2); } #posRanges { margin: var(--sp2) 0 var(--sp1); }
+.fsub { font-size: var(--f-klein); color: var(--text-2); margin-bottom: var(--sp2); }
+#fChart { margin: var(--sp3) 0; } .frow { margin: var(--sp4) 0 var(--sp2); }
+.spk { flex: none; pointer-events: none; }
+#positions .end { min-width: 84px; }
+@media (max-width: 360px) { .spk { display: none; } }
+.bar-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px var(--sp3); padding: var(--sp2) 0; }
+.bar-row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.bar-row .vv { text-align: right; white-space: nowrap; }
+.bar-row .track { grid-column: 1 / -1; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp2); margin-top: var(--sp3); }
+.facts > div { background: var(--surface-2); border-radius: 12px; padding: 9px 12px; font-size: var(--f-klein); color: var(--muted); }
+.facts b { display: block; font-size: var(--f-tekst); color: var(--text); font-weight: 600; }
+</style>
+<meta name="theme-color" content="#f2f2f6" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><script>window.PAGE = "bel";</script><style>
+:root {
+  color-scheme: light;
+  --bg: #f2f2f6; --surface: #ffffff; --surface-2: #f5f5f8; --border: #e5e5ea; --card: #ffffff;
+  --text: #0c0c10; --text-2: #4d4d57; --muted: #6b6b76; --grid: #ececf1; --hover: rgba(0,0,0,.04);
+  --accent: #5b5bd6; --accent-soft: rgba(91,91,214,.12);
+  --pos: #0b8048; --neg: #d0353a; --pos-soft: rgba(11,128,72,.12); --neg-soft: rgba(208,53,58,.12);
+  --in: #0b8048; --out: #d0353a; --ref: #9a9aa4;
+  --s1: #5b5bd6; --s2: #f59e0b; --s3: #10b981; --s4: #ec4899; --s1-fill: rgba(91,91,214,.12);
+  --warn: #8f5600; --warn-soft: rgba(245,158,11,.16);
+  --p1: #5b5bd6; --p2: #f59e0b; --p3: #10b981; --p4: #ec4899;
+  --amber: #f59e0b; --org: #f97316; --cyan: #0ea5e9; --yl: #5b5bd6;
+  --banka: #000000; --banka-fg: #ffffff; --bankb: #0f766e; --bankc: #7c3aed;
+  --shadow: 0 1px 2px rgba(0,0,0,.04);
+  --radius: 20px; --tabbar: 64px;
+  --f-mini: 11px; --f-klein: 13px; --f-tekst: 15px; --f-kop: 17px; --f-cijfer: 20px; --f-groot: 28px; --f-held: 40px;
+  --sp1: 4px; --sp2: 8px; --sp3: 12px; --sp4: 16px; --sp5: 24px; --sp6: 32px;
+  --pad: var(--sp4); --gap: var(--sp4);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #000000; --surface: #111114; --surface-2: #1a1a1f; --border: #26262d; --card: #111114;
+    --text: #f4f4f6; --text-2: #b4b4be; --muted: #8f8f9b; --grid: #202027; --hover: rgba(255,255,255,.05);
+    --accent: #8b8cff; --accent-soft: rgba(139,140,255,.16);
+    --pos: #2fd075; --neg: #ff5c61; --pos-soft: rgba(47,208,117,.14); --neg-soft: rgba(255,92,97,.14);
+    --in: #2fd075; --out: #ff5c61; --ref: #8a8a96;
+    --s1: #8b8cff; --s2: #fbbf24; --s3: #34d399; --s4: #f472b6; --s1-fill: rgba(139,140,255,.16);
+    --warn: #fbbf24; --warn-soft: rgba(251,191,36,.16);
+    --p1: #8b8cff; --p2: #fbbf24; --p3: #34d399; --p4: #f472b6;
+    --amber: #fbbf24; --org: #fb923c; --cyan: #38bdf8; --yl: #8b8cff;
+    --banka: #000000; --banka-fg: #ffffff; --bankb: #0f766e; --bankc: #7c3aed;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg) !important; color: var(--text) !important;
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif !important;
+  -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1080px !important; margin: 0 auto; padding: var(--sp2) var(--sp4) calc(var(--tabbar) + var(--sp6) + env(safe-area-inset-bottom)) !important; }
+@media (min-width: 900px) { :root { --pad: var(--sp5); --gap: var(--sp5); } .wrap { padding-left: var(--sp5) !important; padding-right: var(--sp5) !important; } }
+body > .wrap > header, .wrap > header { display: none !important; }
+h1 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; margin: 0; }
+h2 { font-size: var(--f-kop) !important; font-weight: 650 !important; letter-spacing: -.01em; margin: 0 0 var(--sp3) !important; color: var(--text) !important; text-transform: none !important; }
+h3 { font-size: var(--f-tekst); font-weight: 600; margin: 0 0 8px; }
+a { color: var(--accent); text-decoration: none; }
+.sub, .note, .label, .src { color: var(--muted) !important; font-size: var(--f-klein); }
+.pos, .up, .g { color: var(--pos) !important; } .neg, .dn, .r { color: var(--neg) !important; }
+.card { background: var(--surface) !important; border: 0 !important; border-radius: var(--radius) !important; box-shadow: var(--shadow) !important; padding: var(--pad) !important; }
+.section { margin-top: var(--gap) !important; }
+.grid { gap: var(--gap) !important; }
+.row2 { margin-top: 12px !important; }
+.tile .label { font-size: var(--f-klein); } .tile .value { font-size: var(--f-cijfer); font-weight: 650; letter-spacing: -.01em; }
+table { width: 100%; border-collapse: collapse; font-size: var(--f-tekst); font-variant-numeric: tabular-nums; }
+th { text-align: left; color: var(--muted) !important; font-weight: 500; font-size: var(--f-klein); padding: 6px 8px; border-bottom: 1px solid var(--border); }
+td { padding: 10px 8px; border-bottom: 1px solid var(--grid); }
+tbody tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+@media (max-width: 600px) { .hide-s { display: none !important; } }
+input, select, textarea { font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; }
+input[type=range] { width: 100%; margin: var(--sp2) 0 0; padding: 0; border: 0; background: none; accent-color: var(--accent); }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+input[type=search] { -webkit-appearance: none; appearance: none; }
+.btn { font: inherit; font-size: var(--f-tekst); font-weight: 600; border: 0; background: var(--text); color: var(--bg); border-radius: 999px; padding: 9px 16px; cursor: pointer; }
+.btn.soft { background: var(--surface-2); color: var(--text); }
+.btn:disabled, button:disabled { opacity: .45; cursor: default; }
+.chip, .tag { display: inline-flex; align-items: center; gap: 6px; font-size: var(--f-klein); border-radius: 999px; padding: 3px 10px; background: var(--surface-2); color: var(--text-2); border: 0; }
+.seg, .seg-toggle, .ranges { display: inline-flex; gap: 2px; padding: 3px; background: var(--surface-2); border-radius: 999px; border: 0 !important; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.seg::-webkit-scrollbar, .ranges::-webkit-scrollbar { display: none; }
+.seg button, .seg-toggle button, .ranges button { font: inherit; font-size: var(--f-klein); font-weight: 600; border: 0 !important; background: transparent !important; color: var(--muted) !important;
+  padding: 6px 12px !important; border-radius: 999px !important; white-space: nowrap; min-height: 32px; }
+.seg button.on, .seg-toggle button.on, .ranges button.on { background: var(--surface) !important; color: var(--text) !important; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .seg button.on, :root:not([data-theme="light"]) .ranges button.on, :root:not([data-theme="light"]) .seg-toggle button.on { background: #2a2a31 !important; } }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--f-klein); color: var(--text-2); }
+svg text { fill: var(--muted); font-size: var(--f-mini); font-family: inherit; }
+svg { touch-action: pan-y; }
+details summary { cursor: pointer; color: var(--accent); font-weight: 600; list-style: none; }
+details summary::-webkit-details-marker { display: none; }
+::selection { background: var(--accent-soft); }
+.appbar { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px); padding-top: env(safe-area-inset-top); }
+.appbar .in { max-width: 1080px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 16px; min-height: 56px; }
+.appbar h1 { font-size: var(--f-cijfer); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.appbar .acts { display: flex; gap: 6px; }
+.iconbtn { width: 40px; height: 40px; border-radius: 999px; border: 0; background: var(--surface); color: var(--text); display: grid; place-items: center; cursor: pointer; padding: 0; box-shadow: var(--shadow); }
+.iconbtn svg { width: 20px; height: 20px; touch-action: manipulation; }
+.iconbtn.on { background: var(--text); color: var(--bg); }
+.iconbtn.spin svg { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; justify-content: space-around;
+  background: color-mix(in srgb, var(--surface) 88%, transparent); -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px);
+  border-top: 1px solid var(--border); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+.tabs a { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--muted); font-size: var(--f-mini); font-weight: 600; text-decoration: none; padding: 4px 0; min-height: 48px; justify-content: center; }
+.tabs a svg { width: 24px; height: 24px; }
+.tabs a.on { color: var(--text); }
+@media (min-width: 900px) {
+  :root { --tabbar: 0px; }
+  .tabs { position: static; background: transparent; border: 0; padding: 0; backdrop-filter: none; -webkit-backdrop-filter: none; justify-content: flex-end; gap: 4px; flex: none; }
+  .tabs a { flex: none; flex-direction: row; gap: 6px; font-size: var(--f-tekst); padding: 8px 12px; border-radius: 999px; min-height: 0; }
+  .tabs a svg { width: 18px; height: 18px; }
+  .tabs a.on { background: var(--surface); box-shadow: var(--shadow); }
+  .appbar .in { padding-left: var(--sp5); padding-right: var(--sp5); }
+}
+html.priv .pm { letter-spacing: .02em; }
+.toast { position: fixed; left: 50%; bottom: calc(var(--tabbar) + 20px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--text); color: var(--bg);
+  padding: 10px 16px; border-radius: 14px; z-index: 99; font-size: var(--f-tekst); font-weight: 500; max-width: calc(100vw - 32px); box-shadow: 0 8px 30px rgba(0,0,0,.25); }
+.toast.err { background: var(--neg); color: #fff; }
+.appbar .terug { color: inherit; text-decoration: none; display: inline-block; padding: 8px 12px 8px 4px; margin: -8px 0; }
+.toast button { border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; padding: 8px 4px 8px 10px; margin: -8px 0; cursor: pointer; }
+.sheet-bg { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.45); opacity: 0; transition: opacity .2s; }
+.sheet-bg.open { opacity: 1; }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 91; background: var(--surface); border-radius: 22px 22px 0 0; max-height: 88vh; overflow: auto;
+  padding: 8px 18px calc(22px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform .25s cubic-bezier(.2,.8,.2,1); overscroll-behavior: contain; }
+.sheet.open { transform: none; }
+.sheet .grab { width: 40px; height: 5px; border-radius: 9px; background: var(--border); margin: 0 auto 12px; }
+.sheet h3 { font-size: var(--f-kop); margin: 0 0 4px; }
+.sheet .srow { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; } .sheet .srow > * { flex: 1; min-width: 0; }
+.sheet .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.sheet .opt { padding: 10px 12px; border-radius: 12px; background: var(--surface-2); cursor: pointer; font-size: var(--f-tekst); }
+.sheet .opt.on { background: var(--text); color: var(--bg); }
+.sheet label { display: flex; gap: 8px; align-items: center; font-size: var(--f-tekst); color: var(--text-2); margin-top: 10px; }
+.sheet .close { position: absolute; right: 14px; top: 12px; }
+@media (min-width: 700px) {
+  .sheet { left: 50%; right: auto; bottom: auto; top: 50%; width: 460px; border-radius: 22px; transform: translate(-50%, -46%); opacity: 0; transition: transform .2s, opacity .2s; padding-bottom: 22px; }
+  .sheet.open { transform: translate(-50%, -50%); opacity: 1; }
+  .sheet .grab { display: none; }
+}
+.pop { position: fixed; z-index: 80; background: var(--surface); border-radius: 14px; padding: 12px; min-width: 240px; max-width: calc(100vw - 20px); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+.pop h4 { margin: 0 0 8px; font-size: var(--f-tekst); }
+.pop .row { display: flex; gap: 6px; margin: 6px 0; align-items: center; flex-wrap: wrap; } .pop .row > * { flex: 1; }
+.pop .opts { max-height: 260px; overflow: auto; }
+.pop .opt { padding: 7px 10px; cursor: pointer; border-radius: 8px; } .pop .opt:hover, .pop .opt.on { background: var(--surface-2); }
+.pop .muted { color: var(--muted); font-size: var(--f-klein); }
+#tip, .tip { background: var(--text) !important; color: var(--bg) !important; border: 0 !important; border-radius: 10px !important; padding: 7px 10px !important; font-size: var(--f-klein) !important; line-height: 1.45; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+#tip .sub, .tip .sub { color: inherit !important; opacity: .7; }
+html.touch #tip { transform: translate(-40%, calc(-100% - 46px)); }
+.fchart { position: relative; user-select: none; -webkit-user-select: none; touch-action: pan-y; cursor: crosshair; }
+.fchart svg { display: block; width: 100%; overflow: visible; }
+.fchart .flabel { position: absolute; top: 0; transform: translateX(-50%); font-size: var(--f-klein); color: var(--muted); white-space: nowrap; pointer-events: none; font-weight: 500; }
+.list { display: flex; flex-direction: column; }
+.li { display: flex; align-items: center; gap: var(--sp3); padding: var(--sp2) 0; min-height: 56px; cursor: pointer; border-radius: 12px; }
+.li.vast { cursor: default; } .dicht .li { min-height: 44px; padding: var(--sp1) 0; }
+.li .av { flex: none; width: 40px; height: 40px; border-radius: 999px; display: grid; place-items: center; font-size: 17px; font-weight: 700; background: var(--surface-2); color: var(--text-2); }
+.li .mid { flex: 1; min-width: 0; }
+.li .t { font-weight: 600; font-size: var(--f-tekst); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.li .s { color: var(--muted); font-size: var(--f-klein); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.li .end { text-align: right; font-weight: 600; white-space: nowrap; font-size: var(--f-tekst); }
+.li .end .s { font-weight: 500; }
+@media (hover: hover) { .li:hover { background: var(--hover); box-shadow: -8px 0 0 var(--hover), 8px 0 0 var(--hover); } }
+.a { color: var(--amber); } .c { color: var(--cyan); } .m { color: var(--muted); } .y { color: var(--accent); }
+.alert { background: var(--surface) !important; border-radius: var(--radius) !important; border: 0 !important; padding: 14px 16px !important; margin-bottom: 12px !important; box-shadow: inset 3px 0 0 var(--neg); }
+#logout { position: static !important; }
+[hidden] { display: none !important; }
+@layer delen {
+  button { font: inherit; cursor: pointer; }
+  .cols { display: flex; flex-direction: column; gap: var(--gap); }
+  .col { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+  .cols.volg > .col { display: contents; }  
+  @media (min-width: 900px) {
+    .cols { display: grid; grid-template-columns: var(--kolommen, minmax(0, 1.45fr) minmax(0, 1fr)); align-items: start; }
+    .cols.volg > .col { display: flex; }
+  }
+  .hero { padding: var(--sp2) 0; }
+  .hlabel { color: var(--muted); font-size: var(--f-klein); font-weight: 500; min-height: 20px; }
+  .hval { font-size: var(--f-held); font-weight: 700; letter-spacing: -.03em; line-height: 1.1; margin: 2px 0 4px; }
+  .hdelta, .hsub { font-size: var(--f-tekst); min-height: 22px; }
+  .hdelta { font-weight: 600; } .hdelta .sub { font-weight: 500; }
+  .hsub { color: var(--text-2); } .hsub b { font-weight: 650; }
+  .hchart { margin: var(--sp4) 0 var(--sp3); }
+  .card h2, .cardhead { display: flex; align-items: center; justify-content: space-between; gap: var(--sp2); }
+  .card h2 .sub { font-weight: 500; letter-spacing: 0; }
+  .cardhead { flex-wrap: wrap; margin-bottom: var(--sp3); }
+  .cardhead h2 { margin: 0 !important; }
+  .readout { display: flex; align-items: baseline; gap: var(--sp1) var(--sp2); flex-wrap: wrap; margin-bottom: var(--sp2); }
+  .big { font-size: var(--f-groot); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+  .grp { font-size: var(--f-klein); font-weight: 600; color: var(--muted); margin: var(--sp4) 0 var(--sp1); display: flex; justify-content: space-between; }
+  .grp:first-child { margin-top: 0; }
+  .kv { display: grid; grid-template-columns: minmax(0, auto) minmax(0, auto); justify-content: space-between; gap: var(--sp3) var(--sp4); font-size: var(--f-tekst); }
+  .kv > :nth-child(even) { text-align: right; font-weight: 600; }
+  .stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp3); }
+  .stats .l { font-size: var(--f-klein); color: var(--muted); }
+  .stats .v { font-size: var(--f-kop); font-weight: 700; letter-spacing: -.01em; white-space: nowrap; } .stats .pc { display: block; font-size: var(--f-klein); font-weight: 600; letter-spacing: 0; min-height: 19px; }
+  .empty { color: var(--muted); font-size: var(--f-tekst); padding: var(--sp3) 0; text-align: center; }
+  .track { height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+  .track > i { display: block; height: 100%; border-radius: 99px; background: var(--c, var(--accent)); }
+  .mix { display: flex; gap: 2px; height: 10px; border-radius: 99px; overflow: hidden; margin: var(--sp3) 0 var(--sp2); }
+  .lgd { display: flex; flex-wrap: wrap; gap: var(--sp1) var(--sp4); font-size: var(--f-klein); color: var(--text-2); }
+  .lgd i { display: inline-block; width: 14px; border-top: 2px solid; vertical-align: 3px; margin-right: 6px; }
+  .dot, .lgd i.dot { display: inline-block; flex: none; width: 8px; height: 8px; border: 0; border-radius: 99px; margin-right: var(--sp2); vertical-align: 1px; }
+  .pill { display: inline-block; font-size: var(--f-klein); font-weight: 600; padding: 1px 8px; border-radius: 99px; white-space: nowrap; }
+  .pill.pos, .pill.ok { background: var(--pos-soft); color: var(--pos); } .pill.neg, .pill.hi { background: var(--neg-soft); color: var(--neg); } .pill.lo { background: var(--warn-soft); color: var(--warn); }
+  .addbtn { border: 0; min-width: 32px; height: 32px; padding: 0 11px; border-radius: 99px; background: var(--surface-2); color: var(--text); font-size: var(--f-tekst); font-weight: 600; line-height: 1; }
+  .more { width: 100%; margin-top: var(--sp3); }
+  .seg.vol { display: flex; width: 100%; } .seg.vol button { flex: 1; padding: 6px 4px !important; }
+  .frow { display: flex; align-items: center; justify-content: space-between; gap: var(--sp3); font-weight: 600; } .frow input[type=number] { width: 104px; text-align: right; }
+  .sheet .sec { font-size: var(--f-klein); font-weight: 600; color: var(--muted); margin: var(--sp4) 0 var(--sp1); }
+  .sheet .desc { color: var(--text-2); font-size: var(--f-klein); word-break: break-word; }
+}
+html.ascii {
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --pix: "Silkscreen", "IBM Plex Mono", ui-monospace, monospace;  
+  --frame: color-mix(in srgb, var(--text) 28%, transparent);
+  --link: var(--accent);
+}
+html.ascii body { font-family: var(--mono) !important; font-size: 14px !important; letter-spacing: -.01em; }
+html.ascii *, html.ascii *::before, html.ascii *::after { border-radius: 0 !important; }
+html.ascii ::selection { background: var(--accent); color: var(--bg); }
+html.ascii input, html.ascii select, html.ascii textarea, html.ascii button { font-family: var(--mono) !important; }
+html.ascii .card { background: transparent !important; box-shadow: none !important; border-top: 1px dashed var(--frame) !important; }
+html.ascii :is(.stats > div, .mstats > div, .facts > div) { background: transparent !important; box-shadow: none !important; }
+html.ascii .li .av { background: transparent; }
+html.ascii h2 { text-transform: uppercase !important; letter-spacing: .04em; font-size: 15px !important; }
+html.ascii h2::before { content: ">> "; color: var(--accent); white-space: pre; }
+html.ascii .card h2 { justify-content: flex-start !important; } html.ascii .card h2 > :last-child { margin-left: auto; }
+html.ascii .appbar h1 { font-family: var(--pix); font-weight: 400; font-size: 24px; text-transform: uppercase; letter-spacing: .02em; line-height: 1; text-shadow: 0 0 10px color-mix(in srgb, var(--text) 35%, transparent); }
+html.ascii .appbar h1::after { content: "_"; margin-left: 2px; animation: ablink 1s steps(1) infinite; color: var(--accent); }
+@keyframes ablink { 50% { opacity: 0; } }
+html.ascii .appbar { background: var(--bg); border-bottom: 1px dashed var(--frame); }
+html.ascii :is(.hval, .big, .acc .at, .stats .v) {
+  font-family: var(--pix) !important; font-weight: 400 !important; letter-spacing: 0 !important; line-height: 1.1 !important;
+  text-shadow: 0 0 10px color-mix(in srgb, currentColor 40%, transparent); }
+html.ascii .hval { font-size: 38px; } html.ascii .big { font-size: 26px; } html.ascii .acc .at { font-size: 19px; }
+html.ascii :is(.grp, .stats .l, .hlabel) { text-transform: uppercase; letter-spacing: .05em; }
+html.ascii :is(.seg, .seg-toggle, .ranges) { background: transparent !important; outline: 0; box-shadow: none; }
+:root.ascii:not(.x) :is(.seg, .seg-toggle, .ranges) button, html.ascii :is(.btn, .addbtn, .fchip, .opt) {
+  background: transparent !important; color: var(--link) !important; box-shadow: none !important; outline: 0 !important; border: 0 !important; text-transform: uppercase; letter-spacing: .03em; }
+:root.ascii:not(.x) :is(.seg, .seg-toggle, .ranges) button::before, html.ascii :is(.btn, .addbtn, .fchip)::before { content: "["; color: var(--muted); }
+:root.ascii:not(.x) :is(.seg, .seg-toggle, .ranges) button::after, html.ascii :is(.btn, .addbtn, .fchip)::after { content: "]"; color: var(--muted); }
+:root.ascii:not(.x) :is(.seg, .seg-toggle, .ranges) button.on, html.ascii :is(.fchip.on, .sheet .opt.on) {
+  background: transparent !important; color: var(--text) !important; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-shadow: 0 0 8px color-mix(in srgb, var(--text) 40%, transparent); }
+html.ascii :is(button, a, .li, .acc, .opt):hover { text-decoration: underline; text-underline-offset: 3px; }
+html.ascii .iconbtn { background: transparent; box-shadow: none; outline: 0; color: var(--link); width: auto; padding: 0 6px; }
+html.ascii .iconbtn::before { content: "["; color: var(--muted); font: 16px var(--mono); } html.ascii .iconbtn::after { content: "]"; color: var(--muted); font: 16px var(--mono); }
+html.ascii .iconbtn { display: inline-flex; align-items: center; gap: 2px; }
+html.ascii .sheet .opt { padding: 6px 0; }
+html.ascii input:not([type=checkbox]):not([type=range]), html.ascii select, html.ascii textarea {
+  background: transparent !important; border: 0 !important; border-bottom: 1px dashed var(--frame) !important; caret-color: var(--accent); }
+html.ascii .pill { background: transparent !important; outline: 0; text-transform: uppercase; letter-spacing: 0; padding: 0 !important; font-size: 12px; }
+html.ascii .pill::before { content: "["; } html.ascii .pill::after { content: "]"; }
+html.ascii .acc { background: transparent !important; box-shadow: none !important; padding-left: 0; padding-right: 0; border-bottom: 1px dashed var(--frame); }
+html.ascii .acc.ba { color: var(--text) !important; } html.ascii .acc.bb { color: var(--bankb); } html.ascii .acc.bc { color: var(--bankc); } html.ascii .acc.bel { color: #4d8bf0; }
+html.ascii .acc .an, html.ascii .acc .al div span:first-child { overflow: hidden; white-space: nowrap; }
+html.ascii .acc .an::after, html.ascii .acc .al div span:first-child::after { content: " ................................................................"; opacity: .45; }
+html.ascii .acc .al { border-top: 0; opacity: 1; color: var(--text-2); }
+html.ascii .acc .al div { justify-content: flex-start; } html.ascii .acc .al div span:first-child { flex: 1 1 0; min-width: 0; } html.ascii .acc .al div span:last-child { flex: none; }
+html.ascii .acc .an { min-width: 0; }
+html.ascii :is(.track, .mix, .bar, .pbar, .alloc, .sbar) > :is(i, span, div) {
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px); mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px); }
+html.ascii .tabs { border-top: 1px dashed var(--frame); background: var(--bg) !important; backdrop-filter: none; }
+html.ascii .tabs a { color: var(--link) !important; }
+html.ascii .tabs a span { text-transform: uppercase; letter-spacing: .04em; }
+html.ascii .tabs a.on { color: var(--text) !important; }
+html.ascii .tabs a.on span::before { content: ">"; color: var(--accent); } html.ascii .tabs a.on span::after { content: "<"; color: var(--accent); }
+@media (min-width: 900px) { html.ascii .tabs { border-top: 0; } html.ascii .tabs a.on { background: transparent; box-shadow: none; } }
+html.ascii .sheet { box-shadow: none !important; border-top: 1px dashed var(--frame); }
+html.ascii .sheet .grab { background: none; height: auto; width: auto; text-align: center; color: var(--muted); font: 12px/1 var(--mono); }
+html.ascii .sheet .grab::before { content: "═══════"; }
+html.ascii .toast { font-family: var(--mono); box-shadow: none; }
+html.ascii .toast::before { content: "> "; }
+html.ascii body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 300;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 1px, transparent 1px 3px); }
+html.ascii .a-hit { animation: ahit .16s steps(2) 1; }
+@keyframes ahit { 0% { filter: invert(1) contrast(1.3); } 100% { filter: none; } }
+.a-spark { position: fixed; z-index: 400; pointer-events: none; font: 600 14px/1 "IBM Plex Mono", ui-monospace, monospace; color: var(--accent);
+  transition: transform .45s cubic-bezier(.2,.7,.3,1), opacity .45s; text-shadow: 0 0 6px currentColor; }
+@media (prefers-reduced-motion: reduce) { html.ascii .a-hit, html.ascii .appbar h1::after { animation: none; } }
+html.ascii .acc { overflow: hidden; min-width: 0; } html.ascii .acc .al { min-width: 0; } html.ascii .acc .al div { min-width: 0; }
+:root.ascii:not(.x) :is(.seg, .seg-toggle, .ranges) button { padding-left: 4px !important; padding-right: 4px !important; }
+html.ascii .card h2 .sub { font-size: 12px; text-transform: none; }
+</style><script>// Gedeeld thema: bovenbalk + tabbalk, bedragen verbergen, server-API, onderbladen en grafieken waarop je kan slepen.
+(() => {
+  const TAILNET = "";
+  const onServer = !window.SITE_MODE && location.protocol.startsWith("http") && !location.hostname.endsWith("github.io");
+  const snap = location.protocol === "file:";  
+  const pub = snap || !!window.PUBLIC || location.pathname.includes("/openbaar/");
+  const ghBase = snap ? "/financien/" : (() => { const p = location.pathname, i = p.indexOf("/financien/"); return i >= 0 ? p.slice(0, i + 11) : "/"; })();
+  const base = onServer ? "/" : ghBase + (pub ? "openbaar/" : "");
+  const I = {
+    dash: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    bel: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
+    proj: '<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>',
+    bood: '<circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/><path d="M2 3h3l2.6 12.2h11.2L21.5 7H6"/>',
+    beheer: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+    kaart: '<path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
+    bots: '<rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M9 13v2M15 13v2"/><circle cx="12" cy="3.5" r="1"/>',
+    eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    eyeoff: '<path d="M2 12s3.6-7 10-7c2 0 3.8.7 5.2 1.6M22 12s-3.6 7-10 7c-2 0-3.8-.7-5.2-1.6"/><path d="M3 3l18 18"/>',
+    refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    out: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M10 17l5-5-5-5M15 12H3"/>',
+  };
+  const svgI = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+  const PAGES = [["dash", "Overzicht", ""], ["bel", "Beleggen", "beleggingen"], ["bood", "Boodschappen", "boodschappen"], ["kaart", "Kaart", "kaart"], ["bots", "Bots", "bots"], ["beheer", "Beheer", "beheer"]];  
+  const ZONDER_KNOP = { vooruit: "dash" };  
+  const TITLES = { dash: "Overzicht", vooruit: "Vooruitkijken", bel: "Beleggingen", proj: "Toekomst", bood: "Boodschappen", kaart: "Kaart", bots: "Tradingbots", beheer: "Beheer" };
+  const href = p => p === "beheer" ? (onServer ? "/beheer" : base + "beheer/") : base + (p ? (onServer ? p : p + "/") : "");  
+  window.FIN = window.FIN || {};
+  const FONTS = "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Silkscreen&display=swap";
+  const loadFonts = () => { if (document.getElementById("asciiFonts")) return;
+    const l = document.createElement("link"); l.id = "asciiFonts"; l.rel = "stylesheet"; l.href = FONTS; document.head.appendChild(l); };
+  FIN.ascii = () => document.documentElement.classList.contains("ascii");
+  FIN.setStyle = on => { document.documentElement.classList.toggle("ascii", on); try { localStorage.setItem("fin_style", on ? "ascii" : "normaal"); } catch (e) {}
+    if (on) { loadFonts(); setTimeout(decodeAll, 50); } };
+  try { const st = new URLSearchParams(location.search).get("stijl");
+    if (st === "ascii" || st === "normaal") { localStorage.setItem("fin_style", st);
+      const u = new URL(location.href); u.searchParams.delete("stijl"); history.replaceState(null, "", u.pathname + u.search + u.hash); } } catch (e) {}
+  let styleOn = false; try { styleOn = localStorage.getItem("fin_style") === "ascii"; } catch (e) {}  
+  if (styleOn) { document.documentElement.classList.add("ascii"); loadFonts(); }
+  const GLYPHS = "0123456789#%&$@*+=?";
+  function decode(el) {
+    const nodes = []; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (/\d/.test(n.nodeValue)) nodes.push([n, n.nodeValue]);
+    if (!nodes.length) return; const t0 = performance.now(), D = 520;
+    const step = t => { const k = Math.min(1, (t - t0) / D);
+      for (const [nd, fin] of nodes) { if (!nd.isConnected) continue; let i = 0;
+        nd.nodeValue = fin.replace(/\d/g, ch => (i++ / 12 < k * 1.15 ? ch : GLYPHS[Math.random() * GLYPHS.length | 0])); }
+      if (k < 1) requestAnimationFrame(step); else for (const [nd, fin] of nodes) if (nd.isConnected) nd.nodeValue = fin; };
+    requestAnimationFrame(step);
+  }
+  function decodeAll() { if (!FIN.ascii() || document.documentElement.classList.contains("priv") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.querySelectorAll(".hval, .big, .acc .at, .stats .v").forEach(decode); }
+  addEventListener("load", () => setTimeout(decodeAll, 80));
+  const SPARK = ["*", "+", "·", "×", "#", "░", "▒", "/"];
+  document.addEventListener("pointerdown", e => {
+    if (!FIN.ascii() || e.button > 0) return;
+    const hit = e.target.closest && e.target.closest("button, a, .li, .acc, .pot, .opt, input[type=range]");
+    if (hit && !hit.closest(".fchart")) { hit.classList.remove("a-hit"); void hit.offsetWidth; hit.classList.add("a-hit"); setTimeout(() => hit.classList.remove("a-hit"), 200); }
+    if (e.target.closest && e.target.closest(".fchart")) return;  
+    for (let i = 0; i < 7; i++) {
+      const sp = document.createElement("span"); sp.className = "a-spark"; sp.textContent = SPARK[Math.random() * SPARK.length | 0];
+      sp.style.left = e.clientX - 4 + "px"; sp.style.top = e.clientY - 7 + "px"; document.body.appendChild(sp);
+      const ang = Math.random() * Math.PI * 2, dist = 18 + Math.random() * 26;
+      requestAnimationFrame(() => { sp.style.transform = `translate(${Math.cos(ang) * dist}px, ${Math.sin(ang) * dist}px) rotate(${(Math.random() - .5) * 90}deg)`; sp.style.opacity = "0"; });
+      setTimeout(() => sp.remove(), 480);
+    }
+  }, { passive: true, capture: true });
+  FIN.onServer = onServer; FIN.public = pub; FIN.canEdit = !pub;
+  FIN.apiBase = onServer ? "" : TAILNET;
+  FIN.icon = svgI;
+  FIN.href = k => { if (k in ZONDER_KNOP) return href(k); const p = PAGES.find(x => x[0] === k); return p ? href(p[2] === "beheer" ? "beheer" : p[2]) : "#"; };
+  FIN.eur = (v, d = 0) => (v < 0 ? "−" : "") + "€" + Math.abs(v).toLocaleString("nl-BE", { minimumFractionDigits: d, maximumFractionDigits: d });
+  FIN.signed = (v, d = 0) => (v >= 0 ? "+" : "−") + "€" + Math.abs(v).toLocaleString("nl-BE", { minimumFractionDigits: d, maximumFractionDigits: d });
+  FIN.pct = v => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toLocaleString("nl-BE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
+  FIN.esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const EURO = /([−+\-]?\s?€\s?)(\d[\d.  ]*(?:,\d+)?)/g;
+  const orig = new Map();
+  const maskNode = n => {
+    const t = n.nodeValue; if (!t || !t.includes("€") || !/€\s?\d/.test(t)) return;
+    if (!orig.has(n)) orig.set(n, t);
+    n.nodeValue = t.replace(EURO, (m, pre, num) => pre + (pub ? "•••" : num.replace(/\d/g, "•")));  
+  };
+  const walk = root => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) maskNode(n); };
+  let mo = null;
+  FIN.setPriv = on => {
+    document.documentElement.classList.toggle("priv", on);
+    if (!pub) try { localStorage.setItem("fin_priv", on ? "1" : "0"); } catch (e) {}
+    const b = document.getElementById("privBtn"); if (b) { b.innerHTML = svgI(on ? "eyeoff" : "eye"); b.title = on ? "Bedragen tonen" : "Bedragen verbergen"; }
+    if (on) { walk(document.body);
+      mo = mo || new MutationObserver(ms => { for (const m of ms) { if (m.type === "characterData") maskNode(m.target); else m.addedNodes.forEach(x => x.nodeType === 3 ? maskNode(x) : x.nodeType === 1 && walk(x)); } });
+      mo.observe(document.body, { subtree: true, childList: true, characterData: true });
+    } else { if (mo) mo.disconnect(); for (const [n, t] of orig) if (n.isConnected && /•/.test(n.nodeValue)) n.nodeValue = t; orig.clear(); }
+  };
+  FIN.toast = (msg, err = false, ms = 3000, knop = null) => {  
+    document.querySelectorAll(".toast").forEach(t => t.remove());
+    const t = document.createElement("div"); t.className = "toast" + (err ? " err" : ""); t.textContent = msg;
+    if (knop) { const b = document.createElement("button"); b.textContent = knop[0]; b.onclick = () => { t.remove(); knop[1](); }; t.append(" ", b); }
+    document.body.appendChild(t); setTimeout(() => t.remove(), ms);
+  };
+  FIN.api = async (action, args = {}) => {
+    let r;
+    try { r = await fetch(FIN.apiBase + "/api/beheer", { method: "POST", headers: { "X-Dashboard": "1", "Content-Type": "application/json" }, body: JSON.stringify({ action, args }) }); }
+    catch (e) { throw new Error(onServer ? "server niet bereikbaar" : "server niet bereikbaar: staat de verbinding aan?"); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.fout || "serverfout " + r.status);
+    return j;
+  };
+  let sheet = null;
+  FIN.closeSheet = () => { if (!sheet) return; const [bg, s] = sheet; sheet = null; bg.classList.remove("open"); s.classList.remove("open"); setTimeout(() => { bg.remove(); s.remove(); }, 250); document.documentElement.style.overflow = ""; };
+  FIN.sheet = html => {
+    FIN.closeSheet(); FIN.closePop();
+    const bg = document.createElement("div"); bg.className = "sheet-bg";
+    const s = document.createElement("div"); s.className = "sheet"; s.setAttribute("role", "dialog");
+    s.innerHTML = `<div class="grab"></div>${html}`;
+    document.body.append(bg, s); sheet = [bg, s];
+    document.documentElement.style.overflow = "hidden";
+    requestAnimationFrame(() => { bg.classList.add("open"); s.classList.add("open"); });
+    bg.onclick = FIN.closeSheet;
+    let y0 = null;
+    s.addEventListener("touchstart", e => { y0 = s.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+    s.addEventListener("touchmove", e => { if (y0 == null) return; const dy = e.touches[0].clientY - y0; if (dy > 0) { s.style.transition = "none"; s.style.transform = `translateY(${dy}px)`; } }, { passive: true });
+    s.addEventListener("touchend", e => { if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; s.style.transition = ""; s.style.transform = ""; y0 = null; if (dy > 90) FIN.closeSheet(); });
+    return s;
+  };
+  let pop = null;
+  FIN.closePop = () => { if (pop) { pop.remove(); pop = null; } };
+  FIN.pop = (anchor, html) => {
+    if (matchMedia("(max-width: 700px)").matches) return FIN.sheet(html.replace(/<h4>/g, "<h3>").replace(/<\/h4>/g, "</h3>"));
+    FIN.closePop(); pop = document.createElement("div"); pop.className = "pop"; pop.innerHTML = html; document.body.appendChild(pop);
+    const r = anchor.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    pop.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + "px";
+    pop.style.top = (r.bottom + h + 8 < innerHeight ? r.bottom + 4 : Math.max(8, r.top - h - 4)) + "px";
+    setTimeout(() => { const f = pop && pop.querySelector("input,select"); if (f) f.focus(); }, 0);
+    return pop;
+  };
+  document.addEventListener("mousedown", e => { if (pop && !pop.contains(e.target)) FIN.closePop(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { FIN.closePop(); FIN.closeSheet(); } });
+  function scrubber(el, n, xOf, onMove, onEnd, onTap) {
+    let active = false, sx = 0, moved = false;
+    if (el._scrub) el._scrub.abort();  
+    const on = { signal: (el._scrub = new AbortController()).signal };
+    const idx = e => { const r = el.getBoundingClientRect(), px = e.clientX - r.left; let best = 0, bd = 1e9;
+      for (let i = 0; i < n; i++) { const d = Math.abs(xOf(i) - px); if (d < bd) { bd = d; best = i; } } return best; };
+    el.addEventListener("pointerdown", e => { active = true; sx = e.clientX; moved = false; if (e.pointerType !== "mouse") { try { el.setPointerCapture(e.pointerId); } catch (_) {} } onMove(idx(e)); }, on);
+    el.addEventListener("pointermove", e => { if (Math.abs(e.clientX - sx) > 6) moved = true; if (active || e.pointerType === "mouse") onMove(idx(e)); }, on);
+    const end = e => { const was = active; active = false; if (e.type === "pointerup" && was && !moved && onTap) onTap(idx(e)); if (e.pointerType !== "mouse" || e.type === "pointerleave") onEnd(); };
+    el.addEventListener("pointerup", end, on); el.addEventListener("pointercancel", end, on); el.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") end(e); }, on);
+  }
+  const niceStep = span => { const raw = span / 3, p = Math.pow(10, Math.floor(Math.log10(raw || 1))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(s => raw <= s); };
+  FIN.line = (el, o) => {
+    o = { ...o, label: null };  
+    const S = o.series.filter(s => s.vals && s.vals.length), n = S.length ? S[0].vals.length : 0;
+    const W = Math.max(200, el.clientWidth), H = o.height || 200, T = o.label ? 22 : 8, B = o.xlabels ? 22 : 6, R = o.axis ? 46 : 2, L = 2;
+    el.classList.add("fchart");
+    if (!n) { el.innerHTML = `<div class="sub" style="padding:20px 0">Nog geen gegevens.</div>`; return; }
+    const all = S.flatMap(s => s.lo ? [...s.vals, ...s.lo] : s.vals).filter(v => v != null); if (o.base != null) all.push(o.base); if (o.zero) all.push(0);
+    let lo = Math.min(...all), hi = Math.max(...all); if (hi - lo < 1e-9) { hi += 1; lo -= 1; }
+    let step = null; if (o.axis) { step = niceStep(hi - lo); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step; }
+    else { const pad = (hi - lo) * .08; lo -= pad; hi += pad; }
+    const x = i => L + (W - L - R) * (n === 1 ? .5 : i / (n - 1)), y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+    const P = vals => { let s = "", on = false; vals.forEach((v, i) => { if (v == null) { on = false; return; } s += `${on ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`; on = true; }); return s; };
+    let g = "";
+    if (o.axis) for (let v = lo; v <= hi + step / 2; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${W - R + 6}" y="${y(v) + 4}">${(o.fmt || FIN.eur)(Math.abs(v) < step / 1e6 ? 0 : v)}</text>`;
+    if (o.xlabels) { const k = Math.min(n, W < 420 ? 3 : 5); for (let j = 0; j < k; j++) { const i = Math.round(j * (n - 1) / Math.max(1, k - 1));
+      g += `<text x="${x(i)}" y="${H - 5}" text-anchor="${j === 0 ? "start" : j === k - 1 ? "end" : "middle"}">${o.xlabels(i)}</text>`; } }
+    if (o.base != null) g += `<line x1="${L}" x2="${W - R}" y1="${y(o.base)}" y2="${y(o.base)}" stroke="var(--muted)" stroke-dasharray="1 4" stroke-linecap="round" opacity=".7"/>`;
+    const gid = "g" + Math.random().toString(36).slice(2, 8);
+    S.forEach((s, k) => {
+      if (s.lo) {  
+        g += `<path d="${P(s.vals)}${s.lo.map((v, i) => `L${x(s.lo.length - 1 - i).toFixed(1)},${y(s.lo[s.lo.length - 1 - i]).toFixed(1)}`).join("")}Z" fill="${s.color}" opacity="${s.opacity || .15}"/>`;
+        return; }
+      if (s.fill) { const first = s.vals.findIndex(v => v != null);
+        g += `<defs><linearGradient id="${gid}${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.color}" stop-opacity=".22"/><stop offset="1" stop-color="${s.color}" stop-opacity="0"/></linearGradient></defs>
+          <path d="${P(s.vals)}L${x(n - 1)},${H - B}L${x(first)},${H - B}Z" fill="url(#${gid}${k})"/>`; }
+      g += `<path d="${P(s.vals)}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2}" stroke-linejoin="round" stroke-linecap="round" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""}/>`;
+    });
+    for (const m of o.marks || []) {  
+      const v = S.at(-1).vals[m.i]; if (v == null) continue;
+      g += `<circle cx="${x(m.i)}" cy="${y(v)}" r="4" fill="${m.hollow ? "var(--surface)" : m.color}" stroke="${m.hollow ? m.color : "var(--surface)"}" stroke-width="2"/>`
+        + (m.text ? `<text x="${Math.max(16, Math.min(W - R - 16, x(m.i)))}" y="${y(v) + (m.hollow ? 18 : -9)}" text-anchor="middle" paint-order="stroke" stroke="var(--surface)" stroke-width="3">${m.text}</text>` : "");
+    }
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}">${g}<line class="cx" y1="${T - 4}" y2="${H - B}" stroke="var(--muted)" stroke-width="1" opacity="0"/>
+      ${S.map((s, k) => s.dot === false || s.lo ? "" : `<circle class="cd" data-k="${k}" r="5" fill="${s.color}" stroke="var(--surface)" stroke-width="2" opacity="0"/>`).join("")}</svg>${o.label ? `<div class="flabel" style="opacity:0"></div>` : ""}`;
+    const svg = el.querySelector("svg"), cx = svg.querySelector(".cx"), dots = [...svg.querySelectorAll(".cd")], lab = el.querySelector(".flabel");
+    scrubber(el, n, x, i => {
+      cx.setAttribute("x1", x(i)); cx.setAttribute("x2", x(i)); cx.setAttribute("opacity", .6);
+      dots.forEach(d => { const v = S[+d.dataset.k].vals[i]; if (v == null) return d.setAttribute("opacity", 0); d.setAttribute("cx", x(i)); d.setAttribute("cy", y(v)); d.setAttribute("opacity", 1); });
+      if (lab) { lab.textContent = o.label(i); lab.style.opacity = 1; lab.style.left = Math.max(lab.offsetWidth / 2, Math.min(W - R - lab.offsetWidth / 2, x(i))) + "px"; }
+      if (o.onScrub) o.onScrub(i);
+    }, () => { cx.setAttribute("opacity", 0); dots.forEach(d => d.setAttribute("opacity", 0)); if (lab) lab.style.opacity = 0; if (o.onScrub) o.onScrub(null); });
+  };
+  FIN.bars = (el, o) => {
+    const n = o.labels.length, S = o.series, W = Math.max(200, el.clientWidth), H = o.height || 180, T = 8, B = 22, R = o.axis ? 46 : 0, L = 0;
+    el.classList.add("fchart");
+    if (!n) { el.innerHTML = `<div class="sub" style="padding:20px 0">Nog geen gegevens.</div>`; return; }
+    const all = S.flatMap(s => s.vals); let lo = Math.min(0, ...all), hi = Math.max(0, ...all, 1e-9);
+    const step = niceStep(hi - lo); lo = Math.floor(lo / step + 1e-9) * step; hi = Math.ceil(hi / step - 1e-9) * step; if (hi === lo) hi = lo + step;
+    const slot = (W - L - R) / n, x = i => L + slot * (i + .5), y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+    const gap = S.length > 1 ? 2 : 0, bw = Math.max(3, Math.min(26, (slot * .62 - gap * (S.length - 1)) / S.length));
+    let g = "";
+    if (o.axis) for (let v = lo; v <= hi + step / 2; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${W - R + 6}" y="${y(v) + 4}">${(o.fmt || FIN.eur)(Math.abs(v) < step / 1e6 ? 0 : v)}</text>`;
+    if (lo < 0) g += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)" opacity=".5"/>`;
+    for (let i = 0; i < n; i++) {
+      const tot = S.length * bw + gap * (S.length - 1); let bars = "";
+      S.forEach((s, k) => { const v = s.vals[i]; if (!v) return; const x0 = x(i) - tot / 2 + k * (bw + gap), y0 = y(0), y1 = y(v), h = Math.abs(y0 - y1), r = Math.min(4, h, bw / 2), up = v > 0;
+        const c = typeof s.color === "function" ? s.color(v, i) : s.color;
+        bars += up ? `<path d="M${x0},${y0}V${y1 + r}q0,-${r} ${r},-${r}H${x0 + bw - r}q${r},0 ${r},${r}V${y0}Z" fill="${c}"/>`
+                   : `<path d="M${x0},${y0}V${y1 - r}q0,${r} ${r},${r}H${x0 + bw - r}q${r},0 ${r},-${r}V${y0}Z" fill="${c}"/>`; });
+      g += `<g class="bg" data-i="${i}" opacity="${o.selected != null && o.selected !== i ? .4 : 1}">${bars}</g>`;
+    }
+    const k = n <= 13 ? n : Math.min(n, W < 420 ? 4 : 6), every = n <= 13 ? (W / n < 26 ? 2 : 1) : null;
+    if (o.xlabel) for (let j = 0; j < (every ? n : k); j++) { const i = every ? j : Math.round(j * (n - 1) / Math.max(1, k - 1)); if (every && (n - 1 - i) % every) continue;
+      g += `<text x="${every ? x(i) : j === 0 ? L : j === k - 1 ? W - R : x(i)}" y="${H - 5}" text-anchor="${every || (j && j < k - 1) ? "middle" : j ? "end" : "start"}" style="${o.selected === i ? "fill:var(--text);font-weight:700" : ""}">${o.xlabel(i)}</text>`; }
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}">${g}</svg>`;
+    const groups = [...el.querySelectorAll(".bg")];
+    const dim = i => groups.forEach((gg, j) => gg.setAttribute("opacity", i == null ? (o.selected != null && o.selected !== j ? .4 : 1) : j === i ? 1 : .35));
+    scrubber(el, n, x, i => { dim(i); if (o.onScrub) o.onScrub(i); }, () => { dim(null); if (o.onScrub) o.onScrub(null); }, o.onPick);
+  };
+  let tsvg = null;
+  addEventListener("pointerdown", e => { if (e.pointerType === "touch") document.documentElement.classList.add("touch"); }, { passive: true, capture: true });
+  const fwd = e => {
+    if (e.pointerType !== "touch") return;
+    const t = document.elementFromPoint(e.clientX, e.clientY), s = t && t.closest && t.closest("svg");
+    if (e.type === "pointerdown") tsvg = s && !s.closest(".fchart") ? s : null;
+    if (!tsvg) return;
+    (t && tsvg.contains(t) ? t : tsvg).dispatchEvent(new MouseEvent("mousemove", { clientX: e.clientX, clientY: e.clientY, bubbles: true }));
+  };
+  addEventListener("pointerdown", fwd, { passive: true }); addEventListener("pointermove", fwd, { passive: true });
+  const tend = () => { if (tsvg) { tsvg.dispatchEvent(new MouseEvent("mouseleave")); tsvg = null; } };
+  addEventListener("pointerup", tend); addEventListener("pointercancel", tend);
+  const queued = [];
+  FIN.addAction = (icon, title, onclick, id) => {
+    const acts = document.querySelector(".appbar .acts"); if (!acts) { queued.push([icon, title, onclick, id]); return null; }
+    const b = document.createElement("button"); b.className = "iconbtn"; b.title = title; b.setAttribute("aria-label", title); b.innerHTML = svgI(icon); b.onclick = onclick; if (id) b.id = id;
+    acts.prepend(b); return b;
+  };
+  function bar() {
+    const page = window.PAGE || "dash";
+    const pages = PAGES.filter(([k]) => !(pub && (k === "beheer" || k === "bots")));
+    const el = document.createElement("div"); el.className = "appbar";
+    el.innerHTML = `<div class="in"><h1>${page in ZONDER_KNOP ? `<a class="terug" href="${FIN.href(ZONDER_KNOP[page])}" aria-label="Terug">‹</a> ` : ""}${TITLES[page] || ""}</h1><nav class="tabs" id="tabs">${pages.map(([k, l, p]) =>
+      `<a href="${href(p === "beheer" ? "beheer" : p)}" class="${k === (ZONDER_KNOP[page] || page) ? "on" : ""}" ${k === page ? 'aria-current="page"' : ""}>${svgI(k)}<span>${l}</span></a>`).join("")}</nav>
+      <div class="acts">${pub ? "" : `<button id="privBtn" class="iconbtn" aria-label="Bedragen verbergen">${svgI("eye")}</button>`}</div></div>`;
+    document.body.prepend(el);
+    const tabs = el.querySelector(".tabs"), mq = matchMedia("(min-width: 900px)");
+    const place = () => { if (mq.matches) el.querySelector(".in").insertBefore(tabs, el.querySelector(".acts")); else document.body.appendChild(tabs); };
+    place(); mq.addEventListener ? mq.addEventListener("change", place) : mq.addListener(place);
+    tabs.addEventListener("click", e => { const t = e.target.closest("a"); if (!t) return;
+      try { const u = new URL(t.href, location.href); if (u.origin !== location.origin) { u.searchParams.set("stijl", FIN.ascii() ? "ascii" : "normaal"); t.href = u.href; } } catch (er) {} });
+    const pb = document.getElementById("privBtn"); if (pb) pb.onclick = () => FIN.setPriv(!document.documentElement.classList.contains("priv"));
+    const lo = document.getElementById("logout"); if (lo) { lo.className = "iconbtn"; lo.removeAttribute("style"); lo.innerHTML = svgI("out"); lo.title = "Afmelden"; el.querySelector(".acts").appendChild(lo); }
+    document.addEventListener("keydown", e => {
+      if (e.metaKey || e.ctrlKey || e.altKey || /input|select|textarea/i.test(document.activeElement.tagName)) return;
+      if (/^[1-6]$/.test(e.key)) { const a = document.querySelectorAll("#tabs a")[+e.key - 1]; if (a) a.click(); }
+      else if (e.key.toLowerCase() === "b" && pb) pb.click();
+      else if (e.key === "/") { const q = document.querySelector("input[type=search]"); if (q) { e.preventDefault(); q.focus(); } }
+    });
+    queued.splice(0).forEach(a => FIN.addAction(...a));
+    let on = false; try { on = localStorage.getItem("fin_priv") === "1"; } catch (e) {}
+    if (pub) { FIN.setPriv(true);  
+      const lock = FIN.addAction("lock", "Ontgrendelen met code", () => { location.href = ghBase; }); }
+    else if (on) FIN.setPriv(true);
+    document.dispatchEvent(new Event("fin:ready"));
+  }
+  addEventListener("load", () => { const lo = document.getElementById("logout"), acts = document.querySelector(".appbar .acts");
+    if (lo && acts && !acts.contains(lo)) { lo.className = "iconbtn"; lo.removeAttribute("style"); lo.innerHTML = svgI("out"); lo.title = "Afmelden"; acts.appendChild(lo); } });
+  if (window.SITE_MODE && !pub) {
+    const touch = () => { try { const s = JSON.parse(sessionStorage.getItem("fin_sess") || "null"); if (s) { s.exp = Date.now() + 30 * 60 * 1000; sessionStorage.setItem("fin_sess", JSON.stringify(s)); } } catch (e) {} };
+    let last = 0; ["click", "keydown", "scroll", "touchstart"].forEach(ev => addEventListener(ev, () => { if (Date.now() - last > 30000) { last = Date.now(); touch(); } }, { passive: true }));
+    touch();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bar); else bar();
+})();
+</script></head>
+<body>
+<div class="wrap">
+  <div class="cols volg">
+    <div class="col">
+      <section class="hero" id="hero">
+        <div class="hlabel" id="hlabel"></div>
+        <div class="hval" id="hval"></div>
+        <div class="hdelta" id="hdelta"></div>
+        <div class="hchart" id="chart"></div>
+        <div class="seg vol" id="ranges"></div>
+        <div class="seg vol" id="plats"></div>
+      </section>
+      <section class="card" id="statCard"><div class="stats" id="kpis"></div></section>
+      <section class="card" id="xirrCard">
+        <h2>XIRR</h2>
+        <div class="readout"><span class="big" id="xirrBig"></span><span class="sub" id="xirrSub"></span></div>
+        <div class="fsub" id="xirrTrend"></div>
+        <div id="xirrChart"></div>
+      </section>
+      <section class="card" id="futCard">
+        <h2>Toekomst</h2>
+        <div class="readout"><span class="big" id="fBig"></span><span class="sub" id="fSub"></span></div>
+        <div class="fsub" id="fSub2"></div>
+        <div id="fChart"></div>
+        <div class="seg vol" id="fHor"><button data-y="5">5J</button><button data-y="10">10J</button><button data-y="20">20J</button><button data-y="30">30J</button><button data-y="40">40J</button></div>
+        <div class="frow"><span>Inleg per maand</span><input type="number" id="fDepN" min="0" step="10" inputmode="numeric"></div>
+        <input type="range" id="fDep" min="0" max="1500" step="10">
+      </section>
+    </div>
+    <div class="col">
+      <section class="card" id="posCard">
+        <h2>Posities <button class="addbtn" id="buyBtn" aria-label="Positie toevoegen">+ Toevoegen</button></h2>
+        <div class="list" id="positions"></div>
+      </section>
+      <section class="card" id="splitCard">
+        <h2>Verdeling</h2>
+        <div class="seg" id="splitBy"></div>
+        <div id="split"></div>
+      </section>
+    </div>
+  </div>
+</div>
+<script>
+const D = {"investments":{"posities":[{"ticker":"FONDS1","naam":"Voorbeeldfonds Noord","aantal":9,"aankoop":974,"koers":120,"koers_datum":"2026-12-26","munt":"EUR"},{"ticker":"FONDS2","naam":"Voorbeeldfonds Zuid","aantal":14,"aankoop":721,"koers":60,"koers_datum":"2026-12-26","munt":"EUR"}],"overig":[{"ticker":"FONDS3","naam":"Voorbeeldfonds Oost","aantal":10,"aankoop":334,"koers":40,"koers_datum":"2026-12-26","platform":"Bank D","aankoop_aantal":10,"soort":"etf","waarde":400},{"ticker":"MUNT1","naam":"Voorbeeldmunt","aantal":2,"aankoop":336,"koers":200,"koers_datum":"2026-12-26","platform":"Bank E","aankoop_aantal":2,"soort":"crypto","waarde":400}],"cash_eur":50,"cash_overig":{},"bijgewerkt":"2026-12-26 12:00","waarde":1970,"aankoopwaarde":1695},"history":{"datum":["2025-05-06","2025-05-07","2025-05-08","2025-05-09","2025-05-10","2025-05-11","2025-05-12","2025-05-13","2025-05-14","2025-05-15","2025-05-16","2025-05-17","2025-05-18","2025-05-19","2025-05-20","2025-05-21","2025-05-22","2025-05-23","2025-05-24","2025-05-25","2025-05-26","2025-05-27","2025-05-28","2025-05-29","2025-05-30","2025-05-31","2025-06-01","2025-06-02","2025-06-03","2025-06-04","2025-06-05","2025-06-06","2025-06-07","2025-06-08","2025-06-09","2025-06-10","2025-06-11","2025-06-12","2025-06-13","2025-06-14","2025-06-15","2025-06-16","2025-06-17","2025-06-18","2025-06-19","2025-06-20","2025-06-21","2025-06-22","2025-06-23","2025-06-24","2025-06-25","2025-06-26","2025-06-27","2025-06-28","2025-06-29","2025-06-30","2025-07-01","2025-07-02","2025-07-03","2025-07-04","2025-07-05","2025-07-06","2025-07-07","2025-07-08","2025-07-09","2025-07-10","2025-07-11","2025-07-12","2025-07-13","2025-07-14","2025-07-15","2025-07-16","2025-07-17","2025-07-18","2025-07-19","2025-07-20","2025-07-21","2025-07-22","2025-07-23","2025-07-24","2025-07-25","2025-07-26","2025-07-27","2025-07-28","2025-07-29","2025-07-30","2025-07-31","2025-08-01","2025-08-02","2025-08-03","2025-08-04","2025-08-05","2025-08-06","2025-08-07","2025-08-08","2025-08-09","2025-08-10","2025-08-11","2025-08-12","2025-08-13","2025-08-14","2025-08-15","2025-08-16","2025-08-17","2025-08-18","2025-08-19","2025-08-20","2025-08-21","2025-08-22","2025-08-23","2025-08-24","2025-08-25","2025-08-26","2025-08-27","2025-08-28","2025-08-29","2025-08-30","2025-08-31","2025-09-01","2025-09-02","2025-09-03","2025-09-04","2025-09-05","2025-09-06","2025-09-07","2025-09-08","2025-09-09","2025-09-10","2025-09-11","2025-09-12","2025-09-13","2025-09-14","2025-09-15","2025-09-16","2025-09-17","2025-09-18","2025-09-19","2025-09-20","2025-09-21","2025-09-22","2025-09-23","2025-09-24","2025-09-25","2025-09-26","2025-09-27","2025-09-28","2025-09-29","2025-09-30","2025-10-01","2025-10-02","2025-10-03","2025-10-04","2025-10-05","2025-10-06","2025-10-07","2025-10-08","2025-10-09","2025-10-10","2025-10-11","2025-10-12","2025-10-13","2025-10-14","2025-10-15","2025-10-16","2025-10-17","2025-10-18","2025-10-19","2025-10-20","2025-10-21","2025-10-22","2025-10-23","2025-10-24","2025-10-25","2025-10-26","2025-10-27","2025-10-28","2025-10-29","2025-10-30","2025-10-31","2025-11-01","2025-11-02","2025-11-03","2025-11-04","2025-11-05","2025-11-06","2025-11-07","2025-11-08","2025-11-09","2025-11-10","2025-11-11","2025-11-12","2025-11-13","2025-11-14","2025-11-15","2025-11-16","2025-11-17","2025-11-18","2025-11-19","2025-11-20","2025-11-21","2025-11-22","2025-11-23","2025-11-24","2025-11-25","2025-11-26","2025-11-27","2025-11-28","2025-11-29","2025-11-30","2025-12-01","2025-12-02","2025-12-03","2025-12-04","2025-12-05","2025-12-06","2025-12-07","2025-12-08","2025-12-09","2025-12-10","2025-12-11","2025-12-12","2025-12-13","2025-12-14","2025-12-15","2025-12-16","2025-12-17","2025-12-18","2025-12-19","2025-12-20","2025-12-21","2025-12-22","2025-12-23","2025-12-24","2025-12-25","2025-12-26","2025-12-27","2025-12-28","2025-12-29","2025-12-30","2025-12-31","2026-01-01","2026-01-02","2026-01-03","2026-01-04","2026-01-05","2026-01-06","2026-01-07","2026-01-08","2026-01-09","2026-01-10","2026-01-11","2026-01-12","2026-01-13","2026-01-14","2026-01-15","2026-01-16","2026-01-17","2026-01-18","2026-01-19","2026-01-20","2026-01-21","2026-01-22","2026-01-23","2026-01-24","2026-01-25","2026-01-26","2026-01-27","2026-01-28","2026-01-29","2026-01-30","2026-01-31","2026-02-01","2026-02-02","2026-02-03","2026-02-04","2026-02-05","2026-02-06","2026-02-07","2026-02-08","2026-02-09","2026-02-10","2026-02-11","2026-02-12","2026-02-13","2026-02-14","2026-02-15","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-21","2026-02-22","2026-02-23","2026-02-24","2026-02-25","2026-02-26","2026-02-27","2026-02-28","2026-03-01","2026-03-02","2026-03-03","2026-03-04","2026-03-05","2026-03-06","2026-03-07","2026-03-08","2026-03-09","2026-03-10","2026-03-11","2026-03-12","2026-03-13","2026-03-14","2026-03-15","2026-03-16","2026-03-17","2026-03-18","2026-03-19","2026-03-20","2026-03-21","2026-03-22","2026-03-23","2026-03-24","2026-03-25","2026-03-26","2026-03-27","2026-03-28","2026-03-29","2026-03-30","2026-03-31","2026-04-01","2026-04-02","2026-04-03","2026-04-04","2026-04-05","2026-04-06","2026-04-07","2026-04-08","2026-04-09","2026-04-10","2026-04-11","2026-04-12","2026-04-13","2026-04-14","2026-04-15","2026-04-16","2026-04-17","2026-04-18","2026-04-19","2026-04-20","2026-04-21","2026-04-22","2026-04-23","2026-04-24","2026-04-25","2026-04-26","2026-04-27","2026-04-28","2026-04-29","2026-04-30","2026-05-01","2026-05-02","2026-05-03","2026-05-04","2026-05-05","2026-05-06","2026-05-07","2026-05-08","2026-05-09","2026-05-10","2026-05-11","2026-05-12","2026-05-13","2026-05-14","2026-05-15","2026-05-16","2026-05-17","2026-05-18","2026-05-19","2026-05-20","2026-05-21","2026-05-22","2026-05-23","2026-05-24","2026-05-25","2026-05-26","2026-05-27","2026-05-28","2026-05-29","2026-05-30","2026-05-31","2026-06-01","2026-06-02","2026-06-03","2026-06-04","2026-06-05","2026-06-06","2026-06-07","2026-06-08","2026-06-09","2026-06-10","2026-06-11","2026-06-12","2026-06-13","2026-06-14","2026-06-15","2026-06-16","2026-06-17","2026-06-18","2026-06-19","2026-06-20","2026-06-21","2026-06-22","2026-06-23","2026-06-24","2026-06-25","2026-06-26","2026-06-27","2026-06-28","2026-06-29","2026-06-30","2026-07-01","2026-07-02","2026-07-03","2026-07-04","2026-07-05","2026-07-06","2026-07-07","2026-07-08","2026-07-09","2026-07-10","2026-07-11","2026-07-12","2026-07-13","2026-07-14","2026-07-15","2026-07-16","2026-07-17","2026-07-18","2026-07-19","2026-07-20","2026-07-21","2026-07-22","2026-07-23","2026-07-24","2026-07-25","2026-07-26","2026-07-27","2026-07-28","2026-07-29","2026-07-30","2026-07-31","2026-08-01","2026-08-02","2026-08-03","2026-08-04","2026-08-05","2026-08-06","2026-08-07","2026-08-08","2026-08-09","2026-08-10","2026-08-11","2026-08-12","2026-08-13","2026-08-14","2026-08-15","2026-08-16","2026-08-17","2026-08-18","2026-08-19","2026-08-20","2026-08-21","2026-08-22","2026-08-23","2026-08-24","2026-08-25","2026-08-26","2026-08-27","2026-08-28","2026-08-29","2026-08-30","2026-08-31","2026-09-01","2026-09-02","2026-09-03","2026-09-04","2026-09-05","2026-09-06","2026-09-07","2026-09-08","2026-09-09","2026-09-10","2026-09-11","2026-09-12","2026-09-13","2026-09-14","2026-09-15","2026-09-16","2026-09-17","2026-09-18","2026-09-19","2026-09-20","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-25","2026-09-26","2026-09-27","2026-09-28","2026-09-29","2026-09-30","2026-10-01","2026-10-02","2026-10-03","2026-10-04","2026-10-05","2026-10-06","2026-10-07","2026-10-08","2026-10-09","2026-10-10","2026-10-11","2026-10-12","2026-10-13","2026-10-14","2026-10-15","2026-10-16","2026-10-17","2026-10-18","2026-10-19","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-24","2026-10-25","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-10-30","2026-10-31","2026-11-01","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-07","2026-11-08","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-14","2026-11-15","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-21","2026-11-22","2026-11-23","2026-11-24","2026-11-25","2026-11-26","2026-11-27","2026-11-28","2026-11-29","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26"],"waarde":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,371,371,373,371,374,373,373,368,369,369,371,369,363,365,363,363,372,375,378,375,373,385,376,377,377,379,374,372,375,372,381,376,373,373,371,364,371,380,380,383,380,383,379,379,384,381,382,382,385,387,389,390,393,392,386,390,391,395,390,390,390,385,388,388,389,389,387,382,387,383,385,390,393,395,392,392,391,391,384,379,373,379,383,384,382,389,388,396,392,397,389,389,389,389,393,396,396,398,397,400,394,400,400,400,400,398,398,398,401,404,404,409,409,414,410,408,404,405,406,413,407,411,411,413,416,415,413,416,414,417,418,417,425,428,422,427,429,429,420,420,780,794,790,794,804,802,798,784,782,788,770,752,762,772,776,774,780,770,774,774,756,752,748,744,760,752,752,756,764,762,768,756,758,752,760,750,754,760,768,778,782,772,774,774,788,778,778,796,788,788,792,792,788,792,786,780,782,782,776,772,762,752,752,760,756,752,754,734,732,734,732,732,748,744,750,750,756,752,756,758,754,750,754,754,754,760,762,770,770,778,778,778,772,792,808,798,798,796,792,790,790,792,780,768,770,780,776,772,776,776,784,776,776,780,772,774,772,766,766,774,776,772,776,776,780,780,780,780,778,784,804,814,806,800,824,822,826,822,806,810,1184,1211,1217,1223,1208,1232,1238,1226,1220,1223,1208,1202,1196,1199,1193,1196,1196,1202,1205,1211,1214,1220,1223,1235,1229,1232,1232,1238,1232,1223,1229,1226,1226,1253,1265,1274,1274,1268,1247,1250,1247,1223,1235,1238,1235,1226,1220,1229,1214,1208,1202,1196,1190,1193,1208,1199,1220,1208,1196,1196,1208,1190,1178,1187,1196,1223,1226,1226,1220,1232,1226,1253,1262,1289,1286,1301,1292,1307,1304,1298,1298,1301,1304,1310,1304,1289,1298,1292,1292,1283,1274,1283,1274,1259,1274,1280,1286,1262,1244,1238,1214,1211,1232,1220,1220,1223,1217,1205,1208,1199,1214,1214,1217,1220,1232,1238,1250,1262,1262,1277,1262,1265,1262,1271,1286,1265,1259,1247,1241,1256,1244,1244,1262,1256,1253,1244,1259,1259,1265,1247,1890,1899,1867,1849,1863,1863,1867,1867,1881,1854,1854,1859,1859,1854,1854,1836,1850,1873,1864,1882,1827,1822,1822,1831,1840,1858,1858,1872,1895,1899,1922,1927,1932,1904,1918,1900,1886,1891,1905,1901,1924,1887,1919,1891,1891,1909,1923,1918,1932,1941,1941,1932,1923,1923,1914,1941,1932,1946,1914,1942,1937,1928,1919,1901,1887,1919,1928,1910,1887,1901,1892,1883,1860,1860,1869,1883,1878,1869,1855,1878,1901,1887,1878,1887,1892,1869,1869,1905,1896,1896,1900,1877,1873,1868,1882,1873,1855,1850,1855,1869,1851,1860,1869,1851,1846,1864,1882,1882,1891,1864,1882,1896,1878,1851,1851,1878,1864,1859,1873,1873,1878,1873,1873,1896,1887,1887,1901,1901,1901,1901,1924,1924,1947,1947,1947,1947,1947,1970,1970,1970],"ingelegd":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745],"platformen":{"Bank A":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,371,371,373,371,374,373,373,368,369,369,371,369,363,365,363,363,372,375,378,375,373,385,376,377,377,379,374,372,375,372,381,376,373,373,371,364,371,380,380,383,380,383,379,379,384,381,382,382,385,387,389,390,393,392,386,390,391,395,390,390,390,385,388,388,389,389,387,382,387,383,385,390,393,395,392,392,391,391,384,379,373,379,383,384,382,389,388,396,392,397,389,389,389,389,393,396,396,398,397,400,394,400,400,400,400,398,398,398,401,404,404,409,409,414,410,408,404,405,406,413,407,411,411,413,416,415,413,416,414,417,418,417,425,428,422,427,429,429,420,420,780,794,790,794,804,802,798,784,782,788,770,752,762,772,776,774,780,770,774,774,756,752,748,744,760,752,752,756,764,762,768,756,758,752,760,750,754,760,768,778,782,772,774,774,788,778,778,796,788,788,792,792,788,792,786,780,782,782,776,772,762,752,752,760,756,752,754,734,732,734,732,732,748,744,750,750,756,752,756,758,754,750,754,754,754,760,762,770,770,778,778,778,772,792,808,798,798,796,792,790,790,792,780,768,770,780,776,772,776,776,784,776,776,780,772,774,772,766,766,774,776,772,776,776,780,780,780,780,778,784,804,814,806,800,824,822,826,822,806,810,1184,1211,1217,1223,1208,1232,1238,1226,1220,1223,1208,1202,1196,1199,1193,1196,1196,1202,1205,1211,1214,1220,1223,1235,1229,1232,1232,1238,1232,1223,1229,1226,1226,1253,1265,1274,1274,1268,1247,1250,1247,1223,1235,1238,1235,1226,1220,1229,1214,1208,1202,1196,1190,1193,1208,1199,1220,1208,1196,1196,1208,1190,1178,1187,1196,1223,1226,1226,1220,1232,1226,1253,1262,1289,1286,1301,1292,1307,1304,1298,1298,1301,1304,1310,1304,1289,1298,1292,1292,1283,1274,1283,1274,1259,1274,1280,1286,1262,1244,1238,1214,1211,1232,1220,1220,1223,1217,1205,1208,1199,1214,1214,1217,1220,1232,1238,1250,1262,1262,1277,1262,1265,1262,1271,1286,1265,1259,1247,1241,1256,1244,1244,1262,1256,1253,1244,1259,1259,1265,1247,1890,1899,1867,1849,1863,1863,1867,1867,1881,1854,1854,1859,1859,1854,1854,1836,1850,1873,1864,1882,1827,1822,1822,1831,1840,1858,1858,1872,1895,1899,1922,1927,1932,1904,1918,1900,1886,1891,1905,1901,1924,1887,1919,1891,1891,1909,1923,1918,1932,1941,1941,1932,1923,1923,1914,1941,1932,1946,1914,1942,1937,1928,1919,1901,1887,1919,1928,1910,1887,1901,1892,1883,1860,1860,1869,1883,1878,1869,1855,1878,1901,1887,1878,1887,1892,1869,1869,1905,1896,1896,1900,1877,1873,1868,1882,1873,1855,1850,1855,1869,1851,1860,1869,1851,1846,1864,1882,1882,1891,1864,1882,1896,1878,1851,1851,1878,1864,1859,1873,1873,1878,1873,1873,1896,1887,1887,1901,1901,1901,1901,1924,1924,1947,1947,1947,1947,1947,1970,1970,1970],"Bank D":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,58,58,58,60,58,58,56,58,58,60,58,58,58,60,58,58,60,60,60,60,60,58,58,60,58,58,58,58,60,60,60,58,58,60,60,58,58,60,58,58,60,58,60,62,60,60,60,62,64,66,66,68,68,66,66,66,66,66,68,66,66,66,66,68,68,68,68,68,68,68,66,66,66,66,66,68,66,66,66,66,66,66,68,66,68,68,68,70,70,70,70,70,70,68,68,68,68,68,70,68,70,68,66,66,66,66,66,66,66,68,68,68,68,68,68,68,68,68,68,68,68,68,70,70,70,70,70,70,72,70,70,66,68,66,66,66,66,66,68,66,132,140,136,140,140,140,144,144,144,144,144,144,144,144,144,148,152,152,152,148,148,144,140,140,136,140,144,144,144,144,144,144,144,144,144,144,144,144,144,140,140,144,144,144,144,144,148,148,144,148,144,144,140,144,140,144,144,144,140,136,136,136,136,136,132,132,140,136,136,136,136,132,132,132,132,128,128,128,128,128,132,136,132,136,132,136,132,136,136,140,140,140,140,140,136,140,140,140,136,132,136,132,132,136,136,140,140,136,136,136,136,132,136,136,132,132,132,136,136,136,132,136,136,136,136,136,136,136,136,136,136,136,140,140,140,140,140,140,140,140,210,210,210,210,210,216,216,216,222,222,222,228,222,222,228,228,228,228,228,228,228,228,228,228,228,228,228,228,228,228,222,222,222,222,222,222,228,228,228,228,234,234,234,228,234,228,228,228,234,228,228,234,228,228,222,222,222,222,216,222,222,216,222,222,222,222,222,216,222,228,228,228,222,222,216,222,216,216,216,210,210,210,210,210,216,204,210,210,210,216,210,216,216,216,222,228,222,228,228,228,222,228,228,228,228,228,228,222,228,228,228,228,228,228,222,222,222,222,222,216,216,216,216,216,216,216,216,216,210,210,210,216,210,210,216,210,216,216,210,210,350,350,350,350,350,350,360,360,370,370,370,370,370,380,380,380,380,380,380,380,380,380,380,380,380,380,390,390,380,390,390,390,400,400,400,400,390,390,390,400,390,400,410,410,410,410,410,410,410,410,400,400,390,400,400,410,410,410,410,420,410,410,420,410,410,400,400,390,390,390,390,390,390,390,400,400,400,400,400,400,400,400,400,410,410,410,410,400,400,390,390,390,390,390,390,390,390,390,390,400,400,400,390,400,390,390,390,390,400,400,400,400,410,410,410,420,420,430,420,420,420,420,410,420,410,410,410,410,410,410,410,400,400,400,400,400,400,400,400,400],"Crypto":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,171,169,171,171,174,173,173,174,173,172,168,168,167,166,165,167,166,165,163,160,161,164,164,162,164,165,163,159,157,158,159,158,156,152,154,150,149,147,147,152,154,151,151,150,152,150,149,147,150,147,150,150,155,157,158,158,160,161,160,158,153,152,155,158,156,157,158,160,159,161,156,157,161,161,161,160,162,159,162,164,164,163,164,162,164,161,161,160,159,159,160,160,157,155,154,153,153,157,160,157,158,156,156,160,162,161,157,155,154,153,158,157,156,158,156,157,157,158,154,157,157,160,159,161,164,165,166,164,166,164,161,158,158,159,159,158,157,157,159,161,160,159,161,164,166,168,168,167,164,162,164,164,166,168,168,168,170,171,166,163,163,168,169,167,166,166,166,166,168,168,168,169,171,174,176,179,180,181,180,181,180,182,183,178,179,178,179,180,181,180,178,178,179,178,178,178,176,177,174,173,175,179,178,181,176,175,177,175,177,174,174,176,179,173,175,175,172,175,177,177,179,182,181,179,179,182,181,183,183,185,184,183,183,181,180,179,178,174,172,168,330,334,336,332,324,328,332,328,322,322,324,328,330,328,328,340,342,352,348,350,354,342,342,342,340,340,340,342,340,342,344,346,348,348,350,358,354,350,352,346,346,348,348,356,362,362,362,362,362,366,368,364,364,364,360,360,362,354,348,346,342,336,336,338,336,342,340,346,350,352,346,352,348,346,348,350,348,350,346,340,340,338,338,334,336,338,334,328,324,324,326,330,330,336,334,332,336,338,344,344,346,352,354,360,354,356,354,354,358,366,362,362,376,386,394,394,392,394,394,400,396,400,398,394,394,396,398,394,392,394,394,394,388,388,388,392,392,398,400,394,396,392,400,406,398,400,398,408,408,402,398,400,396,394,394,398,398,394,398,402,402,408,406,414,416,408,406,404,406,408,406,402,406,400,402,396,400,396,390,398,398,394,390,398,392,392,392,392,392,394,390,386,392,400,392,390,398,404,402,392,382,382,380,386,390,388,384,386,382,388,388,392,384,384,386,380,380,374,376,380,376,372,372,376,378,378,386,386,390,396,392,390,392,394,400,398,408,410,414,410,400,400,398,400,394,400,398,394,402,402,398,400,404,408,412,414,412,412,412,416,410,402,406,402,396,388,390,394,398,400,404,408,408,416,418,418,414,420,418,414,418,414,412,406,406,402,402,398,398,400,398,400,400,400,402,402,400,400,400,400]},"platformen_inleg":{"Bank A":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,371,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,736,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1114,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745,1745],"Bank D":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,194,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334,334],"Crypto":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336,336]},"bijgewerkt":"2026-12-26 12:00"},"aankopen":{"FONDS1":[{"datum":"2025-06-15","aantal":2,"bedrag":174},{"datum":"2025-11-02","aantal":2,"bedrag":212},{"datum":"2026-03-22","aantal":2,"bedrag":222},{"datum":"2026-08-09","aantal":3,"bedrag":366}],"FONDS2":[{"datum":"2025-06-15","aantal":3,"bedrag":147},{"datum":"2025-11-02","aantal":3,"bedrag":153},{"datum":"2026-03-22","aantal":3,"bedrag":156},{"datum":"2026-08-09","aantal":5,"bedrag":265}],"FONDS3":[{"datum":"2025-06-15","aantal":2,"bedrag":58},{"datum":"2025-11-02","aantal":2,"bedrag":66},{"datum":"2026-03-22","aantal":2,"bedrag":70},{"datum":"2026-08-09","aantal":4,"bedrag":140}],"MUNT1":[{"datum":"2025-07-05","aantal":1,"bedrag":171},{"datum":"2026-03-02","aantal":1,"bedrag":165}]},"koersverloop":{"FONDS1":{"historie":[["2025-06-15",87],["2025-06-16",87],["2025-06-17",88],["2025-06-18",87],["2025-06-19",90],["2025-06-20",91],["2025-06-21",91],["2025-06-22",90],["2025-06-23",89],["2025-06-24",89],["2025-06-25",90],["2025-06-26",89],["2025-06-27",89],["2025-06-28",90],["2025-06-29",89],["2025-06-30",89],["2025-07-01",92],["2025-07-02",92],["2025-07-03",92],["2025-07-04",92],["2025-07-05",91],["2025-07-06",94],["2025-07-07",91],["2025-07-08",90],["2025-07-09",90],["2025-07-10",91],["2025-07-11",90],["2025-07-12",89],["2025-07-13",89],["2025-07-14",89],["2025-07-15",92],["2025-07-16",91],["2025-07-17",91],["2025-07-18",91],["2025-07-19",90],["2025-07-20",88],["2025-07-21",90],["2025-07-22",93],["2025-07-23",93],["2025-07-24",93],["2025-07-25",90],["2025-07-26",90],["2025-07-27",88],["2025-07-28",88],["2025-07-29",92],["2025-07-30",92],["2025-07-31",91],["2025-08-01",91],["2025-08-02",91],["2025-08-03",92],["2025-08-04",93],["2025-08-05",92],["2025-08-06",95],["2025-08-07",93],["2025-08-08",90],["2025-08-09",92],["2025-08-10",94],["2025-08-11",96],["2025-08-12",95],["2025-08-13",95],["2025-08-14",95],["2025-08-15",94],["2025-08-16",94],["2025-08-17",94],["2025-08-18",96],["2025-08-19",96],["2025-08-20",95],["2025-08-21",94],["2025-08-22",95],["2025-08-23",93],["2025-08-24",94],["2025-08-25",95],["2025-08-26",95],["2025-08-27",96],["2025-08-28",96],["2025-08-29",96],["2025-08-30",97],["2025-08-31",97],["2025-09-01",95],["2025-09-02",94],["2025-09-03",91],["2025-09-04",94],["2025-09-05",96],["2025-09-06",95],["2025-09-07",94],["2025-09-08",96],["2025-09-09",97],["2025-09-10",98],["2025-09-11",96],["2025-09-12",97],["2025-09-13",96],["2025-09-14",96],["2025-09-15",96],["2025-09-16",96],["2025-09-17",98],["2025-09-18",98],["2025-09-19",98],["2025-09-20",99],["2025-09-21",100],["2025-09-22",100],["2025-09-23",100],["2025-09-24",103],["2025-09-25",103],["2025-09-26",103],["2025-09-27",103],["2025-09-28",102],["2025-09-29",102],["2025-09-30",102],["2025-10-01",102],["2025-10-02",105],["2025-10-03",105],["2025-10-04",106],["2025-10-05",106],["2025-10-06",107],["2025-10-07",105],["2025-10-08",104],["2025-10-09",102],["2025-10-10",101],["2025-10-11",100],["2025-10-12",102],["2025-10-13",99],["2025-10-14",101],["2025-10-15",101],["2025-10-16",102],["2025-10-17",105],["2025-10-18",103],["2025-10-19",102],["2025-10-20",102],["2025-10-21",101],["2025-10-22",104],["2025-10-23",103],["2025-10-24",104],["2025-10-25",108],["2025-10-26",108],["2025-10-27",108],["2025-10-28",109],["2025-10-29",110],["2025-10-30",110],["2025-10-31",107],["2025-11-01",107],["2025-11-02",106],["2025-11-03",108],["2025-11-04",107],["2025-11-05",108],["2025-11-06",109],["2025-11-07",110],["2025-11-08",109],["2025-11-09",107],["2025-11-10",108],["2025-11-11",108],["2025-11-12",105],["2025-11-13",102],["2025-11-14",103],["2025-11-15",104],["2025-11-16",105],["2025-11-17",106],["2025-11-18",106],["2025-11-19",105],["2025-11-20",106],["2025-11-21",106],["2025-11-22",103],["2025-11-23",102],["2025-11-24",101],["2025-11-25",100],["2025-11-26",104],["2025-11-27",102],["2025-11-28",102],["2025-11-29",103],["2025-11-30",105],["2025-12-01",106],["2025-12-02",106],["2025-12-03",106],["2025-12-04",105],["2025-12-05",105],["2025-12-06",107],["2025-12-07",106],["2025-12-08",107],["2025-12-09",107],["2025-12-10",109],["2025-12-11",110],["2025-12-12",111],["2025-12-13",110],["2025-12-14",109],["2025-12-15",109],["2025-12-16",111],["2025-12-17",110],["2025-12-18",110],["2025-12-19",113],["2025-12-20",114],["2025-12-21",114],["2025-12-22",115],["2025-12-23",115],["2025-12-24",114],["2025-12-25",115],["2025-12-26",115],["2025-12-27",115],["2025-12-28",114],["2025-12-29",114],["2025-12-30",114],["2025-12-31",113],["2026-01-01",112],["2026-01-02",111],["2026-01-03",111],["2026-01-04",110],["2026-01-05",109],["2026-01-06",108],["2026-01-07",107],["2026-01-08",102],["2026-01-09",100],["2026-01-10",99],["2026-01-11",100],["2026-01-12",100],["2026-01-13",104],["2026-01-14",103],["2026-01-15",103],["2026-01-16",103],["2026-01-17",103],["2026-01-18",102],["2026-01-19",103],["2026-01-20",102],["2026-01-21",101],["2026-01-22",100],["2026-01-23",101],["2026-01-24",101],["2026-01-25",101],["2026-01-26",104],["2026-01-27",103],["2026-01-28",105],["2026-01-29",105],["2026-01-30",107],["2026-01-31",107],["2026-02-01",107],["2026-02-02",104],["2026-02-03",106],["2026-02-04",110],["2026-02-05",109],["2026-02-06",109],["2026-02-07",110],["2026-02-08",109],["2026-02-09",110],["2026-02-10",110],["2026-02-11",109],["2026-02-12",106],["2026-02-13",103],["2026-02-14",102],["2026-02-15",103],["2026-02-16",102],["2026-02-17",101],["2026-02-18",102],["2026-02-19",102],["2026-02-20",104],["2026-02-21",102],["2026-02-22",102],["2026-02-23",103],["2026-02-24",101],["2026-02-25",103],["2026-02-26",101],["2026-02-27",101],["2026-02-28",101],["2026-03-01",103],["2026-03-02",102],["2026-03-03",101],["2026-03-04",102],["2026-03-05",102],["2026-03-06",103],["2026-03-07",103],["2026-03-08",103],["2026-03-09",106],["2026-03-10",107],["2026-03-11",107],["2026-03-12",112],["2026-03-13",113],["2026-03-14",111],["2026-03-15",111],["2026-03-16",114],["2026-03-17",115],["2026-03-18",116],["2026-03-19",115],["2026-03-20",111],["2026-03-21",112],["2026-03-22",111],["2026-03-23",114],["2026-03-24",115],["2026-03-25",116],["2026-03-26",115],["2026-03-27",116],["2026-03-28",117],["2026-03-29",115],["2026-03-30",114],["2026-03-31",116],["2026-04-01",115],["2026-04-02",114],["2026-04-03",113],["2026-04-04",115],["2026-04-05",114],["2026-04-06",116],["2026-04-07",116],["2026-04-08",117],["2026-04-09",116],["2026-04-10",117],["2026-04-11",116],["2026-04-12",117],["2026-04-13",116],["2026-04-14",118],["2026-04-15",117],["2026-04-16",119],["2026-04-17",119],["2026-04-18",120],["2026-04-19",119],["2026-04-20",119],["2026-04-21",120],["2026-04-22",118],["2026-04-23",118],["2026-04-24",121],["2026-04-25",123],["2026-04-26",123],["2026-04-27",123],["2026-04-28",122],["2026-04-29",120],["2026-04-30",119],["2026-05-01",117],["2026-05-02",116],["2026-05-03",118],["2026-05-04",120],["2026-05-05",118],["2026-05-06",118],["2026-05-07",117],["2026-05-08",117],["2026-05-09",116],["2026-05-10",115],["2026-05-11",114],["2026-05-12",113],["2026-05-13",112],["2026-05-14",114],["2026-05-15",115],["2026-05-16",115],["2026-05-17",117],["2026-05-18",115],["2026-05-19",113],["2026-05-20",113],["2026-05-21",115],["2026-05-22",115],["2026-05-23",113],["2026-05-24",113],["2026-05-25",113],["2026-05-26",116],["2026-05-27",115],["2026-05-28",115],["2026-05-29",114],["2026-05-30",116],["2026-05-31",115],["2026-06-01",118],["2026-06-02",118],["2026-06-03",121],["2026-06-04",122],["2026-06-05",123],["2026-06-06",123],["2026-06-07",124],["2026-06-08",125],["2026-06-09",124],["2026-06-10",124],["2026-06-11",123],["2026-06-12",122],["2026-06-13",123],["2026-06-14",122],["2026-06-15",121],["2026-06-16",121],["2026-06-17",120],["2026-06-18",120],["2026-06-19",120],["2026-06-20",120],["2026-06-21",120],["2026-06-22",120],["2026-06-23",116],["2026-06-24",117],["2026-06-25",118],["2026-06-26",119],["2026-06-27",118],["2026-06-28",115],["2026-06-29",117],["2026-06-30",113],["2026-07-01",114],["2026-07-02",116],["2026-07-03",114],["2026-07-04",114],["2026-07-05",113],["2026-07-06",112],["2026-07-07",110],["2026-07-08",109],["2026-07-09",109],["2026-07-10",110],["2026-07-11",110],["2026-07-12",112],["2026-07-13",111],["2026-07-14",113],["2026-07-15",114],["2026-07-16",116],["2026-07-17",118],["2026-07-18",118],["2026-07-19",119],["2026-07-20",118],["2026-07-21",120],["2026-07-22",121],["2026-07-23",121],["2026-07-24",122],["2026-07-25",120],["2026-07-26",119],["2026-07-27",120],["2026-07-28",119],["2026-07-29",120],["2026-07-30",118],["2026-07-31",118],["2026-08-01",121],["2026-08-02",120],["2026-08-03",121],["2026-08-04",121],["2026-08-05",122],["2026-08-06",122],["2026-08-07",123],["2026-08-08",120],["2026-08-09",122],["2026-08-10",123],["2026-08-11",121],["2026-08-12",119],["2026-08-13",119],["2026-08-14",119],["2026-08-15",121],["2026-08-16",121],["2026-08-17",121],["2026-08-18",118],["2026-08-19",118],["2026-08-20",117],["2026-08-21",117],["2026-08-22",118],["2026-08-23",118],["2026-08-24",116],["2026-08-25",116],["2026-08-26",117],["2026-08-27",116],["2026-08-28",118],["2026-08-29",115],["2026-08-30",116],["2026-08-31",116],["2026-09-01",117],["2026-09-02",118],["2026-09-03",120],["2026-09-04",120],["2026-09-05",120],["2026-09-06",121],["2026-09-07",123],["2026-09-08",124],["2026-09-09",123],["2026-09-10",122],["2026-09-11",122],["2026-09-12",122],["2026-09-13",120],["2026-09-14",120],["2026-09-15",119],["2026-09-16",119],["2026-09-17",117],["2026-09-18",118],["2026-09-19",117],["2026-09-20",119],["2026-09-21",119],["2026-09-22",119],["2026-09-23",121],["2026-09-24",121],["2026-09-25",122],["2026-09-26",122],["2026-09-27",123],["2026-09-28",123],["2026-09-29",122],["2026-09-30",121],["2026-10-01",121],["2026-10-02",120],["2026-10-03",123],["2026-10-04",122],["2026-10-05",122],["2026-10-06",120],["2026-10-07",120],["2026-10-08",121],["2026-10-09",120],["2026-10-10",119],["2026-10-11",117],["2026-10-12",117],["2026-10-13",119],["2026-10-14",120],["2026-10-15",118],["2026-10-16",117],["2026-10-17",117],["2026-10-18",116],["2026-10-19",115],["2026-10-20",114],["2026-10-21",114],["2026-10-22",115],["2026-10-23",115],["2026-10-24",116],["2026-10-25",115],["2026-10-26",115],["2026-10-27",116],["2026-10-28",117],["2026-10-29",117],["2026-10-30",116],["2026-10-31",117],["2026-11-01",116],["2026-11-02",115],["2026-11-03",115],["2026-11-04",119],["2026-11-05",118],["2026-11-06",118],["2026-11-07",120],["2026-11-08",119],["2026-11-09",117],["2026-11-10",118],["2026-11-11",118],["2026-11-12",117],["2026-11-13",115],["2026-11-14",116],["2026-11-15",115],["2026-11-16",115],["2026-11-17",113],["2026-11-18",114],["2026-11-19",115],["2026-11-20",113],["2026-11-21",114],["2026-11-22",116],["2026-11-23",118],["2026-11-24",118],["2026-11-25",119],["2026-11-26",116],["2026-11-27",118],["2026-11-28",118],["2026-11-29",116],["2026-11-30",113],["2026-12-01",113],["2026-12-02",116],["2026-12-03",116],["2026-12-04",117],["2026-12-05",117],["2026-12-06",117],["2026-12-07",116],["2026-12-08",117],["2026-12-09",117],["2026-12-10",118],["2026-12-11",117],["2026-12-12",117],["2026-12-13",117],["2026-12-14",117],["2026-12-15",117],["2026-12-16",117],["2026-12-17",118],["2026-12-18",118],["2026-12-19",119],["2026-12-20",119],["2026-12-21",119],["2026-12-22",119],["2026-12-23",119],["2026-12-24",120],["2026-12-25",120],["2026-12-26",120]],"verandering":{"1D":0.0,"1M":0.03,"3M":-0.02,"YTD":-0.03,"1J":0.04},"reeks":[115,113,110,102,100,103,102,101,105,107,109,110,103,101,102,103,103,102,106,113,115,112,116,115,114,116,117,118,120,118,123,119,120,117,113,115,113,113,115,118,123,124,123,120,120,118,117,114,110,110,114,119,121,120,118,121,120,119,121,117,116,118,117,120,123,120,117,119,122,122,123,120,117,118,115,115,116,117,119,119,117,115,113,118,118,116,117,118,117,118,119,120,120],"hoog_1j":125,"laag_1j":99},"FONDS2":{"historie":[["2025-06-15",49],["2025-06-16",49],["2025-06-17",49],["2025-06-18",49],["2025-06-19",48],["2025-06-20",47],["2025-06-21",47],["2025-06-22",46],["2025-06-23",47],["2025-06-24",47],["2025-06-25",47],["2025-06-26",47],["2025-06-27",45],["2025-06-28",45],["2025-06-29",45],["2025-06-30",45],["2025-07-01",46],["2025-07-02",47],["2025-07-03",48],["2025-07-04",47],["2025-07-05",47],["2025-07-06",49],["2025-07-07",48],["2025-07-08",49],["2025-07-09",49],["2025-07-10",49],["2025-07-11",48],["2025-07-12",48],["2025-07-13",49],["2025-07-14",48],["2025-07-15",49],["2025-07-16",48],["2025-07-17",47],["2025-07-18",47],["2025-07-19",47],["2025-07-20",46],["2025-07-21",47],["2025-07-22",48],["2025-07-23",48],["2025-07-24",49],["2025-07-25",50],["2025-07-26",51],["2025-07-27",51],["2025-07-28",51],["2025-07-29",50],["2025-07-30",49],["2025-07-31",50],["2025-08-01",50],["2025-08-02",51],["2025-08-03",51],["2025-08-04",51],["2025-08-05",52],["2025-08-06",51],["2025-08-07",52],["2025-08-08",52],["2025-08-09",52],["2025-08-10",51],["2025-08-11",51],["2025-08-12",50],["2025-08-13",50],["2025-08-14",50],["2025-08-15",49],["2025-08-16",50],["2025-08-17",50],["2025-08-18",49],["2025-08-19",49],["2025-08-20",49],["2025-08-21",48],["2025-08-22",49],["2025-08-23",49],["2025-08-24",49],["2025-08-25",50],["2025-08-26",51],["2025-08-27",51],["2025-08-28",50],["2025-08-29",50],["2025-08-30",49],["2025-08-31",49],["2025-09-01",48],["2025-09-02",47],["2025-09-03",47],["2025-09-04",47],["2025-09-05",47],["2025-09-06",48],["2025-09-07",48],["2025-09-08",49],["2025-09-09",48],["2025-09-10",50],["2025-09-11",50],["2025-09-12",51],["2025-09-13",49],["2025-09-14",49],["2025-09-15",49],["2025-09-16",49],["2025-09-17",49],["2025-09-18",50],["2025-09-19",50],["2025-09-20",50],["2025-09-21",49],["2025-09-22",50],["2025-09-23",48],["2025-09-24",48],["2025-09-25",48],["2025-09-26",48],["2025-09-27",48],["2025-09-28",48],["2025-09-29",48],["2025-09-30",48],["2025-10-01",49],["2025-10-02",48],["2025-10-03",48],["2025-10-04",49],["2025-10-05",49],["2025-10-06",50],["2025-10-07",50],["2025-10-08",50],["2025-10-09",50],["2025-10-10",51],["2025-10-11",52],["2025-10-12",53],["2025-10-13",53],["2025-10-14",53],["2025-10-15",53],["2025-10-16",53],["2025-10-17",52],["2025-10-18",53],["2025-10-19",53],["2025-10-20",54],["2025-10-21",54],["2025-10-22",53],["2025-10-23",54],["2025-10-24",53],["2025-10-25",53],["2025-10-26",54],["2025-10-27",52],["2025-10-28",53],["2025-10-29",53],["2025-10-30",53],["2025-10-31",52],["2025-11-01",52],["2025-11-02",51],["2025-11-03",52],["2025-11-04",52],["2025-11-05",52],["2025-11-06",53],["2025-11-07",52],["2025-11-08",52],["2025-11-09",51],["2025-11-10",50],["2025-11-11",51],["2025-11-12",50],["2025-11-13",49],["2025-11-14",50],["2025-11-15",51],["2025-11-16",51],["2025-11-17",50],["2025-11-18",51],["2025-11-19",50],["2025-11-20",50],["2025-11-21",50],["2025-11-22",49],["2025-11-23",49],["2025-11-24",49],["2025-11-25",49],["2025-11-26",49],["2025-11-27",49],["2025-11-28",49],["2025-11-29",49],["2025-11-30",49],["2025-12-01",48],["2025-12-02",49],["2025-12-03",47],["2025-12-04",48],["2025-12-05",47],["2025-12-06",47],["2025-12-07",46],["2025-12-08",46],["2025-12-09",47],["2025-12-10",47],["2025-12-11",48],["2025-12-12",48],["2025-12-13",47],["2025-12-14",48],["2025-12-15",48],["2025-12-16",49],["2025-12-17",48],["2025-12-18",48],["2025-12-19",49],["2025-12-20",47],["2025-12-21",47],["2025-12-22",47],["2025-12-23",47],["2025-12-24",47],["2025-12-25",47],["2025-12-26",46],["2025-12-27",45],["2025-12-28",46],["2025-12-29",46],["2025-12-30",45],["2025-12-31",45],["2026-01-01",44],["2026-01-02",43],["2026-01-03",43],["2026-01-04",45],["2026-01-05",45],["2026-01-06",45],["2026-01-07",46],["2026-01-08",46],["2026-01-09",47],["2026-01-10",48],["2026-01-11",47],["2026-01-12",47],["2026-01-13",47],["2026-01-14",47],["2026-01-15",48],["2026-01-16",48],["2026-01-17",49],["2026-01-18",49],["2026-01-19",49],["2026-01-20",50],["2026-01-21",50],["2026-01-22",50],["2026-01-23",50],["2026-01-24",50],["2026-01-25",50],["2026-01-26",49],["2026-01-27",50],["2026-01-28",50],["2026-01-29",50],["2026-01-30",50],["2026-01-31",50],["2026-02-01",50],["2026-02-02",51],["2026-02-03",53],["2026-02-04",53],["2026-02-05",52],["2026-02-06",52],["2026-02-07",51],["2026-02-08",51],["2026-02-09",50],["2026-02-10",50],["2026-02-11",51],["2026-02-12",51],["2026-02-13",51],["2026-02-14",52],["2026-02-15",53],["2026-02-16",53],["2026-02-17",53],["2026-02-18",53],["2026-02-19",53],["2026-02-20",53],["2026-02-21",53],["2026-02-22",53],["2026-02-23",53],["2026-02-24",53],["2026-02-25",52],["2026-02-26",53],["2026-02-27",52],["2026-02-28",52],["2026-03-01",52],["2026-03-02",53],["2026-03-03",53],["2026-03-04",53],["2026-03-05",53],["2026-03-06",53],["2026-03-07",53],["2026-03-08",53],["2026-03-09",51],["2026-03-10",50],["2026-03-11",51],["2026-03-12",51],["2026-03-13",52],["2026-03-14",52],["2026-03-15",51],["2026-03-16",53],["2026-03-17",52],["2026-03-18",52],["2026-03-19",52],["2026-03-20",52],["2026-03-21",52],["2026-03-22",52],["2026-03-23",53],["2026-03-24",53],["2026-03-25",53],["2026-03-26",52],["2026-03-27",54],["2026-03-28",54],["2026-03-29",54],["2026-03-30",54],["2026-03-31",53],["2026-04-01",52],["2026-04-02",52],["2026-04-03",52],["2026-04-04",51],["2026-04-05",51],["2026-04-06",50],["2026-04-07",50],["2026-04-08",50],["2026-04-09",51],["2026-04-10",51],["2026-04-11",52],["2026-04-12",52],["2026-04-13",53],["2026-04-14",53],["2026-04-15",53],["2026-04-16",52],["2026-04-17",52],["2026-04-18",52],["2026-04-19",52],["2026-04-20",51],["2026-04-21",51],["2026-04-22",52],["2026-04-23",52],["2026-04-24",53],["2026-04-25",53],["2026-04-26",54],["2026-04-27",54],["2026-04-28",54],["2026-04-29",53],["2026-04-30",54],["2026-05-01",55],["2026-05-02",53],["2026-05-03",53],["2026-05-04",52],["2026-05-05",53],["2026-05-06",52],["2026-05-07",52],["2026-05-08",53],["2026-05-09",52],["2026-05-10",52],["2026-05-11",52],["2026-05-12",52],["2026-05-13",52],["2026-05-14",51],["2026-05-15",52],["2026-05-16",51],["2026-05-17",52],["2026-05-18",52],["2026-05-19",52],["2026-05-20",52],["2026-05-21",52],["2026-05-22",50],["2026-05-23",50],["2026-05-24",51],["2026-05-25",52],["2026-05-26",53],["2026-05-27",54],["2026-05-28",54],["2026-05-29",54],["2026-05-30",54],["2026-05-31",54],["2026-06-01",55],["2026-06-02",56],["2026-06-03",57],["2026-06-04",56],["2026-06-05",57],["2026-06-06",56],["2026-06-07",57],["2026-06-08",56],["2026-06-09",56],["2026-06-10",56],["2026-06-11",57],["2026-06-12",58],["2026-06-13",58],["2026-06-14",58],["2026-06-15",57],["2026-06-16",58],["2026-06-17",58],["2026-06-18",58],["2026-06-19",57],["2026-06-20",56],["2026-06-21",57],["2026-06-22",56],["2026-06-23",57],["2026-06-24",58],["2026-06-25",58],["2026-06-26",58],["2026-06-27",56],["2026-06-28",56],["2026-06-29",54],["2026-06-30",54],["2026-07-01",53],["2026-07-02",54],["2026-07-03",54],["2026-07-04",54],["2026-07-05",55],["2026-07-06",55],["2026-07-07",55],["2026-07-08",56],["2026-07-09",55],["2026-07-10",56],["2026-07-11",56],["2026-07-12",55],["2026-07-13",56],["2026-07-14",56],["2026-07-15",56],["2026-07-16",56],["2026-07-17",56],["2026-07-18",56],["2026-07-19",57],["2026-07-20",56],["2026-07-21",55],["2026-07-22",54],["2026-07-23",55],["2026-07-24",56],["2026-07-25",55],["2026-07-26",55],["2026-07-27",53],["2026-07-28",53],["2026-07-29",54],["2026-07-30",54],["2026-07-31",54],["2026-08-01",54],["2026-08-02",54],["2026-08-03",53],["2026-08-04",52],["2026-08-05",53],["2026-08-06",53],["2026-08-07",53],["2026-08-08",53],["2026-08-09",53],["2026-08-10",53],["2026-08-11",52],["2026-08-12",52],["2026-08-13",53],["2026-08-14",53],["2026-08-15",52],["2026-08-16",52],["2026-08-17",53],["2026-08-18",53],["2026-08-19",53],["2026-08-20",54],["2026-08-21",54],["2026-08-22",53],["2026-08-23",53],["2026-08-24",53],["2026-08-25",54],["2026-08-26",55],["2026-08-27",55],["2026-08-28",55],["2026-08-29",53],["2026-08-30",52],["2026-08-31",52],["2026-09-01",52],["2026-09-02",52],["2026-09-03",52],["2026-09-04",52],["2026-09-05",53],["2026-09-06",54],["2026-09-07",53],["2026-09-08",54],["2026-09-09",55],["2026-09-10",56],["2026-09-11",54],["2026-09-12",55],["2026-09-13",55],["2026-09-14",54],["2026-09-15",55],["2026-09-16",56],["2026-09-17",57],["2026-09-18",58],["2026-09-19",56],["2026-09-20",57],["2026-09-21",55],["2026-09-22",55],["2026-09-23",55],["2026-09-24",56],["2026-09-25",55],["2026-09-26",56],["2026-09-27",56],["2026-09-28",56],["2026-09-29",56],["2026-09-30",56],["2026-10-01",56],["2026-10-02",56],["2026-10-03",56],["2026-10-04",56],["2026-10-05",57],["2026-10-06",56],["2026-10-07",58],["2026-10-08",57],["2026-10-09",57],["2026-10-10",57],["2026-10-11",57],["2026-10-12",56],["2026-10-13",57],["2026-10-14",57],["2026-10-15",57],["2026-10-16",56],["2026-10-17",57],["2026-10-18",57],["2026-10-19",57],["2026-10-20",56],["2026-10-21",56],["2026-10-22",56],["2026-10-23",57],["2026-10-24",56],["2026-10-25",56],["2026-10-26",55],["2026-10-27",56],["2026-10-28",57],["2026-10-29",56],["2026-10-30",56],["2026-10-31",56],["2026-11-01",57],["2026-11-02",56],["2026-11-03",56],["2026-11-04",56],["2026-11-05",56],["2026-11-06",56],["2026-11-07",55],["2026-11-08",54],["2026-11-09",55],["2026-11-10",54],["2026-11-11",55],["2026-11-12",55],["2026-11-13",55],["2026-11-14",54],["2026-11-15",55],["2026-11-16",56],["2026-11-17",56],["2026-11-18",56],["2026-11-19",56],["2026-11-20",56],["2026-11-21",55],["2026-11-22",55],["2026-11-23",55],["2026-11-24",55],["2026-11-25",55],["2026-11-26",55],["2026-11-27",55],["2026-11-28",56],["2026-11-29",56],["2026-11-30",56],["2026-12-01",56],["2026-12-02",56],["2026-12-03",55],["2026-12-04",54],["2026-12-05",55],["2026-12-06",55],["2026-12-07",56],["2026-12-08",55],["2026-12-09",55],["2026-12-10",56],["2026-12-11",56],["2026-12-12",56],["2026-12-13",57],["2026-12-14",57],["2026-12-15",57],["2026-12-16",57],["2026-12-17",58],["2026-12-18",58],["2026-12-19",59],["2026-12-20",59],["2026-12-21",59],["2026-12-22",59],["2026-12-23",59],["2026-12-24",60],["2026-12-25",60],["2026-12-26",60]],"verandering":{"1D":0.0,"1M":0.09,"3M":0.07,"YTD":0.07,"1J":0.3},"reeks":[45,45,45,46,47,48,50,50,50,50,52,50,51,53,53,52,52,53,51,52,52,52,53,54,52,50,51,53,52,52,54,54,52,53,52,51,52,51,54,55,57,56,58,58,57,58,54,54,55,56,56,57,55,53,54,52,53,52,52,54,53,55,52,53,55,55,57,55,55,56,56,58,57,57,57,57,56,56,56,54,55,56,56,55,56,56,55,56,57,58,59,60,60],"hoog_1j":60,"laag_1j":43},"FONDS3":{"historie":[["2025-06-15",29],["2025-06-16",29],["2025-06-17",29],["2025-06-18",30],["2025-06-19",29],["2025-06-20",29],["2025-06-21",28],["2025-06-22",29],["2025-06-23",29],["2025-06-24",30],["2025-06-25",29],["2025-06-26",29],["2025-06-27",29],["2025-06-28",30],["2025-06-29",29],["2025-06-30",29],["2025-07-01",30],["2025-07-02",30],["2025-07-03",30],["2025-07-04",30],["2025-07-05",30],["2025-07-06",29],["2025-07-07",29],["2025-07-08",30],["2025-07-09",29],["2025-07-10",29],["2025-07-11",29],["2025-07-12",29],["2025-07-13",30],["2025-07-14",30],["2025-07-15",30],["2025-07-16",29],["2025-07-17",29],["2025-07-18",30],["2025-07-19",30],["2025-07-20",29],["2025-07-21",29],["2025-07-22",30],["2025-07-23",29],["2025-07-24",29],["2025-07-25",30],["2025-07-26",29],["2025-07-27",30],["2025-07-28",31],["2025-07-29",30],["2025-07-30",30],["2025-07-31",30],["2025-08-01",31],["2025-08-02",32],["2025-08-03",33],["2025-08-04",33],["2025-08-05",34],["2025-08-06",34],["2025-08-07",33],["2025-08-08",33],["2025-08-09",33],["2025-08-10",33],["2025-08-11",33],["2025-08-12",34],["2025-08-13",33],["2025-08-14",33],["2025-08-15",33],["2025-08-16",33],["2025-08-17",34],["2025-08-18",34],["2025-08-19",34],["2025-08-20",34],["2025-08-21",34],["2025-08-22",34],["2025-08-23",34],["2025-08-24",33],["2025-08-25",33],["2025-08-26",33],["2025-08-27",33],["2025-08-28",33],["2025-08-29",34],["2025-08-30",33],["2025-08-31",33],["2025-09-01",33],["2025-09-02",33],["2025-09-03",33],["2025-09-04",33],["2025-09-05",34],["2025-09-06",33],["2025-09-07",34],["2025-09-08",34],["2025-09-09",34],["2025-09-10",35],["2025-09-11",35],["2025-09-12",35],["2025-09-13",35],["2025-09-14",35],["2025-09-15",35],["2025-09-16",34],["2025-09-17",34],["2025-09-18",34],["2025-09-19",34],["2025-09-20",34],["2025-09-21",35],["2025-09-22",34],["2025-09-23",35],["2025-09-24",34],["2025-09-25",33],["2025-09-26",33],["2025-09-27",33],["2025-09-28",33],["2025-09-29",33],["2025-09-30",33],["2025-10-01",33],["2025-10-02",34],["2025-10-03",34],["2025-10-04",34],["2025-10-05",34],["2025-10-06",34],["2025-10-07",34],["2025-10-08",34],["2025-10-09",34],["2025-10-10",34],["2025-10-11",34],["2025-10-12",34],["2025-10-13",34],["2025-10-14",34],["2025-10-15",35],["2025-10-16",35],["2025-10-17",35],["2025-10-18",35],["2025-10-19",35],["2025-10-20",35],["2025-10-21",36],["2025-10-22",35],["2025-10-23",35],["2025-10-24",33],["2025-10-25",34],["2025-10-26",33],["2025-10-27",33],["2025-10-28",33],["2025-10-29",33],["2025-10-30",33],["2025-10-31",34],["2025-11-01",33],["2025-11-02",33],["2025-11-03",35],["2025-11-04",34],["2025-11-05",35],["2025-11-06",35],["2025-11-07",35],["2025-11-08",36],["2025-11-09",36],["2025-11-10",36],["2025-11-11",36],["2025-11-12",36],["2025-11-13",36],["2025-11-14",36],["2025-11-15",36],["2025-11-16",36],["2025-11-17",37],["2025-11-18",38],["2025-11-19",38],["2025-11-20",38],["2025-11-21",37],["2025-11-22",37],["2025-11-23",36],["2025-11-24",35],["2025-11-25",35],["2025-11-26",34],["2025-11-27",35],["2025-11-28",36],["2025-11-29",36],["2025-11-30",36],["2025-12-01",36],["2025-12-02",36],["2025-12-03",36],["2025-12-04",36],["2025-12-05",36],["2025-12-06",36],["2025-12-07",36],["2025-12-08",36],["2025-12-09",36],["2025-12-10",36],["2025-12-11",35],["2025-12-12",35],["2025-12-13",36],["2025-12-14",36],["2025-12-15",36],["2025-12-16",36],["2025-12-17",36],["2025-12-18",37],["2025-12-19",37],["2025-12-20",36],["2025-12-21",37],["2025-12-22",36],["2025-12-23",36],["2025-12-24",35],["2025-12-25",36],["2025-12-26",35],["2025-12-27",36],["2025-12-28",36],["2025-12-29",36],["2025-12-30",35],["2025-12-31",34],["2026-01-01",34],["2026-01-02",34],["2026-01-03",34],["2026-01-04",34],["2026-01-05",33],["2026-01-06",33],["2026-01-07",35],["2026-01-08",34],["2026-01-09",34],["2026-01-10",34],["2026-01-11",34],["2026-01-12",33],["2026-01-13",33],["2026-01-14",33],["2026-01-15",33],["2026-01-16",32],["2026-01-17",32],["2026-01-18",32],["2026-01-19",32],["2026-01-20",32],["2026-01-21",33],["2026-01-22",34],["2026-01-23",33],["2026-01-24",34],["2026-01-25",33],["2026-01-26",34],["2026-01-27",33],["2026-01-28",34],["2026-01-29",34],["2026-01-30",35],["2026-01-31",35],["2026-02-01",35],["2026-02-02",35],["2026-02-03",35],["2026-02-04",34],["2026-02-05",35],["2026-02-06",35],["2026-02-07",35],["2026-02-08",34],["2026-02-09",33],["2026-02-10",34],["2026-02-11",33],["2026-02-12",33],["2026-02-13",34],["2026-02-14",34],["2026-02-15",35],["2026-02-16",35],["2026-02-17",34],["2026-02-18",34],["2026-02-19",34],["2026-02-20",34],["2026-02-21",33],["2026-02-22",34],["2026-02-23",34],["2026-02-24",33],["2026-02-25",33],["2026-02-26",33],["2026-02-27",34],["2026-02-28",34],["2026-03-01",34],["2026-03-02",33],["2026-03-03",34],["2026-03-04",34],["2026-03-05",34],["2026-03-06",34],["2026-03-07",34],["2026-03-08",34],["2026-03-09",34],["2026-03-10",34],["2026-03-11",34],["2026-03-12",34],["2026-03-13",34],["2026-03-14",35],["2026-03-15",35],["2026-03-16",35],["2026-03-17",35],["2026-03-18",35],["2026-03-19",35],["2026-03-20",35],["2026-03-21",35],["2026-03-22",35],["2026-03-23",35],["2026-03-24",35],["2026-03-25",35],["2026-03-26",35],["2026-03-27",36],["2026-03-28",36],["2026-03-29",36],["2026-03-30",37],["2026-03-31",37],["2026-04-01",37],["2026-04-02",38],["2026-04-03",37],["2026-04-04",37],["2026-04-05",38],["2026-04-06",38],["2026-04-07",38],["2026-04-08",38],["2026-04-09",38],["2026-04-10",38],["2026-04-11",38],["2026-04-12",38],["2026-04-13",38],["2026-04-14",38],["2026-04-15",38],["2026-04-16",38],["2026-04-17",38],["2026-04-18",38],["2026-04-19",38],["2026-04-20",38],["2026-04-21",37],["2026-04-22",37],["2026-04-23",37],["2026-04-24",37],["2026-04-25",37],["2026-04-26",37],["2026-04-27",38],["2026-04-28",38],["2026-04-29",38],["2026-04-30",38],["2026-05-01",39],["2026-05-02",39],["2026-05-03",39],["2026-05-04",38],["2026-05-05",39],["2026-05-06",38],["2026-05-07",38],["2026-05-08",38],["2026-05-09",39],["2026-05-10",38],["2026-05-11",38],["2026-05-12",39],["2026-05-13",38],["2026-05-14",38],["2026-05-15",37],["2026-05-16",37],["2026-05-17",37],["2026-05-18",37],["2026-05-19",36],["2026-05-20",37],["2026-05-21",37],["2026-05-22",36],["2026-05-23",37],["2026-05-24",37],["2026-05-25",37],["2026-05-26",37],["2026-05-27",37],["2026-05-28",36],["2026-05-29",37],["2026-05-30",38],["2026-05-31",38],["2026-06-01",38],["2026-06-02",37],["2026-06-03",37],["2026-06-04",36],["2026-06-05",37],["2026-06-06",36],["2026-06-07",36],["2026-06-08",36],["2026-06-09",35],["2026-06-10",35],["2026-06-11",35],["2026-06-12",35],["2026-06-13",35],["2026-06-14",36],["2026-06-15",34],["2026-06-16",35],["2026-06-17",35],["2026-06-18",35],["2026-06-19",36],["2026-06-20",35],["2026-06-21",36],["2026-06-22",36],["2026-06-23",36],["2026-06-24",37],["2026-06-25",38],["2026-06-26",37],["2026-06-27",38],["2026-06-28",38],["2026-06-29",38],["2026-06-30",37],["2026-07-01",38],["2026-07-02",38],["2026-07-03",38],["2026-07-04",38],["2026-07-05",38],["2026-07-06",38],["2026-07-07",37],["2026-07-08",38],["2026-07-09",38],["2026-07-10",38],["2026-07-11",38],["2026-07-12",38],["2026-07-13",38],["2026-07-14",37],["2026-07-15",37],["2026-07-16",37],["2026-07-17",37],["2026-07-18",37],["2026-07-19",36],["2026-07-20",36],["2026-07-21",36],["2026-07-22",36],["2026-07-23",36],["2026-07-24",36],["2026-07-25",36],["2026-07-26",36],["2026-07-27",36],["2026-07-28",35],["2026-07-29",35],["2026-07-30",35],["2026-07-31",36],["2026-08-01",35],["2026-08-02",35],["2026-08-03",36],["2026-08-04",35],["2026-08-05",36],["2026-08-06",36],["2026-08-07",35],["2026-08-08",35],["2026-08-09",35],["2026-08-10",35],["2026-08-11",35],["2026-08-12",35],["2026-08-13",35],["2026-08-14",35],["2026-08-15",36],["2026-08-16",36],["2026-08-17",37],["2026-08-18",37],["2026-08-19",37],["2026-08-20",37],["2026-08-21",37],["2026-08-22",38],["2026-08-23",38],["2026-08-24",38],["2026-08-25",38],["2026-08-26",38],["2026-08-27",38],["2026-08-28",38],["2026-08-29",38],["2026-08-30",38],["2026-08-31",38],["2026-09-01",38],["2026-09-02",38],["2026-09-03",38],["2026-09-04",39],["2026-09-05",39],["2026-09-06",38],["2026-09-07",39],["2026-09-08",39],["2026-09-09",39],["2026-09-10",40],["2026-09-11",40],["2026-09-12",40],["2026-09-13",40],["2026-09-14",39],["2026-09-15",39],["2026-09-16",39],["2026-09-17",40],["2026-09-18",39],["2026-09-19",40],["2026-09-20",41],["2026-09-21",41],["2026-09-22",41],["2026-09-23",41],["2026-09-24",41],["2026-09-25",41],["2026-09-26",41],["2026-09-27",41],["2026-09-28",40],["2026-09-29",40],["2026-09-30",39],["2026-10-01",40],["2026-10-02",40],["2026-10-03",41],["2026-10-04",41],["2026-10-05",41],["2026-10-06",41],["2026-10-07",42],["2026-10-08",41],["2026-10-09",41],["2026-10-10",42],["2026-10-11",41],["2026-10-12",41],["2026-10-13",40],["2026-10-14",40],["2026-10-15",39],["2026-10-16",39],["2026-10-17",39],["2026-10-18",39],["2026-10-19",39],["2026-10-20",39],["2026-10-21",39],["2026-10-22",40],["2026-10-23",40],["2026-10-24",40],["2026-10-25",40],["2026-10-26",40],["2026-10-27",40],["2026-10-28",40],["2026-10-29",40],["2026-10-30",40],["2026-10-31",41],["2026-11-01",41],["2026-11-02",41],["2026-11-03",41],["2026-11-04",40],["2026-11-05",40],["2026-11-06",39],["2026-11-07",39],["2026-11-08",39],["2026-11-09",39],["2026-11-10",39],["2026-11-11",39],["2026-11-12",39],["2026-11-13",39],["2026-11-14",39],["2026-11-15",39],["2026-11-16",40],["2026-11-17",40],["2026-11-18",40],["2026-11-19",39],["2026-11-20",40],["2026-11-21",39],["2026-11-22",39],["2026-11-23",39],["2026-11-24",39],["2026-11-25",40],["2026-11-26",40],["2026-11-27",40],["2026-11-28",40],["2026-11-29",41],["2026-11-30",41],["2026-12-01",41],["2026-12-02",42],["2026-12-03",42],["2026-12-04",43],["2026-12-05",42],["2026-12-06",42],["2026-12-07",42],["2026-12-08",42],["2026-12-09",41],["2026-12-10",42],["2026-12-11",41],["2026-12-12",41],["2026-12-13",41],["2026-12-14",41],["2026-12-15",41],["2026-12-16",41],["2026-12-17",41],["2026-12-18",40],["2026-12-19",40],["2026-12-20",40],["2026-12-21",40],["2026-12-22",40],["2026-12-23",40],["2026-12-24",40],["2026-12-25",40],["2026-12-26",40]],"verandering":{"1D":0.0,"1M":0.0,"3M":-0.02,"YTD":0.14,"1J":0.14},"reeks":[36,34,34,34,33,32,32,34,34,35,35,33,34,34,33,33,34,34,34,34,35,35,35,36,38,38,38,38,38,37,37,38,38,38,39,37,37,37,36,38,37,35,35,35,36,38,38,38,37,38,37,36,36,36,36,35,35,35,36,37,38,38,38,39,39,40,40,41,41,40,41,42,41,39,39,40,40,41,40,39,39,40,40,39,40,42,42,42,41,40,40,40,40],"hoog_1j":43,"laag_1j":32},"MUNT1":{"historie":[["2025-06-15",160],["2025-06-16",161],["2025-06-17",160],["2025-06-18",163],["2025-06-19",167],["2025-06-20",169],["2025-06-21",170],["2025-06-22",167],["2025-06-23",169],["2025-06-24",166],["2025-06-25",167],["2025-06-26",165],["2025-06-27",164],["2025-06-28",167],["2025-06-29",167],["2025-06-30",167],["2025-07-01",165],["2025-07-02",165],["2025-07-03",165],["2025-07-04",171],["2025-07-05",171],["2025-07-06",169],["2025-07-07",171],["2025-07-08",171],["2025-07-09",174],["2025-07-10",173],["2025-07-11",173],["2025-07-12",174],["2025-07-13",173],["2025-07-14",172],["2025-07-15",168],["2025-07-16",168],["2025-07-17",167],["2025-07-18",166],["2025-07-19",165],["2025-07-20",167],["2025-07-21",166],["2025-07-22",165],["2025-07-23",163],["2025-07-24",160],["2025-07-25",161],["2025-07-26",164],["2025-07-27",164],["2025-07-28",162],["2025-07-29",164],["2025-07-30",165],["2025-07-31",163],["2025-08-01",159],["2025-08-02",157],["2025-08-03",158],["2025-08-04",159],["2025-08-05",158],["2025-08-06",156],["2025-08-07",152],["2025-08-08",154],["2025-08-09",150],["2025-08-10",149],["2025-08-11",147],["2025-08-12",147],["2025-08-13",152],["2025-08-14",154],["2025-08-15",151],["2025-08-16",151],["2025-08-17",150],["2025-08-18",152],["2025-08-19",150],["2025-08-20",149],["2025-08-21",147],["2025-08-22",150],["2025-08-23",147],["2025-08-24",150],["2025-08-25",150],["2025-08-26",155],["2025-08-27",157],["2025-08-28",158],["2025-08-29",158],["2025-08-30",160],["2025-08-31",161],["2025-09-01",160],["2025-09-02",158],["2025-09-03",153],["2025-09-04",152],["2025-09-05",155],["2025-09-06",158],["2025-09-07",156],["2025-09-08",157],["2025-09-09",158],["2025-09-10",160],["2025-09-11",159],["2025-09-12",161],["2025-09-13",156],["2025-09-14",157],["2025-09-15",161],["2025-09-16",161],["2025-09-17",161],["2025-09-18",160],["2025-09-19",162],["2025-09-20",159],["2025-09-21",162],["2025-09-22",164],["2025-09-23",164],["2025-09-24",163],["2025-09-25",164],["2025-09-26",162],["2025-09-27",164],["2025-09-28",161],["2025-09-29",161],["2025-09-30",160],["2025-10-01",159],["2025-10-02",159],["2025-10-03",160],["2025-10-04",160],["2025-10-05",157],["2025-10-06",155],["2025-10-07",154],["2025-10-08",153],["2025-10-09",153],["2025-10-10",157],["2025-10-11",160],["2025-10-12",157],["2025-10-13",158],["2025-10-14",156],["2025-10-15",156],["2025-10-16",160],["2025-10-17",162],["2025-10-18",161],["2025-10-19",157],["2025-10-20",155],["2025-10-21",154],["2025-10-22",153],["2025-10-23",158],["2025-10-24",157],["2025-10-25",156],["2025-10-26",158],["2025-10-27",156],["2025-10-28",157],["2025-10-29",157],["2025-10-30",158],["2025-10-31",154],["2025-11-01",157],["2025-11-02",157],["2025-11-03",160],["2025-11-04",159],["2025-11-05",161],["2025-11-06",164],["2025-11-07",165],["2025-11-08",166],["2025-11-09",164],["2025-11-10",166],["2025-11-11",164],["2025-11-12",161],["2025-11-13",158],["2025-11-14",158],["2025-11-15",159],["2025-11-16",159],["2025-11-17",158],["2025-11-18",157],["2025-11-19",157],["2025-11-20",159],["2025-11-21",161],["2025-11-22",160],["2025-11-23",159],["2025-11-24",161],["2025-11-25",164],["2025-11-26",166],["2025-11-27",168],["2025-11-28",168],["2025-11-29",167],["2025-11-30",164],["2025-12-01",162],["2025-12-02",164],["2025-12-03",164],["2025-12-04",166],["2025-12-05",168],["2025-12-06",168],["2025-12-07",168],["2025-12-08",170],["2025-12-09",171],["2025-12-10",166],["2025-12-11",163],["2025-12-12",163],["2025-12-13",168],["2025-12-14",169],["2025-12-15",167],["2025-12-16",166],["2025-12-17",166],["2025-12-18",166],["2025-12-19",166],["2025-12-20",168],["2025-12-21",168],["2025-12-22",168],["2025-12-23",169],["2025-12-24",171],["2025-12-25",174],["2025-12-26",176],["2025-12-27",179],["2025-12-28",180],["2025-12-29",181],["2025-12-30",180],["2025-12-31",181],["2026-01-01",180],["2026-01-02",182],["2026-01-03",183],["2026-01-04",178],["2026-01-05",179],["2026-01-06",178],["2026-01-07",179],["2026-01-08",180],["2026-01-09",181],["2026-01-10",180],["2026-01-11",178],["2026-01-12",178],["2026-01-13",179],["2026-01-14",178],["2026-01-15",178],["2026-01-16",178],["2026-01-17",176],["2026-01-18",177],["2026-01-19",174],["2026-01-20",173],["2026-01-21",175],["2026-01-22",179],["2026-01-23",178],["2026-01-24",181],["2026-01-25",176],["2026-01-26",175],["2026-01-27",177],["2026-01-28",175],["2026-01-29",177],["2026-01-30",174],["2026-01-31",174],["2026-02-01",176],["2026-02-02",179],["2026-02-03",173],["2026-02-04",175],["2026-02-05",175],["2026-02-06",172],["2026-02-07",175],["2026-02-08",177],["2026-02-09",177],["2026-02-10",179],["2026-02-11",182],["2026-02-12",181],["2026-02-13",179],["2026-02-14",179],["2026-02-15",182],["2026-02-16",181],["2026-02-17",183],["2026-02-18",183],["2026-02-19",185],["2026-02-20",184],["2026-02-21",183],["2026-02-22",183],["2026-02-23",181],["2026-02-24",180],["2026-02-25",179],["2026-02-26",178],["2026-02-27",174],["2026-02-28",172],["2026-03-01",168],["2026-03-02",165],["2026-03-03",167],["2026-03-04",168],["2026-03-05",166],["2026-03-06",162],["2026-03-07",164],["2026-03-08",166],["2026-03-09",164],["2026-03-10",161],["2026-03-11",161],["2026-03-12",162],["2026-03-13",164],["2026-03-14",165],["2026-03-15",164],["2026-03-16",164],["2026-03-17",170],["2026-03-18",171],["2026-03-19",176],["2026-03-20",174],["2026-03-21",175],["2026-03-22",177],["2026-03-23",171],["2026-03-24",171],["2026-03-25",171],["2026-03-26",170],["2026-03-27",170],["2026-03-28",170],["2026-03-29",171],["2026-03-30",170],["2026-03-31",171],["2026-04-01",172],["2026-04-02",173],["2026-04-03",174],["2026-04-04",174],["2026-04-05",175],["2026-04-06",179],["2026-04-07",177],["2026-04-08",175],["2026-04-09",176],["2026-04-10",173],["2026-04-11",173],["2026-04-12",174],["2026-04-13",174],["2026-04-14",178],["2026-04-15",181],["2026-04-16",181],["2026-04-17",181],["2026-04-18",181],["2026-04-19",181],["2026-04-20",183],["2026-04-21",184],["2026-04-22",182],["2026-04-23",182],["2026-04-24",182],["2026-04-25",180],["2026-04-26",180],["2026-04-27",181],["2026-04-28",177],["2026-04-29",174],["2026-04-30",173],["2026-05-01",171],["2026-05-02",168],["2026-05-03",168],["2026-05-04",169],["2026-05-05",168],["2026-05-06",171],["2026-05-07",170],["2026-05-08",173],["2026-05-09",175],["2026-05-10",176],["2026-05-11",173],["2026-05-12",176],["2026-05-13",174],["2026-05-14",173],["2026-05-15",174],["2026-05-16",175],["2026-05-17",174],["2026-05-18",175],["2026-05-19",173],["2026-05-20",170],["2026-05-21",170],["2026-05-22",169],["2026-05-23",169],["2026-05-24",167],["2026-05-25",168],["2026-05-26",169],["2026-05-27",167],["2026-05-28",164],["2026-05-29",162],["2026-05-30",162],["2026-05-31",163],["2026-06-01",165],["2026-06-02",165],["2026-06-03",168],["2026-06-04",167],["2026-06-05",166],["2026-06-06",168],["2026-06-07",169],["2026-06-08",172],["2026-06-09",172],["2026-06-10",173],["2026-06-11",176],["2026-06-12",177],["2026-06-13",180],["2026-06-14",177],["2026-06-15",178],["2026-06-16",177],["2026-06-17",177],["2026-06-18",179],["2026-06-19",183],["2026-06-20",181],["2026-06-21",181],["2026-06-22",188],["2026-06-23",193],["2026-06-24",197],["2026-06-25",197],["2026-06-26",196],["2026-06-27",197],["2026-06-28",197],["2026-06-29",200],["2026-06-30",198],["2026-07-01",200],["2026-07-02",199],["2026-07-03",197],["2026-07-04",197],["2026-07-05",198],["2026-07-06",199],["2026-07-07",197],["2026-07-08",196],["2026-07-09",197],["2026-07-10",197],["2026-07-11",197],["2026-07-12",194],["2026-07-13",194],["2026-07-14",194],["2026-07-15",196],["2026-07-16",196],["2026-07-17",199],["2026-07-18",200],["2026-07-19",197],["2026-07-20",198],["2026-07-21",196],["2026-07-22",200],["2026-07-23",203],["2026-07-24",199],["2026-07-25",200],["2026-07-26",199],["2026-07-27",204],["2026-07-28",204],["2026-07-29",201],["2026-07-30",199],["2026-07-31",200],["2026-08-01",198],["2026-08-02",197],["2026-08-03",197],["2026-08-04",199],["2026-08-05",199],["2026-08-06",197],["2026-08-07",199],["2026-08-08",201],["2026-08-09",201],["2026-08-10",204],["2026-08-11",203],["2026-08-12",207],["2026-08-13",208],["2026-08-14",204],["2026-08-15",203],["2026-08-16",202],["2026-08-17",203],["2026-08-18",204],["2026-08-19",203],["2026-08-20",201],["2026-08-21",203],["2026-08-22",200],["2026-08-23",201],["2026-08-24",198],["2026-08-25",200],["2026-08-26",198],["2026-08-27",195],["2026-08-28",199],["2026-08-29",199],["2026-08-30",197],["2026-08-31",195],["2026-09-01",199],["2026-09-02",196],["2026-09-03",196],["2026-09-04",196],["2026-09-05",196],["2026-09-06",196],["2026-09-07",197],["2026-09-08",195],["2026-09-09",193],["2026-09-10",196],["2026-09-11",200],["2026-09-12",196],["2026-09-13",195],["2026-09-14",199],["2026-09-15",202],["2026-09-16",201],["2026-09-17",196],["2026-09-18",191],["2026-09-19",191],["2026-09-20",190],["2026-09-21",193],["2026-09-22",195],["2026-09-23",194],["2026-09-24",192],["2026-09-25",193],["2026-09-26",191],["2026-09-27",194],["2026-09-28",194],["2026-09-29",196],["2026-09-30",192],["2026-10-01",192],["2026-10-02",193],["2026-10-03",190],["2026-10-04",190],["2026-10-05",187],["2026-10-06",188],["2026-10-07",190],["2026-10-08",188],["2026-10-09",186],["2026-10-10",186],["2026-10-11",188],["2026-10-12",189],["2026-10-13",189],["2026-10-14",193],["2026-10-15",193],["2026-10-16",195],["2026-10-17",198],["2026-10-18",196],["2026-10-19",195],["2026-10-20",196],["2026-10-21",197],["2026-10-22",200],["2026-10-23",199],["2026-10-24",204],["2026-10-25",205],["2026-10-26",207],["2026-10-27",205],["2026-10-28",200],["2026-10-29",200],["2026-10-30",199],["2026-10-31",200],["2026-11-01",197],["2026-11-02",200],["2026-11-03",199],["2026-11-04",197],["2026-11-05",201],["2026-11-06",201],["2026-11-07",199],["2026-11-08",200],["2026-11-09",202],["2026-11-10",204],["2026-11-11",206],["2026-11-12",207],["2026-11-13",206],["2026-11-14",206],["2026-11-15",206],["2026-11-16",208],["2026-11-17",205],["2026-11-18",201],["2026-11-19",203],["2026-11-20",201],["2026-11-21",198],["2026-11-22",194],["2026-11-23",195],["2026-11-24",197],["2026-11-25",199],["2026-11-26",200],["2026-11-27",202],["2026-11-28",204],["2026-11-29",204],["2026-11-30",208],["2026-12-01",209],["2026-12-02",209],["2026-12-03",207],["2026-12-04",210],["2026-12-05",209],["2026-12-06",207],["2026-12-07",209],["2026-12-08",207],["2026-12-09",206],["2026-12-10",203],["2026-12-11",203],["2026-12-12",201],["2026-12-13",201],["2026-12-14",199],["2026-12-15",199],["2026-12-16",200],["2026-12-17",199],["2026-12-18",200],["2026-12-19",200],["2026-12-20",200],["2026-12-21",201],["2026-12-22",201],["2026-12-23",200],["2026-12-24",200],["2026-12-25",200],["2026-12-26",200]],"verandering":{"1D":0.0,"1M":0.0,"3M":0.05,"YTD":0.16,"1J":0.14},"reeks":[179,181,178,180,178,178,173,181,175,176,175,177,179,183,183,179,168,166,164,164,170,175,171,171,173,179,173,178,181,182,180,173,169,173,176,175,170,167,164,165,166,172,180,177,181,197,200,197,197,197,196,197,203,204,200,199,201,207,202,201,198,199,199,196,193,195,196,193,193,196,190,190,188,193,195,199,205,200,197,200,207,208,201,197,204,209,207,203,199,200,201,200,200],"hoog_1j":210,"laag_1j":161}},"spreiding":{"Land":[["Land 1",1360],["Land 2",680],["Land 3",408],["Land 4",272]],"Sector":[["Sector 1",1224],["Sector 2",952],["Sector 3",544]],"Bedrijf":[["Bedrijf 1",272],["Bedrijf 2",272],["Bedrijf 3",272],["Bedrijf 4",272],["Bedrijf 5",272],["Bedrijf 6",272],["Bedrijf 7",272],["Bedrijf 8",272],["Bedrijf 9",272],["Bedrijf 10",272]],"aantal_bedrijven":10,"aantal_landen":4}};
+const H = D.history, INV = D.investments;
+const eur = FIN.eur, eur2 = v => eur(v, 2), pct = FIN.pct, esc = FIN.esc;
+const sign = v => v >= 0 ? "pos" : "neg";
+const dfmt = s => s.split("-").reverse().join("/");
+const MONTHS = ["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
+const dLong = d => `${+d.slice(8, 10)} ${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
+const $ = id => document.getElementById(id);
+const KV = D.koersverloop || {};
+const THEMA = {};
+const ALL = [
+  ...INV.posities.map(p => ({ ticker: p.ticker, naam: p.naam, platform: "Bank A", soort: "etf", aantal: p.aantal, koers: p.koers,
+    waarde: p.aantal * p.koers, aankoop: p.aankoop, aankoop_aantal: p.aantal })),
+  ...(INV.overig || []).filter(o => o.aantal).map(o => ({ ...o, aankoop_aantal: o.aankoop_aantal || (o.aankoop ? o.aantal : null) })),
+].map(r => {
+  const q = r.aankoop ? Math.min(r.aankoop_aantal || r.aantal, r.aantal) : 0;
+  const ch = (KV[r.ticker] || {}).verandering || {};
+  return { ...r, thema: r.soort === "crypto" ? "Crypto" : (THEMA[r.ticker] || r.naam),
+    pl: r.aankoop ? q * r.koers - r.aankoop : null, gem: r.aankoop && q ? r.aankoop / q : null,
+    dag: ch["1D"] != null ? r.waarde - r.waarde / (1 + ch["1D"]) : null };
+}).sort((a, b) => b.waarde - a.waarde);
+const ETF = ALL.filter(r => r.soort !== "crypto"), CRYPTO = ALL.filter(r => r.soort === "crypto");
+const sum = (arr, f) => arr.reduce((a, r) => a + (f(r) || 0), 0);
+const cryptoVal = sum(CRYPTO, r => r.waarde), cryptoCost = sum(CRYPTO, r => r.aankoop);  
+const etfVal = sum(ETF, r => r.waarde) + (INV.cash_eur || 0), etfCost = sum(ETF, r => r.aankoop);
+const totVal = etfVal + cryptoVal, totCost = etfCost + cryptoCost;
+const PL = H.platformen || { BankA: H.waarde }, PI = H.platformen_inleg || { BankA: H.ingelegd };
+const sumArr = arrs => H.datum.map((_, i) => arrs.reduce((a, x) => a + (x[i] || 0), 0));
+const VTOT = sumArr(Object.values(PL)), ITOT = sumArr(Object.values(PI));
+let V0 = VTOT.findIndex((v, i) => v > 0 || ITOT[i] > 0); if (V0 < 0) V0 = 0;
+const VDAYS = H.datum.slice(V0), VIDX = VDAYS.map((_, k) => V0 + k);
+function xirr(fl) {
+  if (fl.length < 2) return null;
+  const t0 = new Date(fl[0][0]), F = fl.map(([d, v]) => [v, (new Date(d) - t0) / 864e5 / 365.25]);  
+  const npv = r => { let a = 0; for (const [v, y] of F) a += v / Math.pow(1 + r, y); return a; };
+  let lo = -0.99, hi = 10; if (npv(lo) * npv(hi) > 0) return null;
+  for (let k = 0; k < 200; k++) { const m = (lo + hi) / 2; if (m === lo || m === hi) return m; if (npv(m) > 0) lo = m; else hi = m; }  
+  return (lo + hi) / 2;
+}
+const RANGES = [["1M", 31], ["3M", 92], ["6M", 183], ["YTD", "ytd"], ["1J", 365], ["Alles", 1e9]];
+const RTXT = { "1M": "afgelopen maand", "3M": "afgelopen 3 maanden", "6M": "afgelopen 6 maanden", "YTD": "sinds 1 januari", "1J": "afgelopen jaar", "Alles": "sinds het begin" };
+let range = "1J", plat = "Alles";
+try { range = localStorage.getItem("belRange") || "1J"; } catch (e) {}
+if (!RANGES.some(r => r[0] === range)) range = "1J";
+function seriesFor(p) { return p === "Alles" ? [VTOT, ITOT] : [PL[p], PI[p] || null]; }
+function drawChart() {
+  const r = RANGES.find(x => x[0] === range)[1];
+  const days = r === "ytd" ? Math.round((Date.now() - new Date(new Date().getFullYear(), 0, 1)) / 864e5) : r;
+  const [vAll, iAll] = seriesFor(plat);
+  let first = vAll.findIndex(v => v > 0); if (first < 0) first = 0;
+  const s0 = Math.max(H.datum.length - 1 - days, first);
+  const ds = H.datum.slice(s0), val = vAll.slice(s0), inv = iAll ? iAll.slice(s0) : null;
+  const gainAt = i => inv ? (val[i] - val[0]) - (inv[i] - inv[0]) : val[i] - val[0];
+  const n = ds.length - 1, g = gainAt(n), col = g >= 0 ? "var(--pos)" : "var(--neg)";
+  const head = (i, label) => {
+    const gi = gainAt(i), base = val[0] + (inv ? inv[i] - inv[0] : 0);
+    $("hval").textContent = eur2(val[i]);
+    $("hdelta").innerHTML = `<span class="${sign(gi)}">${gi >= 0 ? "▲" : "▼"} ${eur(Math.abs(gi))} (${pct(base ? gi / base : 0).replace(/^[+−]/, "")})</span> <span class="sub">${label}</span>`;
+  };
+  const label = plat === "Alles" ? "Totale waarde" : plat;
+  $("hlabel").textContent = label; head(n, RTXT[range]);
+  drawStats(ds, val, inv, n);
+  FIN.line($("chart"), { height: 190,
+    series: [...(inv ? [{ vals: inv, color: "var(--muted)", width: 1.3, dash: "3 4", dot: false }] : []), { vals: val, color: col, width: 2.2, fill: true }],
+    onScrub: i => { if (i == null) { $("hlabel").textContent = label; head(n, RTXT[range]); return; }
+      $("hlabel").textContent = `${label} op ${dLong(ds[i])}` + (inv ? ` · ingelegd ${eur(inv[i])}` : ""); head(i, "koerswinst sinds " + dLong(ds[0])); } });
+}
+$("ranges").innerHTML = RANGES.map(([k]) => `<button data-r="${k}" class="${k === range ? "on" : ""}">${k}</button>`).join("");
+$("ranges").onclick = e => { const b = e.target.closest("button"); if (!b) return; range = b.dataset.r; try { localStorage.setItem("belRange", range); } catch (er) {}
+  $("ranges").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); drawChart(); };
+$("plats").innerHTML = ["Alles", ...Object.keys(PL)].map(k => `<button data-p="${k}" class="${k === plat ? "on" : ""}">${k}</button>`).join("");
+$("plats").onclick = e => { const b = e.target.closest("button"); if (!b) return; plat = b.dataset.p;
+  $("plats").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); drawChart(); };
+const inPlat = r => plat === "Alles" || (plat === "Crypto" ? r.soort === "crypto" : r.platform === plat && r.soort !== "crypto");
+function flowsFor(ds, val, inv, upto) {  
+  const fl = []; if (val[0] > 0) fl.push([ds[0], -val[0]]);
+  if (inv) for (let i = 1; i <= upto; i++) { const d = inv[i] - inv[i - 1]; if (Math.abs(d) > .005) fl.push([ds[i], -d]); }
+  fl.push([ds[upto], val[upto]]); return fl;
+}
+function drawStats(ds, val, inv, n) {
+  const td = sum(ALL.filter(inPlat), r => r.dag), long = range === "1J" || range === "Alles";
+  const yrs = (new Date(ds[n]) - new Date(ds[0])) / 3.156e10, x = yrs >= .9 ? xirr(flowsFor(ds, val, inv, n)) : null;
+  $("kpis").innerHTML = [  
+    ["Ingelegd", inv ? eur(inv[n]) : "—", "", ""],
+    ["Vandaag", (td >= 0 ? "+" : "−") + eur2(Math.abs(td)), pct(td / Math.max(1, val[n] - td)), sign(td)],
+    ...(long && x != null ? [["Per jaar", pct(x), "", sign(x)]] : []),
+  ].map(([l, v, pc, c]) => `<div><div class="l">${l}</div><div class="v ${c}">${v}${pc ? `<span class="pc">${pc}</span>` : ""}</div></div>`).join("");
+  drawXirr();
+}
+function trend(v) {  
+  const pts = v.map((y, x) => [x, y]).filter(p => p[1] != null), n = pts.length; if (n < 2) return v.map(() => null);
+  const mx = pts.reduce((a, p) => a + p[0], 0) / n, my = pts.reduce((a, p) => a + p[1], 0) / n;
+  const b = pts.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0) / (pts.reduce((a, p) => a + (p[0] - mx) ** 2, 0) || 1);
+  return v.map((_, x) => my + b * (x - mx));
+}
+function drawXirr() {
+  const [vAll, iAll] = seriesFor(plat); let f = vAll.findIndex(v => v > 0); if (f < 0) f = 0;
+  const ds = H.datum.slice(f), val = vAll.slice(f), inv = iAll ? iAll.slice(f) : null;
+  const ends = {}; ds.forEach((d, i) => ends[d.slice(0, 7)] = i);
+  const ms = Object.keys(ends).sort(), pts = ms.map(m => { const i = ends[m]; return (new Date(ds[i]) - new Date(ds[0])) / 3.156e10 < 1 ? null : xirr(flowsFor(ds, val, inv, i)); });
+  const k0 = pts.findIndex(v => v != null), card = $("xirrCard");
+  if (k0 < 0) { card.hidden = true; return; } card.hidden = false;
+  const M = ms.slice(k0), V = pts.slice(k0), last = V.length - 1;
+  const rd = i => { $("xirrBig").innerHTML = V[i] == null ? "—" : `<span class="${sign(V[i])}">${pct(V[i])}</span>`; $("xirrSub").textContent = `per jaar · ${MONTHS[+M[i].slice(5, 7) - 1]} ${M[i].slice(0, 4)}`; };
+  rd(last);
+  const tr = trend(V), known = V.filter(v => v != null), avg = known.reduce((a, b) => a + b, 0) / known.length;
+  const perYear = (tr[last] - tr[0]) / Math.max(1, last) * 12, flat = Math.abs(perYear) < .005;
+  const pp = v => (v * 100).toLocaleString("nl-BE", { maximumFractionDigits: 1 });
+  $("xirrTrend").innerHTML = (flat ? `<span>→ trend vlak</span>` : `<span class="${perYear > 0 ? "pos" : "neg"}">${perYear > 0 ? "↗ trend stijgt" : "↘ trend daalt"} ${pp(Math.abs(perYear))} procentpunt per jaar</span>`)
+    + ` · gemiddeld <b>${pct(avg)}</b>`;
+  FIN.line($("xirrChart"), { height: 150, axis: true, zero: true, fmt: v => (v < 0 ? "−" : "") + Math.abs(Math.round(v * 100)) + "%", xlabels: i => `${MONTHS[+M[i].slice(5, 7) - 1]} ${M[i].slice(2, 4)}`,
+    series: [{ vals: trend(V), color: "var(--muted)", width: 1.5, dash: "5 5", dot: false }, { vals: V, color: "var(--accent)", width: 2.2 }], onScrub: i => rd(i == null ? last : i) });
+}
+const qty = r => r.aantal.toLocaleString("nl-BE", { maximumFractionDigits: r.soort === "crypto" ? 8 : 4 });
+const price = v => v < 0.01 ? "€" + v.toPrecision(3).replace(".", ",") : eur2(v);
+function spark(tk) {
+  const ser = ((KV[tk] || {}).reeks || []).slice(-90); if (ser.length < 2) return "";
+  const W = 64, Hh = 28, lo = Math.min(...ser), hi = Math.max(...ser), up = ser.at(-1) >= ser[0];
+  const pts = ser.map((v, i) => `${(i / (ser.length - 1) * W).toFixed(1)},${(Hh - 2 - (v - lo) / (hi - lo || 1) * (Hh - 4)).toFixed(1)}`).join(" ");
+  return `<svg class="spk" viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}"><polyline points="${pts}" fill="none" stroke="var(--${up ? "pos" : "neg"})" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+const posRow = (r, i) => { const d1 = ((KV[r.ticker] || {}).verandering || {})["1D"];
+  return `<div class="li" data-i="${i}"><div class="mid"><div class="t">${esc(r.soort === "crypto" ? ({}[r.ticker] || r.naam || r.ticker) : r.thema)}</div><div class="s">${esc(r.ticker)} · ${esc(r.platform)}</div></div>${spark(r.ticker)}
+    <div class="end">${eur2(r.waarde)}<div>${r.pl != null && r.aankoop ? `<span class="pill ${sign(r.pl)}">${pct(r.pl / r.aankoop)}</span>` : `<span class="s">aandeel ${Math.round(r.waarde / totVal * 100)}%</span>`}</div></div></div>`; };
+const ROWS = [...ETF, ...CRYPTO];
+const grp = (l, v, pl, cost) => `<div class="grp"><span>${l}</span><span>${eur(v)}${pl != null && cost ? ` · <span class="${sign(pl)}">${pl >= 0 ? "+" : "−"}${eur(Math.abs(pl))}</span>` : ""}</span></div>`;
+$("positions").innerHTML = grp("ETF's", etfVal, sum(ETF, r => r.pl), etfCost) + ETF.map((r, i) => posRow(r, i)).join("") +
+  (INV.cash_eur ? `<div class="li"><div class="mid"><div class="t">Cash</div><div class="s">Bank A</div></div><div class="end">${eur2(INV.cash_eur)}</div></div>` : "") +
+  (CRYPTO.length ? grp("Crypto", cryptoVal, cryptoCost ? cryptoVal - cryptoCost : (PI.Crypto ? cryptoVal - PI.Crypto.at(-1) : null), cryptoCost || (PI.Crypto ? PI.Crypto.at(-1) : 0)) + CRYPTO.map((r, i) => posRow(r, ETF.length + i)).join("") : "");
+$("positions").querySelectorAll(".li[data-i]").forEach(el => el.onclick = () => posSheet(ROWS[+el.dataset.i]));
+function posSheet(r) {
+  const k = KV[r.ticker] || {}, ch = k.verandering || {}, buys = (D.aankopen || {})[r.ticker] || [];
+  const facts = [["Aantal", qty(r)], ["Koers", price(r.koers)], ["Gem. aankoopprijs", r.gem ? price(r.gem) : "—"], ["Ingelegd", r.aankoop ? eur2(r.aankoop) : "—"],
+    ["1 jaar hoog", k.hoog_1j ? price(k.hoog_1j) : "—"], ["1 jaar laag", k.laag_1j ? price(k.laag_1j) : "—"],
+    ...["1M", "3M", "YTD", "1J"].map(p => [p === "YTD" ? "Dit jaar" : p, ch[p] != null ? `<span class="${sign(ch[p])}">${pct(ch[p])}</span>` : "—"])];
+  const s = FIN.sheet(`<div class="sub">${esc(r.ticker)} · ${esc(r.platform)}</div><h3 style="margin-top:4px">${esc(r.naam)}</h3>
+    <div class="big">${eur2(r.waarde)}</div>
+    <div class="hdelta" style="margin-bottom:8px">${r.pl != null ? `<span class="${sign(r.pl)}">${r.pl >= 0 ? "▲" : "▼"} ${eur2(Math.abs(r.pl))} (${pct(r.pl / r.aankoop).replace(/^[+−]/, "")})</span> <span class="sub">totaal</span>` : `<span class="sub">aankoopprijs niet gekend</span>`}</div>
+    ${k.historie && k.historie.length > 1 ? `<div class="sec" id="sparkV"></div><div id="spark"></div><div class="seg vol" id="posRanges"></div>` : ""}
+    <div class="facts">${facts.map(([l, v]) => `<div>${l}<b>${v}</b></div>`).join("")}</div>
+    ${buys.length ? `<div class="sec">Aankopen</div><div class="list">${buys.slice().reverse().map(b => `<div class="li vast"><div class="mid"><div class="t">${dLong(b.datum)}</div>
+      <div class="s">${b.bedrag < 0 ? "verkoop · " : ""}${b.aantal.toLocaleString("nl-BE", { maximumFractionDigits: 4 })} st. × ${price(Math.abs(b.bedrag) / b.aantal)}${b.opmerking ? " · geschat" : ""}</div></div>
+      <div class="end">${eur2(Math.abs(b.bedrag))}</div></div>`).join("")}</div>` : ""}`);
+  const sp = s.querySelector("#spark");
+  if (sp) { const days = k.historie.map(x => x[0]), ser = k.historie.map(x => x[1]);
+    const bs = buys.slice().sort((a, b) => a.datum < b.datum ? -1 : 1);
+    const held = day => { let q = 0, c = 0; for (const b of bs) { if (b.datum > day) break;
+      if (b.bedrag >= 0) { q += b.aantal; c += b.bedrag; } else if (q > 0) { c *= Math.max(0, q - b.aantal) / q; q = Math.max(0, q - b.aantal); } } return { q, c }; };
+    const known = bs.length && Math.abs(held("9999").q / r.aantal - 1) < .01;  
+    const big = s.querySelector(".big"), hd = s.querySelector(".hdelta"), big0 = eur2(r.waarde), hdAll = hd.innerHTML; let hd0 = hdAll;
+    const showAt = i => {
+      if (i == null || i === ser.length - 1) { big.textContent = big0; hd.innerHTML = hd0; return; }
+      const { q, c } = known ? held(days[i]) : { q: r.aantal, c: 0 }, v = q * ser[i], pl = v - c;
+      big.textContent = eur2(v);
+      hd.innerHTML = known && c > 0 ? `<span class="${sign(pl)}">${pl >= 0 ? "▲" : "▼"} ${eur2(Math.abs(pl))} (${pct(pl / c).replace(/^[+−]/, "")})</span> <span class="sub">op ${dLong(days[i])}</span>`
+        : `<span class="sub">${dLong(days[i])}${known ? "" : " · met je huidige aantal"}</span>`;
+    };
+    const marks = {};  
+    for (const b of bs) { const i = days.findIndex(d => d >= b.datum); if (i >= 0) (marks[i] = marks[i] || []).push(b); }
+    const markTxt = i => (marks[i] || []).map(b => ` · ${b.bedrag < 0 ? "verkocht" : "gekocht"} ${eur2(Math.abs(b.bedrag))}`).join("");
+    const hs = days.map(held), cost = hs.map(h => h.c), worth = ser.map((v, n) => hs[n].q * v);
+    const sv = s.querySelector("#sparkV"), N = ser.length - 1, bar = s.querySelector("#posRanges");
+    let pr = "Alles"; try { pr = localStorage.getItem("posRange") || pr; } catch (e) {}
+    if (!RANGES.some(x => x[0] === pr)) pr = "Alles";
+    let box = sp;
+    const draw = () => {
+      const n = RANGES.find(x => x[0] === pr)[1], t = new Date();
+      const from = n === "ytd" ? `${t.getFullYear() - 1}-12-31` : n > 1e6 ? "" : new Date(t - n * 864e5).toISOString().slice(0, 10);
+      let o = days.findIndex(d => d >= from); if (o < 0) o = N; o = Math.max(0, Math.min(o, N - 1));  
+      const whole = o === 0;
+      const flows = bs.filter(b => b.datum > days[o]), net = flows.reduce((x, b) => x + b.bedrag, 0), added = flows.reduce((x, b) => x + Math.max(0, b.bedrag), 0);
+      const gain = worth[N] - worth[o] - net, rel = gain / ((worth[o] + added) || 1);
+      hd0 = pr === "Alles" || !known ? hdAll : `<span class="${sign(gain)}">${gain >= 0 ? "▲" : "▼"} ${eur2(Math.abs(gain))} (${pct(rel).replace(/^[+−]/, "")})</span> <span class="sub">${whole ? "sinds " + dLong(days[0]) : RTXT[pr]}</span>`;
+      const p0 = ser[o], good = known ? (pr === "Alles" ? worth[N] >= cost[N] : gain >= 0) : ser[N] >= p0, col = good ? "var(--pos)" : "var(--neg)";
+      const base = known ? `Waarde <span style="color:var(--text-2)">┄ ingelegd ${eur2(r.aankoop)}</span>`
+        : `Koers sinds ${dLong(days[o])} <span class="${sign(ser[N] - p0)}">${pct(ser[N] / p0 - 1)}</span>`;
+      const fresh = document.createElement("div"); fresh.id = "spark"; box.replaceWith(fresh); box = fresh;  
+      sv.innerHTML = base; showAt(null);
+      bar.innerHTML = RANGES.map(([x]) => `<button data-r="${x}" class="${x === pr ? "on" : ""}">${x}</button>`).join("");
+      FIN.line(box, { height: 180, ...(known ? {} : { base: p0 }),
+        series: known ? [{ vals: worth.slice(o), color: col, width: 2.2 }, { vals: cost.slice(o), color: "var(--text)", width: 1.6, dash: "5 4" }]
+          : [{ vals: ser.slice(o), color: col, fill: true, width: 2.2 }],
+        onScrub: k => { const i = k == null ? null : k + o; showAt(i); sv.innerHTML = i == null ? base : known ? `┄ Ingelegd ${eur2(cost[i])}${markTxt(i)} · koers ${price(ser[i])}`
+          : `Koers ${price(ser[i])} <span class="${sign(ser[i] - p0)}">${pct(ser[i] / p0 - 1)}</span> · ${dLong(days[i])}`; } });
+    };
+    bar.onclick = e => { const b = e.target.closest("button"); if (!b) return; pr = b.dataset.r; try { localStorage.setItem("posRange", pr); } catch (er) {} draw(); };
+    requestAnimationFrame(draw); }
+}
+const openBuy = () => {
+  const opts = ALL.map((r, i) => `<option value="${i}">${esc(r.soort === "crypto" ? r.ticker : (r.thema + " · " + r.ticker))} (${esc(r.platform)})</option>`).join("");
+  const s = FIN.sheet(`<h3>Nieuwe aankoop</h3>
+    <div class="sec">Wat</div><div class="srow"><select class="pk">${opts}<option value="new">Andere ETF bij Bank A…</option></select></div>
+    <div class="srow nt" hidden><input class="tk" placeholder="Ticker, bv. ABCD" autocapitalize="characters"></div>
+    <div class="sec">Hoeveel</div><div class="srow"><input class="bd" type="number" inputmode="decimal" step="0.01" placeholder="Bedrag €"><input class="an" type="number" inputmode="decimal" step="any" placeholder="Aantal"></div>
+    <div class="srow"><button class="btn sv">Opslaan</button></div>`);
+  const pk = s.querySelector(".pk"), bd = s.querySelector(".bd");
+  const upd = () => { const r = ALL[+pk.value]; s.querySelector(".nt").hidden = pk.value !== "new"; bd.hidden = !!r && r.platform !== "Bank A"; };
+  pk.onchange = upd; upd();
+  s.querySelector(".sv").onclick = async () => {
+    const r = ALL[+pk.value], aantal = +s.querySelector(".an").value, bedrag = +bd.value;
+    if (!aantal) return FIN.toast("Vul het aantal in", true);
+    try {
+      if (!r || r.platform === "Bank A") { const ticker = r ? r.ticker : s.querySelector(".tk").value.trim().toUpperCase();
+        if (!ticker || !bedrag) return FIN.toast("Vul ticker en bedrag in", true);
+        await FIN.api("koop", { ticker, bedrag, aantal }); }
+      else await FIN.api("extra_aantal", { ticker: r.ticker, aantal: +(r.aantal + aantal).toFixed(8) });  
+      FIN.closeSheet(); FIN.toast("Opgeslagen · pagina wordt binnen een halve minuut bijgewerkt");
+    } catch (e) { FIN.toast(e.message, true); }
+  };
+};
+$("buyBtn").hidden = !FIN.canEdit; $("buyBtn").onclick = openBuy;
+const SPLITS = { Thema: r => r.thema };
+const COLORS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "#0ea5e9", "#a3a3a3", "#84cc16"];
+let splitBy = "Thema";
+const SP = D.spreiding || {};
+if (SP.Land) { SPLITS.Land = null; SPLITS.Sector = null; SPLITS.Bedrijf = null; }  
+function drawSplit() {
+  const m = {};
+  if (SPLITS[splitBy]) ALL.forEach(r => { const k = SPLITS[splitBy](r); m[k] = (m[k] || 0) + r.waarde; });
+  else { const list = SP[splitBy], top = splitBy === "Bedrijf" ? 15 : 10;
+    list.slice(0, top).forEach(([k, v]) => m[k] = v);
+    const rest = list.slice(top).reduce((a, [, v]) => a + v, 0);
+    if (rest > 0) m[`Overige (${list.length - top})`] = rest; }
+  if (INV.cash_eur) m["Cash"] = (m["Cash"] || 0) + INV.cash_eur;
+  const rows = Object.entries(m), ordered = rows.filter(([k]) => !k.startsWith("Overige")).sort((a, b) => b[1] - a[1]).concat(rows.filter(([k]) => k.startsWith("Overige")));
+  const max = Math.max(...ordered.map(r => r[1]));
+  $("split").innerHTML = ordered.map(([k, v], i) => `<div class="bar-row" style="--c:${COLORS[i % COLORS.length]}"><span class="nm">${esc(k)}</span>
+    <span class="vv">${eur(v)} <span class="sub">${(v / totVal * 100).toLocaleString("nl-BE", { maximumFractionDigits: v / totVal < 0.1 ? 1 : 0 })}%</span></span>
+    <div class="track"><i style="width:${v / max * 100}%"></i></div></div>`).join("");
+}
+$("splitBy").innerHTML = Object.keys(SPLITS).map(k => `<button data-s="${k}" class="${k === splitBy ? "on" : ""}">${k}</button>`).join("");
+$("splitBy").onclick = e => { const b = e.target.closest("button"); if (!b) return; splitBy = b.dataset.s;
+  $("splitBy").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); drawSplit(); };
+drawSplit();
+(() => {
+  const short = v => v >= 1e6 ? "€" + (v / 1e6).toLocaleString("nl-BE", { maximumFractionDigits: 2 }) + "M" : v >= 1e4 ? "€" + Math.round(v / 1e3) + "k" : eur(v);
+  const last = VIDX.at(-1), V0F = VTOT[last] || 0, I0F = ITOT[last] || 0;
+  const ends = {}; VIDX.forEach(i => ends[H.datum[i].slice(0, 7)] = i);
+  const ME = Object.keys(ends).sort().map(m => [VTOT[ends[m]], ITOT[ends[m]]]);
+  const deps = ME.slice(-13).map((r, i, a) => i ? r[1] - a[i - 1][1] : 0).slice(1);
+  const avgDep = Math.max(0, Math.round(deps.reduce((a, b) => a + b, 0) / Math.max(1, deps.length) / 10) * 10);
+  const rets = []; for (let i = 1; i < ME.length; i++) { const p = ME[i - 1], c = ME[i]; if (p[0] > 300) rets.push((c[0] - p[0] - (c[1] - p[1])) / p[0]); }
+  const mean = rets.reduce((a, b) => a + b, 0) / Math.max(1, rets.length);
+  const sd = Math.sqrt(rets.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, rets.length - 1));
+  const SIGMA = Math.min(.35, Math.max(.12, sd * Math.sqrt(12) || .17));
+  let DEP = avgDep, YRS = 20;
+  try { const st = JSON.parse(localStorage.getItem("projSet") || "{}"); if (st.dep != null) DEP = st.dep; if (st.yrs) YRS = st.yrs; } catch (e) {}
+  const path = (rate, months, dep) => { const rm = Math.pow(1 + rate, 1 / 12) - 1, out = [V0F]; let v = V0F; for (let m = 1; m <= months; m++) { v = v * (1 + rm) + dep; out.push(v); } return out; };
+  const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  let Z = null, ZM = 0;  
+  function monteCarlo(months, dep, n = 2000) {  
+    const r = rng(42), mu = Math.log(1.07) / 12 - SIGMA ** 2 / 24, sm = SIGMA / Math.sqrt(12), qs = [.05, .25, .5, .75, .95];
+    const step = Math.max(1, Math.round(months / 120)), idx = []; for (let m = 0; m <= months; m += step) idx.push(m); if (idx.at(-1) !== months) idx.push(months);
+    const snaps = idx.map(() => new Float64Array(n));
+    if (ZM !== months) { Z = new Float64Array(n * months); ZM = months;
+      for (let i = 0; i < Z.length; i++) { const z = Math.sqrt(-2 * Math.log(r() || 1e-12)) * Math.cos(2 * Math.PI * r()); Z[i] = Math.exp(mu + sm * z); } }
+    for (let k = 0; k < n; k++) { let v = V0F, j = 0;
+      for (let m = 0; m <= months; m++) { if (m) v = v * Z[k * months + m - 1] + dep;
+        if (m === idx[j]) { snaps[j][k] = v; j++; } } }
+    return { idx, q: snaps.map(a => { a.sort(); return qs.map(q => a[Math.floor(q * (n - 1))]); }) };
+  }
+  const yearOf = m => String(new Date().getFullYear() + Math.floor((new Date().getMonth() + m) / 12));
+  function draw() {
+    try { localStorage.setItem("projSet", JSON.stringify({ dep: DEP, yrs: YRS })); } catch (e) {}
+    const M = YRS * 12, MC = monteCarlo(M, DEP), xs = MC.idx, q = MC.q, n = xs.length - 1;
+    const det = [.10, .07, .02].map(r => { const p = path(r, M, DEP); return xs.map(m => p[m]); });
+    const inl = xs.map(m => I0F + DEP * m);
+    const head = j => { $("fBig").textContent = eur(det[1][j]); $("fSub").textContent = j === n ? `over ${YRS} jaar` : `in ${yearOf(xs[j])}`;
+      $("fSub2").innerHTML = `<span class="pos">goed ${short(det[0][j])}</span> · <span class="neg">slecht ${short(det[2][j])}</span> · ingelegd ${short(inl[j])}`; };
+    head(n);
+    FIN.line($("fChart"), { height: 200, axis: true, zero: true, fmt: short, xlabels: j => xs[j] ? "+" + Math.round(xs[j] / 12) + "j" : "nu",
+      series: [{ vals: q.map(r => r[4]), lo: q.map(r => r[0]), color: "var(--accent)", opacity: .12 }, { vals: q.map(r => r[3]), lo: q.map(r => r[1]), color: "var(--accent)", opacity: .22 },
+        { vals: inl, color: "var(--muted)", width: 1.3, dash: "3 4", dot: false }, { vals: det[0], color: "var(--pos)", width: 1.5 }, { vals: det[2], color: "var(--neg)", width: 1.5 },
+        { vals: det[1], color: "var(--accent)", width: 2.4 }], onScrub: j => head(j == null ? n : j) });
+  }
+  const dep = $("fDep"), depN = $("fDepN"); dep.value = depN.value = DEP;
+  let t; const setDep = v => { DEP = Math.max(0, +v || 0); dep.value = depN.value = DEP; clearTimeout(t); t = setTimeout(draw, 60); };
+  dep.oninput = e => setDep(e.target.value); depN.oninput = e => setDep(e.target.value);
+  document.querySelectorAll("#fHor button").forEach(b => { b.classList.toggle("on", +b.dataset.y === YRS);
+    b.onclick = () => { YRS = +b.dataset.y; document.querySelectorAll("#fHor button").forEach(x => x.classList.toggle("on", x === b)); draw(); }; });
+  window.drawFuture = draw; draw();
+})();
+drawChart();
+let rw = innerWidth, rt; addEventListener("resize", () => { if (innerWidth === rw) return; rw = innerWidth; clearTimeout(rt); rt = setTimeout(() => { drawChart(); drawFuture(); }, 150); });
+</script>
+</body>
+</html>

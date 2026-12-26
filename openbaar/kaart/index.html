@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="nl">
+<head><meta name="robots" content="noindex, nofollow"><script>window.SITE_MODE = true; window.PUBLIC = true;</script><link rel="icon" type="image/png" sizes="64x64" href="/financien/favicon.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="/financien/favicon-32.png?v=2"><link rel="shortcut icon" href="/financien/favicon.png?v=2"><link rel="apple-touch-icon" href="/financien/apple-touch-icon.png?v=2">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaart</title>
+<style>
+:root { --kolommen: minmax(0, 1.6fr) minmax(0, 1fr); }
+#listCard { order: 2; } #numCard { order: 3; } #missCard { order: 4; }
+.hero { padding-bottom: 0; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp2); margin: var(--sp3) 0 var(--sp4); }
+@media (min-width: 900px) { .bar .seg { width: auto; } .bar .seg button { padding: 6px 12px !important; } }
+.stap { display: flex; gap: var(--sp1); margin-left: auto; } .stap .addbtn { background: var(--surface); font-size: var(--f-klein); } .stap #play { padding: 0 var(--sp3); }
+#map { height: min(56vh, 620px); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); background: var(--surface-2); z-index: 0; }
+.leaflet-container { font: inherit; }
+.tiles { filter: grayscale(.9) brightness(1.05) contrast(.88); }
+.tiles-dark { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.4); }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--surface); color: var(--text); box-shadow: 0 8px 30px rgba(0,0,0,.25); }
+.leaflet-popup-content { margin: 12px 14px; font-size: 14px; line-height: 1.4; }
+.leaflet-popup-content b { font-weight: 650; }
+.leaflet-container a.leaflet-popup-close-button { color: var(--muted); }
+.pp .s { color: var(--muted); font-size: var(--f-klein); }
+.lgd { margin-top: var(--sp3); }
+.lgd .tg { display: inline-flex; align-items: center; gap: 6px; } .lgd .tg b { font-weight: 600; color: var(--text-2); }
+.lgd .grad { width: 88px; height: 6px; margin: 0; border: 0; border-radius: 3px; background: linear-gradient(90deg, rgb(37,99,235), rgb(124,58,237), rgb(219,39,119), rgb(249,115,22)); }
+.lgd .gis { width: 10px; height: 10px; border-radius: 99px; border: 2px dashed var(--muted); vertical-align: -1px; }
+.lgd .dash { width: 20px; border-top: 2px dashed var(--muted); }
+.arw { pointer-events: none; } .arw svg { width: 12px; height: 12px; display: block; }
+.uur { flex: none; width: 46px; padding-left: var(--sp2); border-left: 3px solid var(--c); font-size: var(--f-klein); font-weight: 600; color: var(--text-2); }
+.li.on { background: var(--accent-soft); }
+@media (min-width: 900px) { #lijst { max-height: 70vh; overflow: auto; } }
+.tl { background: var(--surface) !important; color: var(--text) !important; border: 0 !important; box-shadow: 0 1px 4px rgba(0,0,0,.25) !important;
+  font-size: var(--f-mini) !important; font-weight: 600; padding: 1px 5px !important; border-radius: 6px !important; }
+.tl::before { display: none; }
+.miss { font-size: var(--f-klein); color: var(--text-2); line-height: 1.6; }
+</style>
+<meta name="theme-color" content="#f2f2f6" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><script>window.PAGE = "kaart";</script><style>
+:root {
+  color-scheme: light;
+  --bg: #f2f2f6; --surface: #ffffff; --surface-2: #f5f5f8; --border: #e5e5ea; --card: #ffffff;
+  --text: #0c0c10; --text-2: #4d4d57; --muted: #6b6b76; --grid: #ececf1; --hover: rgba(0,0,0,.04);
+  --accent: #5b5bd6; --accent-soft: rgba(91,91,214,.12);
+  --pos: #0b8048; --neg: #d0353a; --pos-soft: rgba(11,128,72,.12); --neg-soft: rgba(208,53,58,.12);
+  --in: #0b8048; --out: #d0353a; --ref: #9a9aa4;
+  --s1: #5b5bd6; --s2: #f59e0b; --s3: #10b981; --s4: #ec4899; --s1-fill: rgba(91,91,214,.12);
+  --warn: #8f5600; --warn-soft: rgba(245,158,11,.16);
+  --p1: #5b5bd6; --p2: #f59e0b; --p3: #10b981; --p4: #ec4899;
+  --amber: #f59e0b; --org: #f97316; --cyan: #0ea5e9; --yl: #5b5bd6;
+  --banka: #000000; --banka-fg: #ffffff; --bankb: #0f766e; --bankc: #7c3aed;
+  --shadow: 0 1px 2px rgba(0,0,0,.04);
+  --radius: 20px; --tabbar: 64px;
+  --f-mini: 11px; --f-klein: 13px; --f-tekst: 15px; --f-kop: 17px; --f-cijfer: 20px; --f-groot: 28px; --f-held: 40px;
+  --sp1: 4px; --sp2: 8px; --sp3: 12px; --sp4: 16px; --sp5: 24px; --sp6: 32px;
+  --pad: var(--sp4); --gap: var(--sp4);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #000000; --surface: #111114; --surface-2: #1a1a1f; --border: #26262d; --card: #111114;
+    --text: #f4f4f6; --text-2: #b4b4be; --muted: #8f8f9b; --grid: #202027; --hover: rgba(255,255,255,.05);
+    --accent: #8b8cff; --accent-soft: rgba(139,140,255,.16);
+    --pos: #2fd075; --neg: #ff5c61; --pos-soft: rgba(47,208,117,.14); --neg-soft: rgba(255,92,97,.14);
+    --in: #2fd075; --out: #ff5c61; --ref: #8a8a96;
+    --s1: #8b8cff; --s2: #fbbf24; --s3: #34d399; --s4: #f472b6; --s1-fill: rgba(139,140,255,.16);
+    --warn: #fbbf24; --warn-soft: rgba(251,191,36,.16);
+    --p1: #8b8cff; --p2: #fbbf24; --p3: #34d399; --p4: #f472b6;
+    --amber: #fbbf24; --org: #fb923c; --cyan: #38bdf8; --yl: #8b8cff;
+    --banka: #000000; --banka-fg: #ffffff; --bankb: #0f766e; --bankc: #7c3aed;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg) !important; color: var(--text) !important;
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif !important;
+  -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1080px !important; margin: 0 auto; padding: var(--sp2) var(--sp4) calc(var(--tabbar) + var(--sp6) + env(safe-area-inset-bottom)) !important; }
+@media (min-width: 900px) { :root { --pad: var(--sp5); --gap: var(--sp5); } .wrap { padding-left: var(--sp5) !important; padding-right: var(--sp5) !important; } }
+body > .wrap > header, .wrap > header { display: none !important; }
+h1 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; margin: 0; }
+h2 { font-size: var(--f-kop) !important; font-weight: 650 !important; letter-spacing: -.01em; margin: 0 0 var(--sp3) !important; color: var(--text) !important; text-transform: none !important; }
+h3 { font-size: var(--f-tekst); font-weight: 600; margin: 0 0 8px; }
+a { color: var(--accent); text-decoration: none; }
+.sub, .note, .label, .src { color: var(--muted) !important; font-size: var(--f-klein); }
+.pos, .up, .g { color: var(--pos) !important; } .neg, .dn, .r { color: var(--neg) !important; }
+.card { background: var(--surface) !important; border: 0 !important; border-radius: var(--radius) !important; box-shadow: var(--shadow) !important; padding: var(--pad) !important; }
+.section { margin-top: var(--gap) !important; }
+.grid { gap: var(--gap) !important; }
+.row2 { margin-top: 12px !important; }
+.tile .label { font-size: var(--f-klein); } .tile .value { font-size: var(--f-cijfer); font-weight: 650; letter-spacing: -.01em; }
+table { width: 100%; border-collapse: collapse; font-size: var(--f-tekst); font-variant-numeric: tabular-nums; }
+th { text-align: left; color: var(--muted) !important; font-weight: 500; font-size: var(--f-klein); padding: 6px 8px; border-bottom: 1px solid var(--border); }
+td { padding: 10px 8px; border-bottom: 1px solid var(--grid); }
+tbody tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+@media (max-width: 600px) { .hide-s { display: none !important; } }
+input, select, textarea { font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; }
+input[type=range] { width: 100%; margin: var(--sp2) 0 0; padding: 0; border: 0; background: none; accent-color: var(--accent); }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+input[type=search] { -webkit-appearance: none; appearance: none; }
+.btn { font: inherit; font-size: var(--f-tekst); font-weight: 600; border: 0; background: var(--text); color: var(--bg); border-radius: 999px; padding: 9px 16px; cursor: pointer; }
+.btn.soft { background: var(--surface-2); color: var(--text); }
+.btn:disabled, button:disabled { opacity: .45; cursor: default; }
+.chip, .tag { display: inline-flex; align-items: center; gap: 6px; font-size: var(--f-klein); border-radius: 999px; padding: 3px 10px; background: var(--surface-2); color: var(--text-2); border: 0; }
+.seg, .seg-toggle, .ranges { display: inline-flex; gap: 2px; padding: 3px; background: var(--surface-2); border-radius: 999px; border: 0 !important; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.seg::-webkit-scrollbar, .ranges::-webkit-scrollbar { display: none; }
+.seg button, .seg-toggle button, .ranges button { font: inherit; font-size: var(--f-klein); font-weight: 600; border: 0 !important; background: transparent !important; color: var(--muted) !important;
+  padding: 6px 12px !important; border-radius: 999px !important; white-space: nowrap; min-height: 32px; }
+.seg button.on, .seg-toggle button.on, .ranges button.on { background: var(--surface) !important; color: var(--text) !important; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .seg button.on, :root:not([data-theme="light"]) .ranges button.on, :root:not([data-theme="light"]) .seg-toggle button.on { background: #2a2a31 !important; } }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--f-klein); color: var(--text-2); }
+svg text { fill: var(--muted); font-size: var(--f-mini); font-family: inherit; }
+svg { touch-action: pan-y; }
+details summary { cursor: pointer; color: var(--accent); font-weight: 600; list-style: none; }
+details summary::-webkit-details-marker { display: none; }
+::selection { background: var(--accent-soft); }
+.appbar { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px); padding-top: env(safe-area-inset-top); }
+.appbar .in { max-width: 1080px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 16px; min-height: 56px; }
+.appbar h1 { font-size: var(--f-cijfer); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.appbar .acts { display: flex; gap: 6px; }
+.iconbtn { width: 40px; height: 40px; border-radius: 999px; border: 0; background: var(--surface); color: var(--text); display: grid; place-items: center; cursor: pointer; padding: 0; box-shadow: var(--shadow); }
+.iconbtn svg { width: 20px; height: 20px; touch-action: manipulation; }
+.iconbtn.on { background: var(--text); color: var(--bg); }
+.iconbtn.spin svg { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; justify-content: space-around;
+  background: color-mix(in srgb, var(--surface) 88%, transparent); -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px);
+  border-top: 1px solid var(--border); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+.tabs a { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--muted); font-size: var(--f-mini); font-weight: 600; text-decoration: none; padding: 4px 0; min-height: 48px; justify-content: center; }
+.tabs a svg { width: 24px; height: 24px; }
+.tabs a.on { color: var(--text); }
+@media (min-width: 900px) {
+  :root { --tabbar: 0px; }
+  .tabs { position: static; background: transparent; border: 0; padding: 0; backdrop-filter: none; -webkit-backdrop-filter: none; justify-content: flex-end; gap: 4px; flex: none; }
+  .tabs a { flex: none; flex-direction: row; gap: 6px; font-size: var(--f-tekst); padding: 8px 12px; border-radius: 999px; min-height: 0; }
+  .tabs a svg { width: 18px; height: 18px; }
+  .tabs a.on { background: var(--surface); box-shadow: var(--shadow); }
+  .appbar .in { padding-left: var(--sp5); padding-right: var(--sp5); }
+}
+html.priv .pm { letter-spacing: .02em; }
+.toast { position: fixed; left: 50%; bottom: calc(var(--tabbar) + 20px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--text); color: var(--bg);
+  padding: 10px 16px; border-radius: 14px; z-index: 99; font-size: var(--f-tekst); font-weight: 500; max-width: calc(100vw - 32px); box-shadow: 0 8px 30px rgba(0,0,0,.25); }
+.toast.err { background: var(--neg); color: #fff; }
+.appbar .terug { color: inherit; text-decoration: none; display: inline-block; padding: 8px 12px 8px 4px; margin: -8px 0; }
+.toast button { border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; padding: 8px 4px 8px 10px; margin: -8px 0; cursor: pointer; }
+.sheet-bg { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.45); opacity: 0; transition: opacity .2s; }
+.sheet-bg.open { opacity: 1; }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 91; background: var(--surface); border-radius: 22px 22px 0 0; max-height: 88vh; overflow: auto;
+  padding: 8px 18px calc(22px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform .25s cubic-bezier(.2,.8,.2,1); overscroll-behavior: contain; }
+.sheet.open { transform: none; }
+.sheet .grab { width: 40px; height: 5px; border-radius: 9px; background: var(--border); margin: 0 auto 12px; }
+.sheet h3 { font-size: var(--f-kop); margin: 0 0 4px; }
+.sheet .srow { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; } .sheet .srow > * { flex: 1; min-width: 0; }
+.sheet .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.sheet .opt { padding: 10px 12px; border-radius: 12px; background: var(--surface-2); cursor: pointer; font-size: var(--f-tekst); }
+.sheet .opt.on { background: var(--text); color: var(--bg); }
+.sheet label { display: flex; gap: 8px; align-items: center; font-size: var(--f-tekst); color: var(--text-2); margin-top: 10px; }
+.sheet .close { position: absolute; right: 14px; top: 12px; }
+@media (min-width: 700px) {
+  .sheet { left: 50%; right: auto; bottom: auto; top: 50%; width: 460px; border-radius: 22px; transform: translate(-50%, -46%); opacity: 0; transition: transform .2s, opacity .2s; padding-bottom: 22px; }
+  .sheet.open { transform: translate(-50%, -50%); opacity: 1; }
+  .sheet .grab { display: none; }
+}
+.pop { position: fixed; z-index: 80; background: var(--surface); border-radius: 14px; padding: 12px; min-width: 240px; max-width: calc(100vw - 20px); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+.pop h4 { margin: 0 0 8px; font-size: var(--f-tekst); }
+.pop .row { display: flex; gap: 6px; margin: 6px 0; align-items: center; flex-wrap: wrap; } .pop .row > * { flex: 1; }
+.pop .opts { max-height: 260px; overflow: auto; }
+.pop .opt { padding: 7px 10px; cursor: pointer; border-radius: 8px; } .pop .opt:hover, .pop .opt.on { background: var(--surface-2); }
+.pop .muted { color: var(--muted); font-size: var(--f-klein); }
+#tip, .tip { background: var(--text) !important; color: var(--bg) !important; border: 0 !important; border-radius: 10px !important; padding: 7px 10px !important; font-size: var(--f-klein) !important; line-height: 1.45; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+#tip .sub, .tip .sub { color: inherit !important; opacity: .7; }
+html.touch #tip { transform: translate(-40%, calc(-100% - 46px)); }
+.fchart { position: relative; user-select: none; -webkit-user-select: none; touch-action: pan-y; cursor: crosshair; }
+.fchart svg { display: block; width: 100%; overflow: visible; }
+.fchart .flabel { position: absolute; top: 0; transform: translateX(-50%); font-size: var(--f-klein); color: var(--muted); white-space: nowrap; pointer-events: none; font-weight: 500; }
+.list { display: flex; flex-direction: column; }
+.li { display: flex; align-items: center; gap: var(--sp3); padding: var(--sp2) 0; min-height: 56px; cursor: pointer; border-radius: 12px; }
+.li.vast { cursor: default; } .dicht .li { min-height: 44px; padding: var(--sp1) 0; }
+.li .av { flex: none; width: 40px; height: 40px; border-radius: 999px; display: grid; place-items: center; font-size: 17px; font-weight: 700; background: var(--surface-2); color: var(--text-2); }
+.li .mid { flex: 1; min-width: 0; }
+.li .t { font-weight: 600; font-size: var(--f-tekst); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.li .s { color: var(--muted); font-size: var(--f-klein); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.li .end { text-align: right; font-weight: 600; white-space: nowrap; font-size: var(--f-tekst); }
+.li .end .s { font-weight: 500; }
+@media (hover: hover) { .li:hover { background: var(--hover); box-shadow: -8px 0 0 var(--hover), 8px 0 0 var(--hover); } }
+.a { color: var(--amber); } .c { color: var(--cyan); } .m { color: var(--muted); } .y { color: var(--accent); }
+.alert { background: var(--surface) !important; border-radius: var(--radius) !important; border: 0 !important; padding: 14px 16px !important; margin-bottom: 12px !important; box-shadow: inset 3px 0 0 var(--neg); }
+#logout { position: static !important; }
+[hidden] { display: none !important; }
+@layer delen {
+  button { font: inherit; cursor: pointer; }
+  .cols { display: flex; flex-direction: column; gap: var(--gap); }
+  .col { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+  .cols.volg > .col { display: contents; }  
+  @media (min-width: 900px) {
+    .cols { display: grid; grid-template-columns: var(--kolommen, minmax(0, 1.45fr) minmax(0, 1fr)); align-items: start; }
+    .cols.volg > .col { display: flex; }
+  }
+  .hero { padding: var(--sp2) 0; }
+  .hlabel { color: var(--muted); font-size: var(--f-klein); font-weight: 500; min-height: 20px; }
+  .hval { font-size: var(--f-held); font-weight: 700; letter-spacing: -.03em; line-height: 1.1; margin: 2px 0 4px; }
+  .hdelta, .hsub { font-size: var(--f-tekst); min-height: 22px; }
+  .hdelta { font-weight: 600; } .hdelta .sub { font-weight: 500; }
+  .hsub { color: var(--text-2); } .hsub b { font-weight: 650; }
+  .hchart { margin: var(--sp4) 0 var(--sp3); }
+  .card h2, .cardhead { display: flex; align-items: center; justify-content: space-between; gap: var(--sp2); }
+  .card h2 .sub { font-weight: 500; letter-spacing: 0; }
+  .cardhead { flex-wrap: wrap; margin-bottom: var(--sp3); }
+  .cardhead h2 { margin: 0 !important; }
+  .readout { display: flex; align-items: baseline; gap: var(--sp1) var(--sp2); flex-wrap: wrap; margin-bottom: var(--sp2); }
+  .big { font-size: var(--f-groot); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+  .grp { font-size: var(--f-klein); font-weight: 600; color: var(--muted); margin: var(--sp4) 0 var(--sp1); display: flex; justify-content: space-between; }
+  .grp:first-child { margin-top: 0; }
+  .kv { display: grid; grid-template-columns: minmax(0, auto) minmax(0, auto); justify-content: space-between; gap: var(--sp3) var(--sp4); font-size: var(--f-tekst); }
+  .kv > :nth-child(even) { text-align: right; font-weight: 600; }
+  .stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp3); }
+  .stats .l { font-size: var(--f-klein); color: var(--muted); }
+  .stats .v { font-size: var(--f-kop); font-weight: 700; letter-spacing: -.01em; white-space: nowrap; } .stats .pc { display: block; font-size: var(--f-klein); font-weight: 600; letter-spacing: 0; min-height: 19px; }
+  .empty { color: var(--muted); font-size: var(--f-tekst); padding: var(--sp3) 0; text-align: center; }
+  .track { height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+  .track > i { display: block; height: 100%; border-radius: 99px; background: var(--c, var(--accent)); }
+  .mix { display: flex; gap: 2px; height: 10px; border-radius: 99px; overflow: hidden; margin: var(--sp3) 0 var(--sp2); }
+  .lgd { display: flex; flex-wrap: wrap; gap: var(--sp1) var(--sp4); font-size: var(--f-klein); color: var(--text-2); }
+  .lgd i { display: inline-block; width: 14px; border-top: 2px solid; vertical-align: 3px; margin-right: 6px; }
+  .dot, .lgd i.dot { display: inline-block; flex: none; width: 8px; height: 8px; border: 0; border-radius: 99px; margin-right: var(--sp2); vertical-align: 1px; }
+  .pill { display: inline-block; font-size: var(--f-klein); font-weight: 600; padding: 1px 8px; border-radius: 99px; white-space: nowrap; }
+  .pill.pos, .pill.ok { background: var(--pos-soft); color: var(--pos); } .pill.neg, .pill.hi { background: var(--neg-soft); color: var(--neg); } .pill.lo { background: var(--warn-soft); color: var(--warn); }
+  .addbtn { border: 0; min-width: 32px; height: 32px; padding: 0 11px; border-radius: 99px; background: var(--surface-2); color: var(--text); font-size: var(--f-tekst); font-weight: 600; line-height: 1; }
+  .more { width: 100%; margin-top: var(--sp3); }
+  .seg.vol { display: flex; width: 100%; } .seg.vol button { flex: 1; padding: 6px 4px !important; }
+  .frow { display: flex; align-items: center; justify-content: space-between; gap: var(--sp3); font-weight: 600; } .frow input[type=number] { width: 104px; text-align: right; }
+  .sheet .sec { font-size: var(--f-klein); font-weight: 600; color: var(--muted); margin: var(--sp4) 0 var(--sp1); }
+  .sheet .desc { color: var(--text-2); font-size: var(--f-klein); word-break: break-word; }
+}
+html.ascii {
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --pix: "Silkscreen", "IBM Plex Mono", ui-monospace, monospace;  
+  --frame: color-mix(in srgb, var(--text) 28%, transparent);
+  --link: var(--accent);
+}
+html.ascii body { font-family: var(--mono) !important; font-size: 14px !important; letter-spacing: -.01em; }
+html.ascii *, html.ascii *::before, html.ascii *::after { border-radius: 0 !important; }
+html.ascii ::selection { background: var(--accent); color: var(--bg); }
+html.ascii input, html.ascii select, html.ascii textarea, html.ascii button { font-family: var(--mono) !important; }
+html.ascii .card { background: transparent !important; box-shadow: none !important; border-top: 1px dashed var(--frame) !important; }
+html.ascii :is(.stats > div, .mstats > div, .facts > div) { background: transparent !important; box-shadow: none !important; }
+html.ascii .li .av { background: transparent; }
+html.ascii h2 { text-transform: uppercase !important; letter-spacing: .04em; font-size: 15px !important; }
+html.ascii h2::before { content: ">> "; color: var(--accent); white-space: pre; }
+html.ascii .card h2 { justify-content: flex-start !important; } html.ascii .card h2 > :last-child { margin-left: auto; }
+html.ascii .appbar h1 { font-family: var(--pix); font-weight: 400; font-size: 24px; text-transform: uppercase; letter-spacing: .02em; line-height: 1; text-shadow: 0 0 10px color-mix(in srgb, var(--text) 35%, transparent); }
+html.ascii .appbar h1::after { content: "_"; margin-left: 2px; animation: ablink 1s steps(1) infinite; color: var(--accent); }
+@keyframes ablink { 50% { opacity: 0; } }
+html.ascii .appbar { background: var(--bg); border-bottom: 1px dashed var(--frame); }
+html.ascii :is(.hval, .big, .acc .at, .stats .v) {
+  font-family: var(--pix) !important; font-weight: 400 !important; letter-spacing: 0 !important; line-height: 1.1 !important;
+  text-shadow: 0 0 10px color-mix(in srgb, currentColor 40%, transparent); }
+html.ascii .hval { font-size: 38px; } html.ascii .big { font-size: 26px; } html.ascii .acc .at { font-size: 19px; }
+html.ascii :is(.grp, .stats .l, .hlabel) { text-transform: uppercase; letter-spacing: .05em; }
+html.ascii :is(.seg, .seg-toggle, .ranges) { background: transparent !important; outline: 0; box-shadow: none; }
+:root.ascii:not(.x) :is(.seg, .seg-toggle, .ranges) button, html.ascii :is(.btn, .addbtn, .fchip, .opt) {
+  background: transparent !important; color: var(--link) !important; box-shadow: none !important; outline: 0 !important; border: 0 !important; text-transform: uppercase; letter-spacing: .03em; }
+:root.ascii:not(.x) :is(.seg, .seg-toggle, .ranges) button::before, html.ascii :is(.btn, .addbtn, .fchip)::before { content: "["; color: var(--muted); }
+:root.ascii:not(.x) :is(.seg, .seg-toggle, .ranges) button::after, html.ascii :is(.btn, .addbtn, .fchip)::after { content: "]"; color: var(--muted); }
+:root.ascii:not(.x) :is(.seg, .seg-toggle, .ranges) button.on, html.ascii :is(.fchip.on, .sheet .opt.on) {
+  background: transparent !important; color: var(--text) !important; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-shadow: 0 0 8px color-mix(in srgb, var(--text) 40%, transparent); }
+html.ascii :is(button, a, .li, .acc, .opt):hover { text-decoration: underline; text-underline-offset: 3px; }
+html.ascii .iconbtn { background: transparent; box-shadow: none; outline: 0; color: var(--link); width: auto; padding: 0 6px; }
+html.ascii .iconbtn::before { content: "["; color: var(--muted); font: 16px var(--mono); } html.ascii .iconbtn::after { content: "]"; color: var(--muted); font: 16px var(--mono); }
+html.ascii .iconbtn { display: inline-flex; align-items: center; gap: 2px; }
+html.ascii .sheet .opt { padding: 6px 0; }
+html.ascii input:not([type=checkbox]):not([type=range]), html.ascii select, html.ascii textarea {
+  background: transparent !important; border: 0 !important; border-bottom: 1px dashed var(--frame) !important; caret-color: var(--accent); }
+html.ascii .pill { background: transparent !important; outline: 0; text-transform: uppercase; letter-spacing: 0; padding: 0 !important; font-size: 12px; }
+html.ascii .pill::before { content: "["; } html.ascii .pill::after { content: "]"; }
+html.ascii .acc { background: transparent !important; box-shadow: none !important; padding-left: 0; padding-right: 0; border-bottom: 1px dashed var(--frame); }
+html.ascii .acc.ba { color: var(--text) !important; } html.ascii .acc.bb { color: var(--bankb); } html.ascii .acc.bc { color: var(--bankc); } html.ascii .acc.bel { color: #4d8bf0; }
+html.ascii .acc .an, html.ascii .acc .al div span:first-child { overflow: hidden; white-space: nowrap; }
+html.ascii .acc .an::after, html.ascii .acc .al div span:first-child::after { content: " ................................................................"; opacity: .45; }
+html.ascii .acc .al { border-top: 0; opacity: 1; color: var(--text-2); }
+html.ascii .acc .al div { justify-content: flex-start; } html.ascii .acc .al div span:first-child { flex: 1 1 0; min-width: 0; } html.ascii .acc .al div span:last-child { flex: none; }
+html.ascii .acc .an { min-width: 0; }
+html.ascii :is(.track, .mix, .bar, .pbar, .alloc, .sbar) > :is(i, span, div) {
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px); mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px); }
+html.ascii .tabs { border-top: 1px dashed var(--frame); background: var(--bg) !important; backdrop-filter: none; }
+html.ascii .tabs a { color: var(--link) !important; }
+html.ascii .tabs a span { text-transform: uppercase; letter-spacing: .04em; }
+html.ascii .tabs a.on { color: var(--text) !important; }
+html.ascii .tabs a.on span::before { content: ">"; color: var(--accent); } html.ascii .tabs a.on span::after { content: "<"; color: var(--accent); }
+@media (min-width: 900px) { html.ascii .tabs { border-top: 0; } html.ascii .tabs a.on { background: transparent; box-shadow: none; } }
+html.ascii .sheet { box-shadow: none !important; border-top: 1px dashed var(--frame); }
+html.ascii .sheet .grab { background: none; height: auto; width: auto; text-align: center; color: var(--muted); font: 12px/1 var(--mono); }
+html.ascii .sheet .grab::before { content: "═══════"; }
+html.ascii .toast { font-family: var(--mono); box-shadow: none; }
+html.ascii .toast::before { content: "> "; }
+html.ascii body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 300;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 1px, transparent 1px 3px); }
+html.ascii .a-hit { animation: ahit .16s steps(2) 1; }
+@keyframes ahit { 0% { filter: invert(1) contrast(1.3); } 100% { filter: none; } }
+.a-spark { position: fixed; z-index: 400; pointer-events: none; font: 600 14px/1 "IBM Plex Mono", ui-monospace, monospace; color: var(--accent);
+  transition: transform .45s cubic-bezier(.2,.7,.3,1), opacity .45s; text-shadow: 0 0 6px currentColor; }
+@media (prefers-reduced-motion: reduce) { html.ascii .a-hit, html.ascii .appbar h1::after { animation: none; } }
+html.ascii .acc { overflow: hidden; min-width: 0; } html.ascii .acc .al { min-width: 0; } html.ascii .acc .al div { min-width: 0; }
+:root.ascii:not(.x) :is(.seg, .seg-toggle, .ranges) button { padding-left: 4px !important; padding-right: 4px !important; }
+html.ascii .card h2 .sub { font-size: 12px; text-transform: none; }
+</style><script>// Gedeeld thema: bovenbalk + tabbalk, bedragen verbergen, server-API, onderbladen en grafieken waarop je kan slepen.
+(() => {
+  const TAILNET = "";
+  const onServer = !window.SITE_MODE && location.protocol.startsWith("http") && !location.hostname.endsWith("github.io");
+  const snap = location.protocol === "file:";  
+  const pub = snap || !!window.PUBLIC || location.pathname.includes("/openbaar/");
+  const ghBase = snap ? "/financien/" : (() => { const p = location.pathname, i = p.indexOf("/financien/"); return i >= 0 ? p.slice(0, i + 11) : "/"; })();
+  const base = onServer ? "/" : ghBase + (pub ? "openbaar/" : "");
+  const I = {
+    dash: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    bel: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
+    proj: '<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>',
+    bood: '<circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/><path d="M2 3h3l2.6 12.2h11.2L21.5 7H6"/>',
+    beheer: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+    kaart: '<path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
+    bots: '<rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M9 13v2M15 13v2"/><circle cx="12" cy="3.5" r="1"/>',
+    eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    eyeoff: '<path d="M2 12s3.6-7 10-7c2 0 3.8.7 5.2 1.6M22 12s-3.6 7-10 7c-2 0-3.8-.7-5.2-1.6"/><path d="M3 3l18 18"/>',
+    refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    out: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M10 17l5-5-5-5M15 12H3"/>',
+  };
+  const svgI = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+  const PAGES = [["dash", "Overzicht", ""], ["bel", "Beleggen", "beleggingen"], ["bood", "Boodschappen", "boodschappen"], ["kaart", "Kaart", "kaart"], ["bots", "Bots", "bots"], ["beheer", "Beheer", "beheer"]];  
+  const ZONDER_KNOP = { vooruit: "dash" };  
+  const TITLES = { dash: "Overzicht", vooruit: "Vooruitkijken", bel: "Beleggingen", proj: "Toekomst", bood: "Boodschappen", kaart: "Kaart", bots: "Tradingbots", beheer: "Beheer" };
+  const href = p => p === "beheer" ? (onServer ? "/beheer" : base + "beheer/") : base + (p ? (onServer ? p : p + "/") : "");  
+  window.FIN = window.FIN || {};
+  const FONTS = "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Silkscreen&display=swap";
+  const loadFonts = () => { if (document.getElementById("asciiFonts")) return;
+    const l = document.createElement("link"); l.id = "asciiFonts"; l.rel = "stylesheet"; l.href = FONTS; document.head.appendChild(l); };
+  FIN.ascii = () => document.documentElement.classList.contains("ascii");
+  FIN.setStyle = on => { document.documentElement.classList.toggle("ascii", on); try { localStorage.setItem("fin_style", on ? "ascii" : "normaal"); } catch (e) {}
+    if (on) { loadFonts(); setTimeout(decodeAll, 50); } };
+  try { const st = new URLSearchParams(location.search).get("stijl");
+    if (st === "ascii" || st === "normaal") { localStorage.setItem("fin_style", st);
+      const u = new URL(location.href); u.searchParams.delete("stijl"); history.replaceState(null, "", u.pathname + u.search + u.hash); } } catch (e) {}
+  let styleOn = false; try { styleOn = localStorage.getItem("fin_style") === "ascii"; } catch (e) {}  
+  if (styleOn) { document.documentElement.classList.add("ascii"); loadFonts(); }
+  const GLYPHS = "0123456789#%&$@*+=?";
+  function decode(el) {
+    const nodes = []; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (/\d/.test(n.nodeValue)) nodes.push([n, n.nodeValue]);
+    if (!nodes.length) return; const t0 = performance.now(), D = 520;
+    const step = t => { const k = Math.min(1, (t - t0) / D);
+      for (const [nd, fin] of nodes) { if (!nd.isConnected) continue; let i = 0;
+        nd.nodeValue = fin.replace(/\d/g, ch => (i++ / 12 < k * 1.15 ? ch : GLYPHS[Math.random() * GLYPHS.length | 0])); }
+      if (k < 1) requestAnimationFrame(step); else for (const [nd, fin] of nodes) if (nd.isConnected) nd.nodeValue = fin; };
+    requestAnimationFrame(step);
+  }
+  function decodeAll() { if (!FIN.ascii() || document.documentElement.classList.contains("priv") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.querySelectorAll(".hval, .big, .acc .at, .stats .v").forEach(decode); }
+  addEventListener("load", () => setTimeout(decodeAll, 80));
+  const SPARK = ["*", "+", "·", "×", "#", "░", "▒", "/"];
+  document.addEventListener("pointerdown", e => {
+    if (!FIN.ascii() || e.button > 0) return;
+    const hit = e.target.closest && e.target.closest("button, a, .li, .acc, .pot, .opt, input[type=range]");
+    if (hit && !hit.closest(".fchart")) { hit.classList.remove("a-hit"); void hit.offsetWidth; hit.classList.add("a-hit"); setTimeout(() => hit.classList.remove("a-hit"), 200); }
+    if (e.target.closest && e.target.closest(".fchart")) return;  
+    for (let i = 0; i < 7; i++) {
+      const sp = document.createElement("span"); sp.className = "a-spark"; sp.textContent = SPARK[Math.random() * SPARK.length | 0];
+      sp.style.left = e.clientX - 4 + "px"; sp.style.top = e.clientY - 7 + "px"; document.body.appendChild(sp);
+      const ang = Math.random() * Math.PI * 2, dist = 18 + Math.random() * 26;
+      requestAnimationFrame(() => { sp.style.transform = `translate(${Math.cos(ang) * dist}px, ${Math.sin(ang) * dist}px) rotate(${(Math.random() - .5) * 90}deg)`; sp.style.opacity = "0"; });
+      setTimeout(() => sp.remove(), 480);
+    }
+  }, { passive: true, capture: true });
+  FIN.onServer = onServer; FIN.public = pub; FIN.canEdit = !pub;
+  FIN.apiBase = onServer ? "" : TAILNET;
+  FIN.icon = svgI;
+  FIN.href = k => { if (k in ZONDER_KNOP) return href(k); const p = PAGES.find(x => x[0] === k); return p ? href(p[2] === "beheer" ? "beheer" : p[2]) : "#"; };
+  FIN.eur = (v, d = 0) => (v < 0 ? "−" : "") + "€" + Math.abs(v).toLocaleString("nl-BE", { minimumFractionDigits: d, maximumFractionDigits: d });
+  FIN.signed = (v, d = 0) => (v >= 0 ? "+" : "−") + "€" + Math.abs(v).toLocaleString("nl-BE", { minimumFractionDigits: d, maximumFractionDigits: d });
+  FIN.pct = v => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toLocaleString("nl-BE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
+  FIN.esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const EURO = /([−+\-]?\s?€\s?)(\d[\d.  ]*(?:,\d+)?)/g;
+  const orig = new Map();
+  const maskNode = n => {
+    const t = n.nodeValue; if (!t || !t.includes("€") || !/€\s?\d/.test(t)) return;
+    if (!orig.has(n)) orig.set(n, t);
+    n.nodeValue = t.replace(EURO, (m, pre, num) => pre + (pub ? "•••" : num.replace(/\d/g, "•")));  
+  };
+  const walk = root => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) maskNode(n); };
+  let mo = null;
+  FIN.setPriv = on => {
+    document.documentElement.classList.toggle("priv", on);
+    if (!pub) try { localStorage.setItem("fin_priv", on ? "1" : "0"); } catch (e) {}
+    const b = document.getElementById("privBtn"); if (b) { b.innerHTML = svgI(on ? "eyeoff" : "eye"); b.title = on ? "Bedragen tonen" : "Bedragen verbergen"; }
+    if (on) { walk(document.body);
+      mo = mo || new MutationObserver(ms => { for (const m of ms) { if (m.type === "characterData") maskNode(m.target); else m.addedNodes.forEach(x => x.nodeType === 3 ? maskNode(x) : x.nodeType === 1 && walk(x)); } });
+      mo.observe(document.body, { subtree: true, childList: true, characterData: true });
+    } else { if (mo) mo.disconnect(); for (const [n, t] of orig) if (n.isConnected && /•/.test(n.nodeValue)) n.nodeValue = t; orig.clear(); }
+  };
+  FIN.toast = (msg, err = false, ms = 3000, knop = null) => {  
+    document.querySelectorAll(".toast").forEach(t => t.remove());
+    const t = document.createElement("div"); t.className = "toast" + (err ? " err" : ""); t.textContent = msg;
+    if (knop) { const b = document.createElement("button"); b.textContent = knop[0]; b.onclick = () => { t.remove(); knop[1](); }; t.append(" ", b); }
+    document.body.appendChild(t); setTimeout(() => t.remove(), ms);
+  };
+  FIN.api = async (action, args = {}) => {
+    let r;
+    try { r = await fetch(FIN.apiBase + "/api/beheer", { method: "POST", headers: { "X-Dashboard": "1", "Content-Type": "application/json" }, body: JSON.stringify({ action, args }) }); }
+    catch (e) { throw new Error(onServer ? "server niet bereikbaar" : "server niet bereikbaar: staat de verbinding aan?"); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.fout || "serverfout " + r.status);
+    return j;
+  };
+  let sheet = null;
+  FIN.closeSheet = () => { if (!sheet) return; const [bg, s] = sheet; sheet = null; bg.classList.remove("open"); s.classList.remove("open"); setTimeout(() => { bg.remove(); s.remove(); }, 250); document.documentElement.style.overflow = ""; };
+  FIN.sheet = html => {
+    FIN.closeSheet(); FIN.closePop();
+    const bg = document.createElement("div"); bg.className = "sheet-bg";
+    const s = document.createElement("div"); s.className = "sheet"; s.setAttribute("role", "dialog");
+    s.innerHTML = `<div class="grab"></div>${html}`;
+    document.body.append(bg, s); sheet = [bg, s];
+    document.documentElement.style.overflow = "hidden";
+    requestAnimationFrame(() => { bg.classList.add("open"); s.classList.add("open"); });
+    bg.onclick = FIN.closeSheet;
+    let y0 = null;
+    s.addEventListener("touchstart", e => { y0 = s.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+    s.addEventListener("touchmove", e => { if (y0 == null) return; const dy = e.touches[0].clientY - y0; if (dy > 0) { s.style.transition = "none"; s.style.transform = `translateY(${dy}px)`; } }, { passive: true });
+    s.addEventListener("touchend", e => { if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; s.style.transition = ""; s.style.transform = ""; y0 = null; if (dy > 90) FIN.closeSheet(); });
+    return s;
+  };
+  let pop = null;
+  FIN.closePop = () => { if (pop) { pop.remove(); pop = null; } };
+  FIN.pop = (anchor, html) => {
+    if (matchMedia("(max-width: 700px)").matches) return FIN.sheet(html.replace(/<h4>/g, "<h3>").replace(/<\/h4>/g, "</h3>"));
+    FIN.closePop(); pop = document.createElement("div"); pop.className = "pop"; pop.innerHTML = html; document.body.appendChild(pop);
+    const r = anchor.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    pop.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + "px";
+    pop.style.top = (r.bottom + h + 8 < innerHeight ? r.bottom + 4 : Math.max(8, r.top - h - 4)) + "px";
+    setTimeout(() => { const f = pop && pop.querySelector("input,select"); if (f) f.focus(); }, 0);
+    return pop;
+  };
+  document.addEventListener("mousedown", e => { if (pop && !pop.contains(e.target)) FIN.closePop(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { FIN.closePop(); FIN.closeSheet(); } });
+  function scrubber(el, n, xOf, onMove, onEnd, onTap) {
+    let active = false, sx = 0, moved = false;
+    if (el._scrub) el._scrub.abort();  
+    const on = { signal: (el._scrub = new AbortController()).signal };
+    const idx = e => { const r = el.getBoundingClientRect(), px = e.clientX - r.left; let best = 0, bd = 1e9;
+      for (let i = 0; i < n; i++) { const d = Math.abs(xOf(i) - px); if (d < bd) { bd = d; best = i; } } return best; };
+    el.addEventListener("pointerdown", e => { active = true; sx = e.clientX; moved = false; if (e.pointerType !== "mouse") { try { el.setPointerCapture(e.pointerId); } catch (_) {} } onMove(idx(e)); }, on);
+    el.addEventListener("pointermove", e => { if (Math.abs(e.clientX - sx) > 6) moved = true; if (active || e.pointerType === "mouse") onMove(idx(e)); }, on);
+    const end = e => { const was = active; active = false; if (e.type === "pointerup" && was && !moved && onTap) onTap(idx(e)); if (e.pointerType !== "mouse" || e.type === "pointerleave") onEnd(); };
+    el.addEventListener("pointerup", end, on); el.addEventListener("pointercancel", end, on); el.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") end(e); }, on);
+  }
+  const niceStep = span => { const raw = span / 3, p = Math.pow(10, Math.floor(Math.log10(raw || 1))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(s => raw <= s); };
+  FIN.line = (el, o) => {
+    o = { ...o, label: null };  
+    const S = o.series.filter(s => s.vals && s.vals.length), n = S.length ? S[0].vals.length : 0;
+    const W = Math.max(200, el.clientWidth), H = o.height || 200, T = o.label ? 22 : 8, B = o.xlabels ? 22 : 6, R = o.axis ? 46 : 2, L = 2;
+    el.classList.add("fchart");
+    if (!n) { el.innerHTML = `<div class="sub" style="padding:20px 0">Nog geen gegevens.</div>`; return; }
+    const all = S.flatMap(s => s.lo ? [...s.vals, ...s.lo] : s.vals).filter(v => v != null); if (o.base != null) all.push(o.base); if (o.zero) all.push(0);
+    let lo = Math.min(...all), hi = Math.max(...all); if (hi - lo < 1e-9) { hi += 1; lo -= 1; }
+    let step = null; if (o.axis) { step = niceStep(hi - lo); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step; }
+    else { const pad = (hi - lo) * .08; lo -= pad; hi += pad; }
+    const x = i => L + (W - L - R) * (n === 1 ? .5 : i / (n - 1)), y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+    const P = vals => { let s = "", on = false; vals.forEach((v, i) => { if (v == null) { on = false; return; } s += `${on ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`; on = true; }); return s; };
+    let g = "";
+    if (o.axis) for (let v = lo; v <= hi + step / 2; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${W - R + 6}" y="${y(v) + 4}">${(o.fmt || FIN.eur)(Math.abs(v) < step / 1e6 ? 0 : v)}</text>`;
+    if (o.xlabels) { const k = Math.min(n, W < 420 ? 3 : 5); for (let j = 0; j < k; j++) { const i = Math.round(j * (n - 1) / Math.max(1, k - 1));
+      g += `<text x="${x(i)}" y="${H - 5}" text-anchor="${j === 0 ? "start" : j === k - 1 ? "end" : "middle"}">${o.xlabels(i)}</text>`; } }
+    if (o.base != null) g += `<line x1="${L}" x2="${W - R}" y1="${y(o.base)}" y2="${y(o.base)}" stroke="var(--muted)" stroke-dasharray="1 4" stroke-linecap="round" opacity=".7"/>`;
+    const gid = "g" + Math.random().toString(36).slice(2, 8);
+    S.forEach((s, k) => {
+      if (s.lo) {  
+        g += `<path d="${P(s.vals)}${s.lo.map((v, i) => `L${x(s.lo.length - 1 - i).toFixed(1)},${y(s.lo[s.lo.length - 1 - i]).toFixed(1)}`).join("")}Z" fill="${s.color}" opacity="${s.opacity || .15}"/>`;
+        return; }
+      if (s.fill) { const first = s.vals.findIndex(v => v != null);
+        g += `<defs><linearGradient id="${gid}${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.color}" stop-opacity=".22"/><stop offset="1" stop-color="${s.color}" stop-opacity="0"/></linearGradient></defs>
+          <path d="${P(s.vals)}L${x(n - 1)},${H - B}L${x(first)},${H - B}Z" fill="url(#${gid}${k})"/>`; }
+      g += `<path d="${P(s.vals)}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2}" stroke-linejoin="round" stroke-linecap="round" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""}/>`;
+    });
+    for (const m of o.marks || []) {  
+      const v = S.at(-1).vals[m.i]; if (v == null) continue;
+      g += `<circle cx="${x(m.i)}" cy="${y(v)}" r="4" fill="${m.hollow ? "var(--surface)" : m.color}" stroke="${m.hollow ? m.color : "var(--surface)"}" stroke-width="2"/>`
+        + (m.text ? `<text x="${Math.max(16, Math.min(W - R - 16, x(m.i)))}" y="${y(v) + (m.hollow ? 18 : -9)}" text-anchor="middle" paint-order="stroke" stroke="var(--surface)" stroke-width="3">${m.text}</text>` : "");
+    }
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}">${g}<line class="cx" y1="${T - 4}" y2="${H - B}" stroke="var(--muted)" stroke-width="1" opacity="0"/>
+      ${S.map((s, k) => s.dot === false || s.lo ? "" : `<circle class="cd" data-k="${k}" r="5" fill="${s.color}" stroke="var(--surface)" stroke-width="2" opacity="0"/>`).join("")}</svg>${o.label ? `<div class="flabel" style="opacity:0"></div>` : ""}`;
+    const svg = el.querySelector("svg"), cx = svg.querySelector(".cx"), dots = [...svg.querySelectorAll(".cd")], lab = el.querySelector(".flabel");
+    scrubber(el, n, x, i => {
+      cx.setAttribute("x1", x(i)); cx.setAttribute("x2", x(i)); cx.setAttribute("opacity", .6);
+      dots.forEach(d => { const v = S[+d.dataset.k].vals[i]; if (v == null) return d.setAttribute("opacity", 0); d.setAttribute("cx", x(i)); d.setAttribute("cy", y(v)); d.setAttribute("opacity", 1); });
+      if (lab) { lab.textContent = o.label(i); lab.style.opacity = 1; lab.style.left = Math.max(lab.offsetWidth / 2, Math.min(W - R - lab.offsetWidth / 2, x(i))) + "px"; }
+      if (o.onScrub) o.onScrub(i);
+    }, () => { cx.setAttribute("opacity", 0); dots.forEach(d => d.setAttribute("opacity", 0)); if (lab) lab.style.opacity = 0; if (o.onScrub) o.onScrub(null); });
+  };
+  FIN.bars = (el, o) => {
+    const n = o.labels.length, S = o.series, W = Math.max(200, el.clientWidth), H = o.height || 180, T = 8, B = 22, R = o.axis ? 46 : 0, L = 0;
+    el.classList.add("fchart");
+    if (!n) { el.innerHTML = `<div class="sub" style="padding:20px 0">Nog geen gegevens.</div>`; return; }
+    const all = S.flatMap(s => s.vals); let lo = Math.min(0, ...all), hi = Math.max(0, ...all, 1e-9);
+    const step = niceStep(hi - lo); lo = Math.floor(lo / step + 1e-9) * step; hi = Math.ceil(hi / step - 1e-9) * step; if (hi === lo) hi = lo + step;
+    const slot = (W - L - R) / n, x = i => L + slot * (i + .5), y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+    const gap = S.length > 1 ? 2 : 0, bw = Math.max(3, Math.min(26, (slot * .62 - gap * (S.length - 1)) / S.length));
+    let g = "";
+    if (o.axis) for (let v = lo; v <= hi + step / 2; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${W - R + 6}" y="${y(v) + 4}">${(o.fmt || FIN.eur)(Math.abs(v) < step / 1e6 ? 0 : v)}</text>`;
+    if (lo < 0) g += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)" opacity=".5"/>`;
+    for (let i = 0; i < n; i++) {
+      const tot = S.length * bw + gap * (S.length - 1); let bars = "";
+      S.forEach((s, k) => { const v = s.vals[i]; if (!v) return; const x0 = x(i) - tot / 2 + k * (bw + gap), y0 = y(0), y1 = y(v), h = Math.abs(y0 - y1), r = Math.min(4, h, bw / 2), up = v > 0;
+        const c = typeof s.color === "function" ? s.color(v, i) : s.color;
+        bars += up ? `<path d="M${x0},${y0}V${y1 + r}q0,-${r} ${r},-${r}H${x0 + bw - r}q${r},0 ${r},${r}V${y0}Z" fill="${c}"/>`
+                   : `<path d="M${x0},${y0}V${y1 - r}q0,${r} ${r},${r}H${x0 + bw - r}q${r},0 ${r},-${r}V${y0}Z" fill="${c}"/>`; });
+      g += `<g class="bg" data-i="${i}" opacity="${o.selected != null && o.selected !== i ? .4 : 1}">${bars}</g>`;
+    }
+    const k = n <= 13 ? n : Math.min(n, W < 420 ? 4 : 6), every = n <= 13 ? (W / n < 26 ? 2 : 1) : null;
+    if (o.xlabel) for (let j = 0; j < (every ? n : k); j++) { const i = every ? j : Math.round(j * (n - 1) / Math.max(1, k - 1)); if (every && (n - 1 - i) % every) continue;
+      g += `<text x="${every ? x(i) : j === 0 ? L : j === k - 1 ? W - R : x(i)}" y="${H - 5}" text-anchor="${every || (j && j < k - 1) ? "middle" : j ? "end" : "start"}" style="${o.selected === i ? "fill:var(--text);font-weight:700" : ""}">${o.xlabel(i)}</text>`; }
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}">${g}</svg>`;
+    const groups = [...el.querySelectorAll(".bg")];
+    const dim = i => groups.forEach((gg, j) => gg.setAttribute("opacity", i == null ? (o.selected != null && o.selected !== j ? .4 : 1) : j === i ? 1 : .35));
+    scrubber(el, n, x, i => { dim(i); if (o.onScrub) o.onScrub(i); }, () => { dim(null); if (o.onScrub) o.onScrub(null); }, o.onPick);
+  };
+  let tsvg = null;
+  addEventListener("pointerdown", e => { if (e.pointerType === "touch") document.documentElement.classList.add("touch"); }, { passive: true, capture: true });
+  const fwd = e => {
+    if (e.pointerType !== "touch") return;
+    const t = document.elementFromPoint(e.clientX, e.clientY), s = t && t.closest && t.closest("svg");
+    if (e.type === "pointerdown") tsvg = s && !s.closest(".fchart") ? s : null;
+    if (!tsvg) return;
+    (t && tsvg.contains(t) ? t : tsvg).dispatchEvent(new MouseEvent("mousemove", { clientX: e.clientX, clientY: e.clientY, bubbles: true }));
+  };
+  addEventListener("pointerdown", fwd, { passive: true }); addEventListener("pointermove", fwd, { passive: true });
+  const tend = () => { if (tsvg) { tsvg.dispatchEvent(new MouseEvent("mouseleave")); tsvg = null; } };
+  addEventListener("pointerup", tend); addEventListener("pointercancel", tend);
+  const queued = [];
+  FIN.addAction = (icon, title, onclick, id) => {
+    const acts = document.querySelector(".appbar .acts"); if (!acts) { queued.push([icon, title, onclick, id]); return null; }
+    const b = document.createElement("button"); b.className = "iconbtn"; b.title = title; b.setAttribute("aria-label", title); b.innerHTML = svgI(icon); b.onclick = onclick; if (id) b.id = id;
+    acts.prepend(b); return b;
+  };
+  function bar() {
+    const page = window.PAGE || "dash";
+    const pages = PAGES.filter(([k]) => !(pub && (k === "beheer" || k === "bots")));
+    const el = document.createElement("div"); el.className = "appbar";
+    el.innerHTML = `<div class="in"><h1>${page in ZONDER_KNOP ? `<a class="terug" href="${FIN.href(ZONDER_KNOP[page])}" aria-label="Terug">‹</a> ` : ""}${TITLES[page] || ""}</h1><nav class="tabs" id="tabs">${pages.map(([k, l, p]) =>
+      `<a href="${href(p === "beheer" ? "beheer" : p)}" class="${k === (ZONDER_KNOP[page] || page) ? "on" : ""}" ${k === page ? 'aria-current="page"' : ""}>${svgI(k)}<span>${l}</span></a>`).join("")}</nav>
+      <div class="acts">${pub ? "" : `<button id="privBtn" class="iconbtn" aria-label="Bedragen verbergen">${svgI("eye")}</button>`}</div></div>`;
+    document.body.prepend(el);
+    const tabs = el.querySelector(".tabs"), mq = matchMedia("(min-width: 900px)");
+    const place = () => { if (mq.matches) el.querySelector(".in").insertBefore(tabs, el.querySelector(".acts")); else document.body.appendChild(tabs); };
+    place(); mq.addEventListener ? mq.addEventListener("change", place) : mq.addListener(place);
+    tabs.addEventListener("click", e => { const t = e.target.closest("a"); if (!t) return;
+      try { const u = new URL(t.href, location.href); if (u.origin !== location.origin) { u.searchParams.set("stijl", FIN.ascii() ? "ascii" : "normaal"); t.href = u.href; } } catch (er) {} });
+    const pb = document.getElementById("privBtn"); if (pb) pb.onclick = () => FIN.setPriv(!document.documentElement.classList.contains("priv"));
+    const lo = document.getElementById("logout"); if (lo) { lo.className = "iconbtn"; lo.removeAttribute("style"); lo.innerHTML = svgI("out"); lo.title = "Afmelden"; el.querySelector(".acts").appendChild(lo); }
+    document.addEventListener("keydown", e => {
+      if (e.metaKey || e.ctrlKey || e.altKey || /input|select|textarea/i.test(document.activeElement.tagName)) return;
+      if (/^[1-6]$/.test(e.key)) { const a = document.querySelectorAll("#tabs a")[+e.key - 1]; if (a) a.click(); }
+      else if (e.key.toLowerCase() === "b" && pb) pb.click();
+      else if (e.key === "/") { const q = document.querySelector("input[type=search]"); if (q) { e.preventDefault(); q.focus(); } }
+    });
+    queued.splice(0).forEach(a => FIN.addAction(...a));
+    let on = false; try { on = localStorage.getItem("fin_priv") === "1"; } catch (e) {}
+    if (pub) { FIN.setPriv(true);  
+      const lock = FIN.addAction("lock", "Ontgrendelen met code", () => { location.href = ghBase; }); }
+    else if (on) FIN.setPriv(true);
+    document.dispatchEvent(new Event("fin:ready"));
+  }
+  addEventListener("load", () => { const lo = document.getElementById("logout"), acts = document.querySelector(".appbar .acts");
+    if (lo && acts && !acts.contains(lo)) { lo.className = "iconbtn"; lo.removeAttribute("style"); lo.innerHTML = svgI("out"); lo.title = "Afmelden"; acts.appendChild(lo); } });
+  if (window.SITE_MODE && !pub) {
+    const touch = () => { try { const s = JSON.parse(sessionStorage.getItem("fin_sess") || "null"); if (s) { s.exp = Date.now() + 30 * 60 * 1000; sessionStorage.setItem("fin_sess", JSON.stringify(s)); } } catch (e) {} };
+    let last = 0; ["click", "keydown", "scroll", "touchstart"].forEach(ev => addEventListener(ev, () => { if (Date.now() - last > 30000) { last = Date.now(); touch(); } }, { passive: true }));
+    touch();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bar); else bar();
+})();
+</script></head>
+<body>
+<div class="wrap">
+  <section class="hero"><div class="hlabel" id="hl">Aankopen op de kaart</div><div class="hval" id="hv"></div><div class="hsub" id="hs"></div></section>
+  <div class="bar" id="per"></div>
+  <div class="cols volg">
+    <div class="col">
+      <div><div id="map"></div>
+      <div class="lgd"><span class="tg"><b id="lgdA"></b><i class="grad"></i><b id="lgdB"></b></span><span>grotere stip = vaker geweest</span><span><i class="gis"></i>plek bij benadering</span><span><i class="dash"></i>verre verplaatsing</span></div></div>
+      <section class="card" id="numCard"><h2>Cijfers</h2><div class="kv" id="num"></div></section>
+    </div>
+    <div class="col">
+      <section class="card" id="listCard"><h2>In volgorde</h2><div class="list" id="lijst"></div><button class="btn soft more" id="meer" hidden></button></section>
+      <section class="card" id="missCard"><h2>Zonder plek</h2><div class="miss" id="miss"></div></section>
+    </div>
+  </div>
+</div>
+<script>
+const D = {"pts":[{"t":"2026-09-28T14:00","tk":true,"n":"Boodschappen","a":null,"c":"Boodschappen","la":55.672,"lo":12.553,"p":"","q":"winkel"},{"t":"2026-09-28T20:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.6929,"lo":12.5993,"p":"","q":"winkel"},{"t":"2026-09-30T12:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.6668,"lo":12.5437,"p":"","q":"winkel"},{"t":"2026-09-30T13:00","tk":true,"n":"Eten & drinken","a":null,"c":"Eten & drinken","la":55.699,"lo":12.5768,"p":"","q":"winkel"},{"t":"2026-09-30T14:00","tk":true,"n":"Boodschappen","a":null,"c":"Boodschappen","la":55.6867,"lo":12.5701,"p":"","q":"winkel"},{"t":"2026-10-03T09:00","tk":true,"n":"Gezondheid & verzorging","a":null,"c":"Gezondheid & verzorging","la":55.6929,"lo":12.5993,"p":"","q":"winkel"},{"t":"2026-10-03T16:00","tk":true,"n":"Eten & drinken","a":null,"c":"Eten & drinken","la":55.6612,"lo":12.5916,"p":"","q":"winkel"},{"t":"2026-10-03T20:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.6736,"lo":12.5681,"p":"","q":"winkel"},{"t":"2026-10-04T15:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.6612,"lo":12.5916,"p":"","q":"winkel"},{"t":"2026-10-04T19:00","tk":true,"n":"Transport","a":null,"c":"Transport","la":55.6929,"lo":12.5993,"p":"","q":"winkel"},{"t":"2026-10-05T18:00","tk":true,"n":"Eten & drinken","a":null,"c":"Eten & drinken","la":55.6668,"lo":12.5437,"p":"","q":"winkel"},{"t":"2026-10-06T17:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.6668,"lo":12.5437,"p":"","q":"winkel"},{"t":"2026-10-07T16:00","tk":true,"n":"Boodschappen","a":null,"c":"Boodschappen","la":55.6796,"lo":12.5911,"p":"","q":"winkel"},{"t":"2026-10-07T18:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.699,"lo":12.5768,"p":"","q":"winkel"},{"t":"2026-10-07T20:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.6612,"lo":12.5916,"p":"","q":"winkel"},{"t":"2026-10-08T09:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.6736,"lo":12.5681,"p":"","q":"winkel"},{"t":"2026-10-08T18:00","tk":true,"n":"Gezondheid & verzorging","a":null,"c":"Gezondheid & verzorging","la":55.6796,"lo":12.5911,"p":"","q":"winkel"},{"t":"2026-10-08T19:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.6929,"lo":12.5993,"p":"","q":"winkel"},{"t":"2026-10-09T18:00","tk":true,"n":"Boodschappen","a":null,"c":"Boodschappen","la":55.6761,"lo":12.5683,"p":"","q":"winkel"},{"t":"2026-10-11T13:00","tk":true,"n":"Boodschappen","a":null,"c":"Boodschappen","la":55.6736,"lo":12.5681,"p":"","q":"winkel"},{"t":"2026-10-11T20:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.6929,"lo":12.5993,"p":"","q":"winkel"},{"t":"2026-10-12T15:00","tk":true,"n":"Eten & drinken","a":null,"c":"Eten & drinken","la":55.6612,"lo":12.5916,"p":"","q":"winkel"},{"t":"2026-10-12T19:00","tk":true,"n":"Eten & drinken","a":null,"c":"Eten & drinken","la":55.6668,"lo":12.5437,"p":"","q":"winkel"},{"t":"2026-10-12T20:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.672,"lo":12.553,"p":"","q":"winkel"},{"t":"2026-10-13T16:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.6847,"lo":12.593,"p":"","q":"winkel"},{"t":"2026-10-13T17:00","tk":true,"n":"Gezondheid & verzorging","a":null,"c":"Gezondheid & verzorging","la":55.6929,"lo":12.5993,"p":"","q":"winkel"},{"t":"2026-10-13T18:00","tk":true,"n":"Gezondheid & verzorging","a":null,"c":"Gezondheid & verzorging","la":55.6668,"lo":12.5437,"p":"","q":"winkel"},{"t":"2026-10-14T16:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.6929,"lo":12.5993,"p":"","q":"winkel"},{"t":"2026-10-14T17:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.699,"lo":12.5768,"p":"","q":"winkel"},{"t":"2026-10-15T13:00","tk":true,"n":"Transport","a":null,"c":"Transport","la":55.672,"lo":12.553,"p":"","q":"winkel"},{"t":"2026-10-15T19:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.6796,"lo":12.5911,"p":"","q":"winkel"},{"t":"2026-10-15T20:00","tk":true,"n":"Gezondheid & verzorging","a":null,"c":"Gezondheid & verzorging","la":55.6668,"lo":12.5437,"p":"","q":"winkel"},{"t":"2026-10-16T10:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.6612,"lo":12.5916,"p":"","q":"winkel"},{"t":"2026-10-16T14:00","tk":true,"n":"Eten & drinken","a":null,"c":"Eten & drinken","la":55.6847,"lo":12.593,"p":"","q":"winkel"},{"t":"2026-10-16T19:00","tk":true,"n":"Gezondheid & verzorging","a":null,"c":"Gezondheid & verzorging","la":55.6929,"lo":12.5993,"p":"","q":"winkel"},{"t":"2026-10-17T09:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.6847,"lo":12.593,"p":"","q":"winkel"},{"t":"2026-10-17T10:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.672,"lo":12.553,"p":"","q":"winkel"},{"t":"2026-10-17T16:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.6929,"lo":12.5993,"p":"","q":"winkel"},{"t":"2026-10-20T15:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.593,"lo":13.023,"p":"","q":"winkel"},{"t":"2026-10-20T19:00","tk":true,"n":"Transport","a":null,"c":"Transport","la":55.593,"lo":13.023,"p":"","q":"winkel"},{"t":"2026-10-21T13:00","tk":true,"n":"Gezondheid & verzorging","a":null,"c":"Gezondheid & verzorging","la":55.6867,"lo":12.5701,"p":"","q":"winkel"},{"t":"2026-10-21T15:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.6796,"lo":12.5911,"p":"","q":"winkel"},{"t":"2026-10-21T19:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.6796,"lo":12.5911,"p":"","q":"winkel"},{"t":"2026-10-22T20:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.6867,"lo":12.5701,"p":"","q":"winkel"},{"t":"2026-10-23T09:00","tk":true,"n":"Transport","a":null,"c":"Transport","la":55.6736,"lo":12.5681,"p":"","q":"winkel"},{"t":"2026-10-23T15:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.6867,"lo":12.5701,"p":"","q":"winkel"},{"t":"2026-10-23T18:00","tk":true,"n":"Transport","a":null,"c":"Transport","la":55.672,"lo":12.553,"p":"","q":"winkel"},{"t":"2026-10-24T11:00","tk":true,"n":"Boodschappen","a":null,"c":"Boodschappen","la":55.6736,"lo":12.5681,"p":"","q":"winkel"},{"t":"2026-10-24T13:00","tk":true,"n":"Eten & drinken","a":null,"c":"Eten & drinken","la":55.6929,"lo":12.5993,"p":"","q":"winkel"},{"t":"2026-10-24T18:00","tk":true,"n":"Eten & drinken","a":null,"c":"Eten & drinken","la":55.6612,"lo":12.5916,"p":"","q":"winkel"},{"t":"2026-10-25T10:00","tk":true,"n":"Gezondheid & verzorging","a":null,"c":"Gezondheid & verzorging","la":55.6612,"lo":12.5916,"p":"","q":"winkel"},{"t":"2026-10-25T20:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.6736,"lo":12.5681,"p":"","q":"winkel"},{"t":"2026-10-27T09:00","tk":true,"n":"Gezondheid & verzorging","a":null,"c":"Gezondheid & verzorging","la":55.6736,"lo":12.5681,"p":"","q":"winkel"},{"t":"2026-10-27T12:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.699,"lo":12.5768,"p":"","q":"winkel"},{"t":"2026-10-29T19:00","tk":true,"n":"Boodschappen","a":null,"c":"Boodschappen","la":55.6867,"lo":12.5701,"p":"","q":"winkel"},{"t":"2026-10-29T20:00","tk":true,"n":"Transport","a":null,"c":"Transport","la":55.6736,"lo":12.5681,"p":"","q":"winkel"},{"t":"2026-10-30T11:00","tk":true,"n":"Transport","a":null,"c":"Transport","la":55.6612,"lo":12.5916,"p":"","q":"winkel"},{"t":"2026-10-30T16:00","tk":true,"n":"Gezondheid & verzorging","a":null,"c":"Gezondheid & verzorging","la":55.6612,"lo":12.5916,"p":"","q":"winkel"},{"t":"2026-10-31T13:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.672,"lo":12.553,"p":"","q":"winkel"},{"t":"2026-10-31T15:00","tk":true,"n":"Gezondheid & verzorging","a":null,"c":"Gezondheid & verzorging","la":55.6736,"lo":12.5681,"p":"","q":"winkel"},{"t":"2026-10-31T20:00","tk":true,"n":"Transport","a":null,"c":"Transport","la":55.6736,"lo":12.5681,"p":"","q":"winkel"},{"t":"2026-11-01T11:00","tk":true,"n":"Eten & drinken","a":null,"c":"Eten & drinken","la":55.6736,"lo":12.5681,"p":"","q":"winkel"},{"t":"2026-11-01T16:00","tk":true,"n":"Boodschappen","a":null,"c":"Boodschappen","la":55.6847,"lo":12.593,"p":"","q":"winkel"},{"t":"2026-11-01T19:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.6612,"lo":12.5916,"p":"","q":"winkel"},{"t":"2026-11-02T12:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.6761,"lo":12.5683,"p":"","q":"winkel"},{"t":"2026-11-02T14:00","tk":true,"n":"Boodschappen","a":null,"c":"Boodschappen","la":55.6867,"lo":12.5701,"p":"","q":"winkel"},{"t":"2026-11-02T17:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.6761,"lo":12.5683,"p":"","q":"winkel"},{"t":"2026-11-04T15:00","tk":true,"n":"Eten & drinken","a":null,"c":"Eten & drinken","la":55.699,"lo":12.5768,"p":"","q":"winkel"},{"t":"2026-11-05T09:00","tk":true,"n":"Transport","a":null,"c":"Transport","la":55.672,"lo":12.553,"p":"","q":"winkel"},{"t":"2026-11-05T10:00","tk":true,"n":"Boodschappen","a":null,"c":"Boodschappen","la":55.672,"lo":12.553,"p":"","q":"winkel"},{"t":"2026-11-05T18:00","tk":true,"n":"Gezondheid & verzorging","a":null,"c":"Gezondheid & verzorging","la":55.6761,"lo":12.5683,"p":"","q":"winkel"},{"t":"2026-11-06T10:00","tk":true,"n":"Gezondheid & verzorging","a":null,"c":"Gezondheid & verzorging","la":55.6612,"lo":12.5916,"p":"","q":"winkel"},{"t":"2026-11-06T17:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.672,"lo":12.553,"p":"","q":"winkel"},{"t":"2026-11-07T09:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.6736,"lo":12.5681,"p":"","q":"winkel"},{"t":"2026-11-07T14:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.6668,"lo":12.5437,"p":"","q":"winkel"},{"t":"2026-11-07T17:00","tk":true,"n":"Eten & drinken","a":null,"c":"Eten & drinken","la":55.6847,"lo":12.593,"p":"","q":"winkel"},{"t":"2026-11-08T12:00","tk":true,"n":"Eten & drinken","a":null,"c":"Eten & drinken","la":55.6668,"lo":12.5437,"p":"","q":"winkel"},{"t":"2026-11-08T14:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.672,"lo":12.553,"p":"","q":"winkel"},{"t":"2026-11-08T20:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.6761,"lo":12.5683,"p":"","q":"winkel"},{"t":"2026-11-09T19:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.672,"lo":12.553,"p":"","q":"winkel"},{"t":"2026-11-10T16:00","tk":true,"n":"Transport","a":null,"c":"Transport","la":55.699,"lo":12.5768,"p":"","q":"winkel"},{"t":"2026-11-10T17:00","tk":true,"n":"Gezondheid & verzorging","a":null,"c":"Gezondheid & verzorging","la":55.6929,"lo":12.5993,"p":"","q":"winkel"},{"t":"2026-11-10T18:00","tk":true,"n":"Boodschappen","a":null,"c":"Boodschappen","la":55.6761,"lo":12.5683,"p":"","q":"winkel"},{"t":"2026-11-14T16:00","tk":true,"n":"Eten & drinken","a":null,"c":"Eten & drinken","la":55.6668,"lo":12.5437,"p":"","q":"winkel"},{"t":"2026-11-16T12:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.6867,"lo":12.5701,"p":"","q":"winkel"},{"t":"2026-11-16T13:00","tk":true,"n":"Boodschappen","a":null,"c":"Boodschappen","la":55.6736,"lo":12.5681,"p":"","q":"winkel"},{"t":"2026-11-16T19:00","tk":true,"n":"Eten & drinken","a":null,"c":"Eten & drinken","la":55.6929,"lo":12.5993,"p":"","q":"winkel"},{"t":"2026-11-17T10:00","tk":true,"n":"Gezondheid & verzorging","a":null,"c":"Gezondheid & verzorging","la":55.699,"lo":12.5768,"p":"","q":"winkel"},{"t":"2026-11-17T13:00","tk":true,"n":"Boodschappen","a":null,"c":"Boodschappen","la":55.672,"lo":12.553,"p":"","q":"winkel"},{"t":"2026-11-18T09:00","tk":true,"n":"Boodschappen","a":null,"c":"Boodschappen","la":55.6867,"lo":12.5701,"p":"","q":"winkel"},{"t":"2026-11-18T11:00","tk":true,"n":"Transport","a":null,"c":"Transport","la":55.6929,"lo":12.5993,"p":"","q":"winkel"},{"t":"2026-11-18T15:00","tk":true,"n":"Eten & drinken","a":null,"c":"Eten & drinken","la":55.6867,"lo":12.5701,"p":"","q":"winkel"},{"t":"2026-11-19T12:00","tk":true,"n":"Transport","a":null,"c":"Transport","la":55.605,"lo":13.0002,"p":"","q":"winkel"},{"t":"2026-11-19T17:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.593,"lo":13.023,"p":"","q":"winkel"},{"t":"2026-11-20T13:00","tk":true,"n":"Boodschappen","a":null,"c":"Boodschappen","la":55.6668,"lo":12.5437,"p":"","q":"winkel"},{"t":"2026-11-20T19:00","tk":true,"n":"Transport","a":null,"c":"Transport","la":55.6929,"lo":12.5993,"p":"","q":"winkel"},{"t":"2026-11-21T11:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.672,"lo":12.553,"p":"","q":"winkel"},{"t":"2026-11-21T18:00","tk":true,"n":"Transport","a":null,"c":"Transport","la":55.699,"lo":12.5768,"p":"","q":"winkel"},{"t":"2026-11-21T19:00","tk":true,"n":"Gezondheid & verzorging","a":null,"c":"Gezondheid & verzorging","la":55.6668,"lo":12.5437,"p":"","q":"winkel"},{"t":"2026-11-22T11:00","tk":true,"n":"Gezondheid & verzorging","a":null,"c":"Gezondheid & verzorging","la":55.6796,"lo":12.5911,"p":"","q":"winkel"},{"t":"2026-11-23T12:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.6612,"lo":12.5916,"p":"","q":"winkel"},{"t":"2026-11-24T12:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.6867,"lo":12.5701,"p":"","q":"winkel"},{"t":"2026-11-24T20:00","tk":true,"n":"Gezondheid & verzorging","a":null,"c":"Gezondheid & verzorging","la":55.672,"lo":12.553,"p":"","q":"winkel"},{"t":"2026-11-25T16:00","tk":true,"n":"Gezondheid & verzorging","a":null,"c":"Gezondheid & verzorging","la":55.672,"lo":12.553,"p":"","q":"winkel"},{"t":"2026-11-26T16:00","tk":true,"n":"Boodschappen","a":null,"c":"Boodschappen","la":55.672,"lo":12.553,"p":"","q":"winkel"},{"t":"2026-11-26T19:00","tk":true,"n":"Transport","a":null,"c":"Transport","la":55.6612,"lo":12.5916,"p":"","q":"winkel"},{"t":"2026-11-27T09:00","tk":true,"n":"Eten & drinken","a":null,"c":"Eten & drinken","la":55.6796,"lo":12.5911,"p":"","q":"winkel"},{"t":"2026-11-27T11:00","tk":true,"n":"Boodschappen","a":null,"c":"Boodschappen","la":55.6668,"lo":12.5437,"p":"","q":"winkel"},{"t":"2026-11-29T13:00","tk":true,"n":"Boodschappen","a":null,"c":"Boodschappen","la":55.6796,"lo":12.5911,"p":"","q":"winkel"},{"t":"2026-11-29T15:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.6847,"lo":12.593,"p":"","q":"winkel"},{"t":"2026-11-29T18:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.6796,"lo":12.5911,"p":"","q":"winkel"},{"t":"2026-11-30T12:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.6847,"lo":12.593,"p":"","q":"winkel"},{"t":"2026-11-30T13:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.672,"lo":12.553,"p":"","q":"winkel"},{"t":"2026-11-30T15:00","tk":true,"n":"Eten & drinken","a":null,"c":"Eten & drinken","la":55.672,"lo":12.553,"p":"","q":"winkel"},{"t":"2026-12-01T19:00","tk":true,"n":"Boodschappen","a":null,"c":"Boodschappen","la":55.672,"lo":12.553,"p":"","q":"winkel"},{"t":"2026-12-03T20:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.6796,"lo":12.5911,"p":"","q":"winkel"},{"t":"2026-12-04T13:00","tk":true,"n":"Boodschappen","a":null,"c":"Boodschappen","la":55.6847,"lo":12.593,"p":"","q":"winkel"},{"t":"2026-12-05T13:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.672,"lo":12.553,"p":"","q":"winkel"},{"t":"2026-12-06T19:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.6847,"lo":12.593,"p":"","q":"winkel"},{"t":"2026-12-07T16:00","tk":true,"n":"Transport","a":null,"c":"Transport","la":55.6796,"lo":12.5911,"p":"","q":"winkel"},{"t":"2026-12-07T20:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.6867,"lo":12.5701,"p":"","q":"winkel"},{"t":"2026-12-08T10:00","tk":true,"n":"Transport","a":null,"c":"Transport","la":55.6929,"lo":12.5993,"p":"","q":"winkel"},{"t":"2026-12-08T17:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.6847,"lo":12.593,"p":"","q":"winkel"},{"t":"2026-12-09T15:00","tk":true,"n":"Boodschappen","a":null,"c":"Boodschappen","la":55.6668,"lo":12.5437,"p":"","q":"winkel"},{"t":"2026-12-11T19:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.672,"lo":12.553,"p":"","q":"winkel"},{"t":"2026-12-11T20:00","tk":true,"n":"Boodschappen","a":null,"c":"Boodschappen","la":55.6796,"lo":12.5911,"p":"","q":"winkel"},{"t":"2026-12-12T19:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.6736,"lo":12.5681,"p":"","q":"winkel"},{"t":"2026-12-13T17:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.672,"lo":12.553,"p":"","q":"winkel"},{"t":"2026-12-14T17:00","tk":true,"n":"Eten & drinken","a":null,"c":"Eten & drinken","la":55.6929,"lo":12.5993,"p":"","q":"winkel"},{"t":"2026-12-14T20:00","tk":true,"n":"Boodschappen","a":null,"c":"Boodschappen","la":55.6867,"lo":12.5701,"p":"","q":"winkel"},{"t":"2026-12-16T09:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.6847,"lo":12.593,"p":"","q":"winkel"},{"t":"2026-12-16T10:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.699,"lo":12.5768,"p":"","q":"winkel"},{"t":"2026-12-17T11:00","tk":true,"n":"Gezondheid & verzorging","a":null,"c":"Gezondheid & verzorging","la":55.6668,"lo":12.5437,"p":"","q":"winkel"},{"t":"2026-12-17T12:00","tk":true,"n":"Boodschappen","a":null,"c":"Boodschappen","la":55.6847,"lo":12.593,"p":"","q":"winkel"},{"t":"2026-12-21T13:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.6612,"lo":12.5916,"p":"","q":"winkel"},{"t":"2026-12-22T10:00","tk":true,"n":"Boodschappen","a":null,"c":"Boodschappen","la":55.6867,"lo":12.5701,"p":"","q":"winkel"},{"t":"2026-12-23T09:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.672,"lo":12.553,"p":"","q":"winkel"},{"t":"2026-12-23T10:00","tk":true,"n":"Boodschappen","a":null,"c":"Boodschappen","la":55.6847,"lo":12.593,"p":"","q":"winkel"},{"t":"2026-12-24T19:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.6847,"lo":12.593,"p":"","q":"winkel"},{"t":"2026-12-25T09:00","tk":true,"n":"Eten & drinken","a":null,"c":"Eten & drinken","la":55.6736,"lo":12.5681,"p":"","q":"winkel"},{"t":"2026-12-25T14:00","tk":true,"n":"Eten & drinken","a":null,"c":"Eten & drinken","la":55.672,"lo":12.553,"p":"","q":"winkel"},{"t":"2026-12-26T11:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.672,"lo":12.553,"p":"","q":"winkel"},{"t":"2026-12-26T17:00","tk":true,"n":"Uitgaan & tickets","a":null,"c":"Uitgaan & tickets","la":55.6761,"lo":12.5683,"p":"","q":"winkel"},{"t":"2026-12-26T20:00","tk":true,"n":"Shopping","a":null,"c":"Shopping","la":55.6668,"lo":12.5437,"p":"","q":"winkel"}],"zonder":[],"zonder_n":10,"gemaakt":"26/12/2026 12:00","publiek":true};
+const $ = id => document.getElementById(id), E = FIN.esc, PUB = !!D.publiek, e2 = v => v == null ? "" : FIN.eur(v, 2);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const PTS = D.pts.map((p, i) => ({ ...p, i, ms: new Date(p.t).getTime() }));
+const DAY = 864e5, last = PTS.length ? PTS[PTS.length - 1].ms : Date.now();
+const MODES = [["dag", "Dag", 1], ["week", "Week", 7], ["maand", "Maand", 30], ["kw", "3 mnd", 91], ["jaar", "Jaar", 365], ["alles", "Alles", 0]];
+const KORT = innerWidth < 900 ? 10 : 400;  
+let MAX = KORT, mode = "week", end = last, sel = null, map, layer, markers = [], playT = null;
+const MONTHS = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+const fmtD = ms => { const d = new Date(ms); return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
+const fmtDs = ms => { const d = new Date(ms); return `${d.getDate()}/${d.getMonth() + 1}`; };
+const fmtT = p => p.tk ? p.t.slice(11, 16) : "—";
+const km = (a, b) => { const r = Math.PI / 180, h = Math.sin((b.la - a.la) * r / 2) ** 2 + Math.cos(a.la * r) * Math.cos(b.la * r) * Math.sin((b.lo - a.lo) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(Math.min(1, h))); };
+const dayStart = ms => { const d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); };
+function range() {
+  const m = MODES.find(x => x[0] === mode);
+  if (!m[2]) return [-Infinity, Infinity];
+  const e = dayStart(end) + DAY;  
+  return [e - m[2] * DAY, e];
+}
+function visible() { const [a, b] = range(); return PTS.filter(p => p.ms >= a && p.ms < b); }
+function bar() {
+  $("per").innerHTML = `<div class="seg vol">${MODES.map(([k, l]) => `<button class="${k === mode ? "on" : ""}" data-m="${k}">${l}</button>`).join("")}</div>
+    <div class="stap"><button class="addbtn" id="prev" aria-label="Vorige periode">‹</button><button class="addbtn" id="next" aria-label="Volgende periode">›</button><button class="addbtn" id="play">▶ Afspelen</button></div>`;
+  document.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { mode = b.dataset.m; sel = null; MAX = KORT; bar(); draw(true); });
+  const m = MODES.find(x => x[0] === mode), [a, b] = range();
+  const step = dir => {  
+    const n = m[2] || 0; let e = end + dir * n * DAY;
+    const pool = dir < 0 ? PTS.filter(p => p.ms < a) : PTS.filter(p => p.ms >= b);
+    if (pool.length && !visibleAt(e)) e = dir < 0 ? pool[pool.length - 1].ms : pool[0].ms + (n - 1) * DAY;
+    end = Math.min(e, last); sel = null; MAX = KORT; bar(); draw(true);
+  };
+  const visibleAt = e => { const ee = dayStart(e) + DAY; return PTS.some(p => p.ms >= ee - m[2] * DAY && p.ms < ee); };
+  $("prev").disabled = !m[2] || !PTS.some(p => p.ms < a); $("next").disabled = !m[2] || !PTS.some(p => p.ms >= b);
+  $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
+  $("play").onclick = play;
+}
+const STOPS = [[37, 99, 235], [124, 58, 237], [219, 39, 119], [249, 115, 22]];  
+function colorAt(f) {
+  f = Math.max(0, Math.min(1, f)); const x = f * (STOPS.length - 1), k = Math.min(STOPS.length - 2, Math.floor(x)), r = x - k;
+  return `rgb(${STOPS[k].map((v, i) => Math.round(v + (STOPS[k + 1][i] - v) * r)).join(",")})`;
+}
+const GRAD = `linear-gradient(90deg, ${STOPS.map(c => `rgb(${c})`).join(", ")})`;
+const locKey = p => p.la.toFixed(4) + "," + p.lo.toFixed(4);
+function draw(fit, upto) {
+  const V = visible(), shown = upto == null ? V : V.slice(0, upto);
+  layer.clearLayers(); markers = [];
+  const t0 = V.length ? V[0].ms : 0, t1 = V.length ? V[V.length - 1].ms : 1;
+  const frac = p => t1 > t0 ? (p.ms - t0) / (t1 - t0) : 1;  
+  $("lgdA").textContent = V.length ? (t1 - t0 < DAY ? `${fmtT(V[0])}` : fmtDs(t0) + (new Date(t0).getFullYear() !== new Date(t1).getFullYear() ? "/" + String(new Date(t0).getFullYear()).slice(2) : "")) : "";
+  $("lgdB").textContent = V.length ? (t1 - t0 < DAY ? `${fmtT(V[V.length - 1])}` : fmtDs(t1) + (new Date(t0).getFullYear() !== new Date(t1).getFullYear() ? "/" + String(new Date(t1).getFullYear()).slice(2) : "")) : "";
+  const z = map.getZoom(), GRID = 18, pos = new Map();
+  const ck = p => { if (z >= 16) return locKey(p); const q = map.project([p.la, p.lo], z); return Math.round(q.x / GRID) + ":" + Math.round(q.y / GRID); };
+  const K = shown.map(ck);  
+  shown.forEach((p, i) => { const k = K[i]; if (!pos.has(k)) pos.set(k, []); pos.get(k).push(p); });
+  const at = k => { const g = pos.get(k); return [g.reduce((s, p) => s + p.la, 0) / g.length, g.reduce((s, p) => s + p.lo, 0) / g.length]; };
+  const segs = new Map();
+  for (let i = 1; i < shown.length; i++) {
+    const a = shown[i - 1], b = shown[i], ka = K[i - 1], kb = K[i];
+    if (ka === kb) continue;
+    const key = ka < kb ? ka + "|" + kb : kb + "|" + ka, s = segs.get(key);
+    segs.set(key, { a, b, ka, kb, f: frac(b), n: (s ? s.n : 0) + 1 });
+  }
+  const few = segs.size <= 80;
+  [...segs.values()].sort((x, y) => x.f - y.f).forEach(({ a, b, ka, kb, f, n }) => {
+    const far = km(a, b) > 150, c = colorAt(f), A = at(ka), B = at(kb);
+    L.polyline([A, B], { color: c, weight: far ? 1.6 : Math.min(5, 2 + .6 * (n - 1)), opacity: far ? .55 : .85,
+      dashArray: far ? "6 7" : null, lineCap: "round", interactive: false }).addTo(layer);
+    const pa = map.project(A, z), pb = map.project(B, z);
+    if (few && pa.distanceTo(pb) > 60) {  
+      const ang = Math.atan2(pb.y - pa.y, pb.x - pa.x) * 180 / Math.PI;
+      L.marker([(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], { interactive: false, keyboard: false,
+        icon: L.divIcon({ className: "arw", iconSize: [12, 12], html: `<svg viewBox="0 0 12 12" style="transform:rotate(${ang}deg)"><path d="M2 2 10 6 2 10z" fill="${c}" stroke="#fff" stroke-width="1"/></svg>` }) }).addTo(layer);
+    }
+  });
+  const taken = [];  
+  const free = (pt, w) => { const r = [pt.x + 8, pt.y - 10, pt.x + 14 + w, pt.y + 10];
+    if (taken.some(t => r[0] < t[2] && t[0] < r[2] && r[1] < t[3] && t[1] < r[3])) return false; taken.push(r); return true; };
+  const order = [...pos.keys()].sort((x, y) => { const gx = pos.get(x), gy = pos.get(y); return gy[gy.length - 1].ms - gx[gx.length - 1].ms; });  
+  const lab = new Set(order.length <= 60 ? order.filter(k => { const g = pos.get(k); return free(map.project(at(k), z), (mode === "dag" ? 40 : 82) + (g.length > 1 ? 22 : 0)); }) : []);
+  [...pos.keys()].sort((x, y) => { const gx = pos.get(x), gy = pos.get(y); return gx[gx.length - 1].ms - gy[gy.length - 1].ms; }).forEach(k => {
+    const g = pos.get(k), p = g[g.length - 1], approx = g.every(x => x.q === "stad" || x.q === "merk"), labels = lab.has(k);
+    const mk = L.circleMarker(at(k), { radius: Math.min(13, 4.5 + 2.2 * Math.sqrt(g.length - 1)), color: "#fff", weight: 2,
+      dashArray: approx ? "2 3" : null, fillColor: colorAt(frac(p)), fillOpacity: 1 }).addTo(layer);
+    const short = x => mode === "dag" ? fmtT(x) : `${fmtDs(x.ms)} ${fmtT(x)}`;
+    mk.bindTooltip(g.length > 1 && labels ? `${short(p)} <span style="opacity:.6">×${g.length}</span>` : short(p), { permanent: labels, direction: "right", offset: [9, 0], className: "tl" });
+    const rows = g.slice(-8).reverse().map(x => `${fmtD(x.ms)} · ${x.tk ? fmtT(x) : "tijd onbekend"} · ${E(x.n)}${PUB ? "" : " · " + e2(x.a)}`).join("<br>");
+    const names = new Set(g.map(x => x.n));
+    mk.bindPopup(`<div class="pp"><b>${names.size === 1 ? E(p.n) : names.size + " plekken"}</b>${g.length > 1 ? ` <span class="s">${g.length} aankopen</span>` : ""}<br><span class="s">${rows}${g.length > 8 ? "<br>…" : ""}${names.size === 1 && p.p ? "<br>" + E(p.p) : ""}${approx ? "<br>plek bij benadering" : ""}</span></div>`);
+    mk.on("click", () => { sel = p.i; list(V); });
+    g.forEach(x => { markers[x.i] = mk; });
+  });
+  if (fit && V.length) map.fitBounds(L.latLngBounds(V.map(p => [p.la, p.lo])), { padding: [30, 30], maxZoom: 16 });
+  if (upto == null) { head(V); list(V); }
+}
+function head(V) {
+  const [a, b] = range(), tot = V.reduce((s, p) => s + p.a, 0);
+  let dist = 0; for (let i = 1; i < V.length; i++) dist += km(V[i - 1], V[i]);
+  $("hv").textContent = V.length + (V.length === 1 ? " aankoop" : " aankopen");
+  $("hs").textContent = (mode === "alles" ? "Sinds " + (PTS[0] ? fmtD(PTS[0].ms) : "—") : mode === "dag" ? fmtD(a) : `${fmtD(a)} – ${fmtD(b - DAY)}`) + (PUB ? "" : ` · ${e2(-tot)}`);
+  const places = new Set(V.map(p => p.la.toFixed(3) + "," + p.lo.toFixed(3))).size;
+  const top = PUB ? null : V.reduce((m, p) => (!m || p.a < m.a ? p : m), null);
+  const far = V.reduce((m, p, i) => { if (!i) return m; const d = km(V[i - 1], p); return d > m[0] ? [d, V[i - 1], p] : m; }, [0]);
+  $("num").innerHTML = [["Afgelegd (in rechte lijnen)", dist < 10 ? dist.toLocaleString("nl-BE", { maximumFractionDigits: 1 }) + " km" : Math.round(dist).toLocaleString("nl-BE") + " km"],
+    ["Verschillende plekken", places], ...(PUB ? [] : [["Grootste aankoop", top ? `${E(top.n)} · ${e2(top.a)}` : "—"]]),
+    ["Grootste sprong", far[1] ? (PUB ? `${fmtD(far[1].ms)} · ` : `${E(far[1].n)} → ${E(far[2].n)} · `) + `${Math.round(far[0])} km` : "—"],
+    ["Tijdstip gekend", V.length ? Math.round(100 * V.filter(p => p.tk).length / V.length) + "%" : "—"]].map(([k, v]) => `<div>${k}</div><div>${v}</div>`).join("");
+}
+function list(V) {
+  let html = "", lastDay = "";
+  const R = V.slice().reverse().slice(0, MAX);
+  R.forEach(p => {
+    const d = p.t.slice(0, 10);
+    if (d !== lastDay) { html += `<div class="grp">${fmtD(p.ms)}</div>`; lastDay = d; }
+    html += `<div class="li ${sel === p.i ? "on" : ""}" data-i="${p.i}" role="button" tabindex="0"><div class="uur" style="--c:${colorAt(V.length > 1 && V[V.length - 1].ms > V[0].ms ? (p.ms - V[0].ms) / (V[V.length - 1].ms - V[0].ms) : 1)}">${fmtT(p)}</div>
+      <div class="mid"><div class="t">${E(p.n)}</div><div class="s">${PUB ? (p.tk ? "" : "tijd onbekend") : E(p.c)}${p.q === "stad" || p.q === "merk" ? " · bij benadering" : ""}</div></div><div class="end">${e2(p.a)}</div></div>`;
+  });
+  $("meer").hidden = V.length <= R.length; $("meer").textContent = `Meer tonen (${V.length - R.length})`; $("meer").onclick = () => { MAX += 60; list(V); };
+  $("lijst").innerHTML = html || '<div class="sub">Geen aankopen in deze periode.</div>';
+  $("lijst").querySelectorAll(".li").forEach(el => {
+    el.onclick = () => { const p = PTS[+el.dataset.i]; sel = p.i; map.flyTo([p.la, p.lo], Math.max(map.getZoom(), 15), { duration: .6 });
+      map.once("moveend", () => setTimeout(() => markers[p.i] && markers[p.i].openPopup(), 30)); list(V); if (innerWidth < 900) $("map").scrollIntoView({ behavior: "smooth", block: "center" }); };
+    el.onkeydown = e => { if (e.key === "Enter") el.click(); };
+  });
+}
+function play() {
+  if (playT) { clearInterval(playT); playT = null; $("play").textContent = "▶ Afspelen"; draw(false); return; }
+  const V = visible(); if (V.length < 2) return;
+  let k = 1; $("play").textContent = "■ Stop";
+  const ms = Math.max(40, Math.min(600, 9000 / V.length));
+  playT = setInterval(() => {
+    k++; draw(false, k);
+    const p = V[k - 1]; if (p) $("hs").textContent = `${fmtD(p.ms)} · ${fmtT(p)} · ${p.n}`;
+    if (k >= V.length) { clearInterval(playT); playT = null; $("play").textContent = "▶ Afspelen"; draw(false); }
+  }, ms);
+}
+function missing() {
+  if (PUB) { $("miss").innerHTML = `${D.zonder_n} aankopen staan niet op de kaart (online of geen plek gevonden). Bijgewerkt ${E(D.gemaakt)}.`; return; }
+  $("miss").innerHTML = D.zonder_n ? `${D.zonder_n} aankopen, online of winkel niet gevonden:<br>` +
+    D.zonder.map(([n, c]) => `${E(n)}${c > 1 ? ` <span class="m">×${c}</span>` : ""}`).join(" · ") +
+    `<div class="sub" style="margin-top:10px">Zelf vastzetten of verbergen: <code>locaties.json</code> → <code>handmatig</code>. Bijgewerkt ${E(D.gemaakt)}.</div>` : "Alles staat op de kaart.";
+}
+function load(src, isCss) {
+  return new Promise((ok, no) => { const el = document.createElement(isCss ? "link" : "script");
+    if (isCss) { el.rel = "stylesheet"; el.href = src; } else el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el); });
+}
+(async () => {
+  try { await Promise.all([load("https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", true), load("https://unpkg.com/leaflet@1.9.4/dist/leaflet.js")]); }
+  catch (e) { $("map").innerHTML = '<div class="sub" style="padding:20px">Kaart kon niet laden (geen internet?).</div>'; return; }
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  map = L.map("map", { zoomControl: true, attributionControl: true, preferCanvas: true });
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, className: dark ? "tiles-dark" : "tiles",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
+  layer = L.layerGroup().addTo(map);
+  map.on("zoomend", () => { if (!playT) draw(false, visible().length); });  
+  if (!PTS.length) { map.setView([55, 12], 11); }
+  bar(); draw(true); missing();
+})();
+</script>
+</body>
+</html>

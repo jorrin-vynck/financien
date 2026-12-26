@@ -1,0 +1,1193 @@
+<!doctype html>
+<html lang="nl">
+<head><meta name="robots" content="noindex, nofollow"><script>window.SITE_MODE = true; window.PUBLIC = true;</script><link rel="icon" type="image/png" sizes="64x64" href="/financien/favicon.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="/financien/favicon-32.png?v=2"><link rel="shortcut icon" href="/financien/favicon.png?v=2"><link rel="apple-touch-icon" href="/financien/apple-touch-icon.png?v=2">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mijn financiën</title>
+<style>
+#hero { order: 1; } #accCard { order: 2; } #budgetCard { order: 3; } #recvCard { order: 4; } #spendCard { order: 5; }
+#hero { padding-bottom: 0; }
+.hlinks { display: flex; gap: var(--sp2); margin-top: var(--sp3); } .hlinks > * { text-decoration: none; }
+#alarm { display: flex; align-items: center; justify-content: space-between; gap: var(--sp3); margin-bottom: var(--sp3); padding: var(--sp2) var(--sp4); border-radius: 14px;
+  background: color-mix(in srgb, var(--neg) 16%, transparent); font-size: var(--f-klein); font-weight: 600; }
+#alarm[hidden] { display: none; } #alarm button { flex: none; }
+.stale { color: var(--neg) !important; }
+.accs { display: flex; flex-direction: column; gap: var(--sp2); }
+.acc { border: 0; border-radius: 14px; padding: var(--sp3) var(--sp4); text-align: left; font: inherit; color: #fff; cursor: pointer; width: 100%;
+  display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px var(--sp3); }
+.acc .an { font-size: 15px; font-weight: 650; }
+.acc .at { font-size: 18px; font-weight: 700; letter-spacing: -.01em; text-align: right; white-space: nowrap; }
+.acc .al { grid-column: 1 / -1; font-size: 13.5px; opacity: .9; display: grid; gap: var(--sp1); margin-top: var(--sp2); padding-top: var(--sp2); border-top: 1px solid rgba(255,255,255,.25); }
+.acc .al div { display: flex; justify-content: space-between; gap: var(--sp3); } .acc .al span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acc.ba { background: #475569; color: #fff; }   .acc.bb { background: var(--bankb); } .acc.bc { background: var(--bankc); } .acc.bel { background: #2f6fdb; }  
+.bnav { display: flex; align-items: center; gap: var(--sp1); }
+.bnav span { font-size: var(--f-klein); font-weight: 600; min-width: 84px; text-align: center; }
+.btot { position: relative; margin-bottom: var(--sp3); } .btot .track { height: 10px; }
+.btot s { position: absolute; top: -4px; width: 2px; height: 18px; background: var(--text); opacity: .45; border-radius: 2px; }
+.opz { display: flex; justify-content: space-between; align-items: baseline; margin-top: var(--sp3); padding-top: var(--sp3); border-top: 1px solid var(--border); }
+#budgetCard h3, #txCard h3 { font-size: var(--f-kop); margin: 0; } .opz b { font-size: var(--f-kop); }
+.pot { padding: var(--sp2) 0; cursor: pointer; }
+.pot .ph { display: flex; justify-content: space-between; gap: var(--sp2); align-items: baseline; margin-bottom: 6px; }
+.pot .nm { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pot .vv { white-space: nowrap; }
+.pot.warn { --c: var(--amber); } .pot.over { --c: var(--neg); }
+#txCard { margin-top: var(--sp5); scroll-margin-top: 70px; } #txCard h3 { margin-bottom: var(--sp3); }
+#cats { margin-top: var(--sp3); } .cat .track { margin-top: 6px; }
+#rows { margin-top: var(--sp3); }
+.txtools { display: flex; flex-direction: column; gap: var(--sp2); }
+.txtools input[type=search] { width: 100%; }
+.fchips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.fchips::-webkit-scrollbar { display: none; }
+.fchip { flex: none; border: 0; background: var(--surface-2); color: var(--text-2); font-size: var(--f-klein); font-weight: 600; padding: 7px 12px; border-radius: 99px; white-space: nowrap; }
+.fchip.on { background: var(--text); color: var(--bg); }
+.li .end.in { color: var(--pos); }
+.sheet .btn { width: 100%; padding: 12px; }
+.sheet .opts { max-height: 40vh; overflow: auto; }
+</style>
+<meta name="theme-color" content="#f2f2f6" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><script>window.PAGE = "dash";</script><style>
+:root {
+  color-scheme: light;
+  --bg: #f2f2f6; --surface: #ffffff; --surface-2: #f5f5f8; --border: #e5e5ea; --card: #ffffff;
+  --text: #0c0c10; --text-2: #4d4d57; --muted: #6b6b76; --grid: #ececf1; --hover: rgba(0,0,0,.04);
+  --accent: #5b5bd6; --accent-soft: rgba(91,91,214,.12);
+  --pos: #0b8048; --neg: #d0353a; --pos-soft: rgba(11,128,72,.12); --neg-soft: rgba(208,53,58,.12);
+  --in: #0b8048; --out: #d0353a; --ref: #9a9aa4;
+  --s1: #5b5bd6; --s2: #f59e0b; --s3: #10b981; --s4: #ec4899; --s1-fill: rgba(91,91,214,.12);
+  --warn: #8f5600; --warn-soft: rgba(245,158,11,.16);
+  --p1: #5b5bd6; --p2: #f59e0b; --p3: #10b981; --p4: #ec4899;
+  --amber: #f59e0b; --org: #f97316; --cyan: #0ea5e9; --yl: #5b5bd6;
+  --banka: #000000; --banka-fg: #ffffff; --bankb: #0f766e; --bankc: #7c3aed;
+  --shadow: 0 1px 2px rgba(0,0,0,.04);
+  --radius: 20px; --tabbar: 64px;
+  --f-mini: 11px; --f-klein: 13px; --f-tekst: 15px; --f-kop: 17px; --f-cijfer: 20px; --f-groot: 28px; --f-held: 40px;
+  --sp1: 4px; --sp2: 8px; --sp3: 12px; --sp4: 16px; --sp5: 24px; --sp6: 32px;
+  --pad: var(--sp4); --gap: var(--sp4);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #000000; --surface: #111114; --surface-2: #1a1a1f; --border: #26262d; --card: #111114;
+    --text: #f4f4f6; --text-2: #b4b4be; --muted: #8f8f9b; --grid: #202027; --hover: rgba(255,255,255,.05);
+    --accent: #8b8cff; --accent-soft: rgba(139,140,255,.16);
+    --pos: #2fd075; --neg: #ff5c61; --pos-soft: rgba(47,208,117,.14); --neg-soft: rgba(255,92,97,.14);
+    --in: #2fd075; --out: #ff5c61; --ref: #8a8a96;
+    --s1: #8b8cff; --s2: #fbbf24; --s3: #34d399; --s4: #f472b6; --s1-fill: rgba(139,140,255,.16);
+    --warn: #fbbf24; --warn-soft: rgba(251,191,36,.16);
+    --p1: #8b8cff; --p2: #fbbf24; --p3: #34d399; --p4: #f472b6;
+    --amber: #fbbf24; --org: #fb923c; --cyan: #38bdf8; --yl: #8b8cff;
+    --banka: #000000; --banka-fg: #ffffff; --bankb: #0f766e; --bankc: #7c3aed;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg) !important; color: var(--text) !important;
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif !important;
+  -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1080px !important; margin: 0 auto; padding: var(--sp2) var(--sp4) calc(var(--tabbar) + var(--sp6) + env(safe-area-inset-bottom)) !important; }
+@media (min-width: 900px) { :root { --pad: var(--sp5); --gap: var(--sp5); } .wrap { padding-left: var(--sp5) !important; padding-right: var(--sp5) !important; } }
+body > .wrap > header, .wrap > header { display: none !important; }
+h1 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; margin: 0; }
+h2 { font-size: var(--f-kop) !important; font-weight: 650 !important; letter-spacing: -.01em; margin: 0 0 var(--sp3) !important; color: var(--text) !important; text-transform: none !important; }
+h3 { font-size: var(--f-tekst); font-weight: 600; margin: 0 0 8px; }
+a { color: var(--accent); text-decoration: none; }
+.sub, .note, .label, .src { color: var(--muted) !important; font-size: var(--f-klein); }
+.pos, .up, .g { color: var(--pos) !important; } .neg, .dn, .r { color: var(--neg) !important; }
+.card { background: var(--surface) !important; border: 0 !important; border-radius: var(--radius) !important; box-shadow: var(--shadow) !important; padding: var(--pad) !important; }
+.section { margin-top: var(--gap) !important; }
+.grid { gap: var(--gap) !important; }
+.row2 { margin-top: 12px !important; }
+.tile .label { font-size: var(--f-klein); } .tile .value { font-size: var(--f-cijfer); font-weight: 650; letter-spacing: -.01em; }
+table { width: 100%; border-collapse: collapse; font-size: var(--f-tekst); font-variant-numeric: tabular-nums; }
+th { text-align: left; color: var(--muted) !important; font-weight: 500; font-size: var(--f-klein); padding: 6px 8px; border-bottom: 1px solid var(--border); }
+td { padding: 10px 8px; border-bottom: 1px solid var(--grid); }
+tbody tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+@media (max-width: 600px) { .hide-s { display: none !important; } }
+input, select, textarea { font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; }
+input[type=range] { width: 100%; margin: var(--sp2) 0 0; padding: 0; border: 0; background: none; accent-color: var(--accent); }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+input[type=search] { -webkit-appearance: none; appearance: none; }
+.btn { font: inherit; font-size: var(--f-tekst); font-weight: 600; border: 0; background: var(--text); color: var(--bg); border-radius: 999px; padding: 9px 16px; cursor: pointer; }
+.btn.soft { background: var(--surface-2); color: var(--text); }
+.btn:disabled, button:disabled { opacity: .45; cursor: default; }
+.chip, .tag { display: inline-flex; align-items: center; gap: 6px; font-size: var(--f-klein); border-radius: 999px; padding: 3px 10px; background: var(--surface-2); color: var(--text-2); border: 0; }
+.seg, .seg-toggle, .ranges { display: inline-flex; gap: 2px; padding: 3px; background: var(--surface-2); border-radius: 999px; border: 0 !important; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.seg::-webkit-scrollbar, .ranges::-webkit-scrollbar { display: none; }
+.seg button, .seg-toggle button, .ranges button { font: inherit; font-size: var(--f-klein); font-weight: 600; border: 0 !important; background: transparent !important; color: var(--muted) !important;
+  padding: 6px 12px !important; border-radius: 999px !important; white-space: nowrap; min-height: 32px; }
+.seg button.on, .seg-toggle button.on, .ranges button.on { background: var(--surface) !important; color: var(--text) !important; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .seg button.on, :root:not([data-theme="light"]) .ranges button.on, :root:not([data-theme="light"]) .seg-toggle button.on { background: #2a2a31 !important; } }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--f-klein); color: var(--text-2); }
+svg text { fill: var(--muted); font-size: var(--f-mini); font-family: inherit; }
+svg { touch-action: pan-y; }
+details summary { cursor: pointer; color: var(--accent); font-weight: 600; list-style: none; }
+details summary::-webkit-details-marker { display: none; }
+::selection { background: var(--accent-soft); }
+.appbar { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px); padding-top: env(safe-area-inset-top); }
+.appbar .in { max-width: 1080px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 16px; min-height: 56px; }
+.appbar h1 { font-size: var(--f-cijfer); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.appbar .acts { display: flex; gap: 6px; }
+.iconbtn { width: 40px; height: 40px; border-radius: 999px; border: 0; background: var(--surface); color: var(--text); display: grid; place-items: center; cursor: pointer; padding: 0; box-shadow: var(--shadow); }
+.iconbtn svg { width: 20px; height: 20px; touch-action: manipulation; }
+.iconbtn.on { background: var(--text); color: var(--bg); }
+.iconbtn.spin svg { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; justify-content: space-around;
+  background: color-mix(in srgb, var(--surface) 88%, transparent); -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px);
+  border-top: 1px solid var(--border); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+.tabs a { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--muted); font-size: var(--f-mini); font-weight: 600; text-decoration: none; padding: 4px 0; min-height: 48px; justify-content: center; }
+.tabs a svg { width: 24px; height: 24px; }
+.tabs a.on { color: var(--text); }
+@media (min-width: 900px) {
+  :root { --tabbar: 0px; }
+  .tabs { position: static; background: transparent; border: 0; padding: 0; backdrop-filter: none; -webkit-backdrop-filter: none; justify-content: flex-end; gap: 4px; flex: none; }
+  .tabs a { flex: none; flex-direction: row; gap: 6px; font-size: var(--f-tekst); padding: 8px 12px; border-radius: 999px; min-height: 0; }
+  .tabs a svg { width: 18px; height: 18px; }
+  .tabs a.on { background: var(--surface); box-shadow: var(--shadow); }
+  .appbar .in { padding-left: var(--sp5); padding-right: var(--sp5); }
+}
+html.priv .pm { letter-spacing: .02em; }
+.toast { position: fixed; left: 50%; bottom: calc(var(--tabbar) + 20px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--text); color: var(--bg);
+  padding: 10px 16px; border-radius: 14px; z-index: 99; font-size: var(--f-tekst); font-weight: 500; max-width: calc(100vw - 32px); box-shadow: 0 8px 30px rgba(0,0,0,.25); }
+.toast.err { background: var(--neg); color: #fff; }
+.appbar .terug { color: inherit; text-decoration: none; display: inline-block; padding: 8px 12px 8px 4px; margin: -8px 0; }
+.toast button { border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; padding: 8px 4px 8px 10px; margin: -8px 0; cursor: pointer; }
+.sheet-bg { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.45); opacity: 0; transition: opacity .2s; }
+.sheet-bg.open { opacity: 1; }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 91; background: var(--surface); border-radius: 22px 22px 0 0; max-height: 88vh; overflow: auto;
+  padding: 8px 18px calc(22px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform .25s cubic-bezier(.2,.8,.2,1); overscroll-behavior: contain; }
+.sheet.open { transform: none; }
+.sheet .grab { width: 40px; height: 5px; border-radius: 9px; background: var(--border); margin: 0 auto 12px; }
+.sheet h3 { font-size: var(--f-kop); margin: 0 0 4px; }
+.sheet .srow { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; } .sheet .srow > * { flex: 1; min-width: 0; }
+.sheet .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.sheet .opt { padding: 10px 12px; border-radius: 12px; background: var(--surface-2); cursor: pointer; font-size: var(--f-tekst); }
+.sheet .opt.on { background: var(--text); color: var(--bg); }
+.sheet label { display: flex; gap: 8px; align-items: center; font-size: var(--f-tekst); color: var(--text-2); margin-top: 10px; }
+.sheet .close { position: absolute; right: 14px; top: 12px; }
+@media (min-width: 700px) {
+  .sheet { left: 50%; right: auto; bottom: auto; top: 50%; width: 460px; border-radius: 22px; transform: translate(-50%, -46%); opacity: 0; transition: transform .2s, opacity .2s; padding-bottom: 22px; }
+  .sheet.open { transform: translate(-50%, -50%); opacity: 1; }
+  .sheet .grab { display: none; }
+}
+.pop { position: fixed; z-index: 80; background: var(--surface); border-radius: 14px; padding: 12px; min-width: 240px; max-width: calc(100vw - 20px); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+.pop h4 { margin: 0 0 8px; font-size: var(--f-tekst); }
+.pop .row { display: flex; gap: 6px; margin: 6px 0; align-items: center; flex-wrap: wrap; } .pop .row > * { flex: 1; }
+.pop .opts { max-height: 260px; overflow: auto; }
+.pop .opt { padding: 7px 10px; cursor: pointer; border-radius: 8px; } .pop .opt:hover, .pop .opt.on { background: var(--surface-2); }
+.pop .muted { color: var(--muted); font-size: var(--f-klein); }
+#tip, .tip { background: var(--text) !important; color: var(--bg) !important; border: 0 !important; border-radius: 10px !important; padding: 7px 10px !important; font-size: var(--f-klein) !important; line-height: 1.45; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+#tip .sub, .tip .sub { color: inherit !important; opacity: .7; }
+html.touch #tip { transform: translate(-40%, calc(-100% - 46px)); }
+.fchart { position: relative; user-select: none; -webkit-user-select: none; touch-action: pan-y; cursor: crosshair; }
+.fchart svg { display: block; width: 100%; overflow: visible; }
+.fchart .flabel { position: absolute; top: 0; transform: translateX(-50%); font-size: var(--f-klein); color: var(--muted); white-space: nowrap; pointer-events: none; font-weight: 500; }
+.list { display: flex; flex-direction: column; }
+.li { display: flex; align-items: center; gap: var(--sp3); padding: var(--sp2) 0; min-height: 56px; cursor: pointer; border-radius: 12px; }
+.li.vast { cursor: default; } .dicht .li { min-height: 44px; padding: var(--sp1) 0; }
+.li .av { flex: none; width: 40px; height: 40px; border-radius: 999px; display: grid; place-items: center; font-size: 17px; font-weight: 700; background: var(--surface-2); color: var(--text-2); }
+.li .mid { flex: 1; min-width: 0; }
+.li .t { font-weight: 600; font-size: var(--f-tekst); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.li .s { color: var(--muted); font-size: var(--f-klein); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.li .end { text-align: right; font-weight: 600; white-space: nowrap; font-size: var(--f-tekst); }
+.li .end .s { font-weight: 500; }
+@media (hover: hover) { .li:hover { background: var(--hover); box-shadow: -8px 0 0 var(--hover), 8px 0 0 var(--hover); } }
+.a { color: var(--amber); } .c { color: var(--cyan); } .m { color: var(--muted); } .y { color: var(--accent); }
+.alert { background: var(--surface) !important; border-radius: var(--radius) !important; border: 0 !important; padding: 14px 16px !important; margin-bottom: 12px !important; box-shadow: inset 3px 0 0 var(--neg); }
+#logout { position: static !important; }
+[hidden] { display: none !important; }
+@layer delen {
+  button { font: inherit; cursor: pointer; }
+  .cols { display: flex; flex-direction: column; gap: var(--gap); }
+  .col { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+  .cols.volg > .col { display: contents; }  
+  @media (min-width: 900px) {
+    .cols { display: grid; grid-template-columns: var(--kolommen, minmax(0, 1.45fr) minmax(0, 1fr)); align-items: start; }
+    .cols.volg > .col { display: flex; }
+  }
+  .hero { padding: var(--sp2) 0; }
+  .hlabel { color: var(--muted); font-size: var(--f-klein); font-weight: 500; min-height: 20px; }
+  .hval { font-size: var(--f-held); font-weight: 700; letter-spacing: -.03em; line-height: 1.1; margin: 2px 0 4px; }
+  .hdelta, .hsub { font-size: var(--f-tekst); min-height: 22px; }
+  .hdelta { font-weight: 600; } .hdelta .sub { font-weight: 500; }
+  .hsub { color: var(--text-2); } .hsub b { font-weight: 650; }
+  .hchart { margin: var(--sp4) 0 var(--sp3); }
+  .card h2, .cardhead { display: flex; align-items: center; justify-content: space-between; gap: var(--sp2); }
+  .card h2 .sub { font-weight: 500; letter-spacing: 0; }
+  .cardhead { flex-wrap: wrap; margin-bottom: var(--sp3); }
+  .cardhead h2 { margin: 0 !important; }
+  .readout { display: flex; align-items: baseline; gap: var(--sp1) var(--sp2); flex-wrap: wrap; margin-bottom: var(--sp2); }
+  .big { font-size: var(--f-groot); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+  .grp { font-size: var(--f-klein); font-weight: 600; color: var(--muted); margin: var(--sp4) 0 var(--sp1); display: flex; justify-content: space-between; }
+  .grp:first-child { margin-top: 0; }
+  .kv { display: grid; grid-template-columns: minmax(0, auto) minmax(0, auto); justify-content: space-between; gap: var(--sp3) var(--sp4); font-size: var(--f-tekst); }
+  .kv > :nth-child(even) { text-align: right; font-weight: 600; }
+  .stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp3); }
+  .stats .l { font-size: var(--f-klein); color: var(--muted); }
+  .stats .v { font-size: var(--f-kop); font-weight: 700; letter-spacing: -.01em; white-space: nowrap; } .stats .pc { display: block; font-size: var(--f-klein); font-weight: 600; letter-spacing: 0; min-height: 19px; }
+  .empty { color: var(--muted); font-size: var(--f-tekst); padding: var(--sp3) 0; text-align: center; }
+  .track { height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+  .track > i { display: block; height: 100%; border-radius: 99px; background: var(--c, var(--accent)); }
+  .mix { display: flex; gap: 2px; height: 10px; border-radius: 99px; overflow: hidden; margin: var(--sp3) 0 var(--sp2); }
+  .lgd { display: flex; flex-wrap: wrap; gap: var(--sp1) var(--sp4); font-size: var(--f-klein); color: var(--text-2); }
+  .lgd i { display: inline-block; width: 14px; border-top: 2px solid; vertical-align: 3px; margin-right: 6px; }
+  .dot, .lgd i.dot { display: inline-block; flex: none; width: 8px; height: 8px; border: 0; border-radius: 99px; margin-right: var(--sp2); vertical-align: 1px; }
+  .pill { display: inline-block; font-size: var(--f-klein); font-weight: 600; padding: 1px 8px; border-radius: 99px; white-space: nowrap; }
+  .pill.pos, .pill.ok { background: var(--pos-soft); color: var(--pos); } .pill.neg, .pill.hi { background: var(--neg-soft); color: var(--neg); } .pill.lo { background: var(--warn-soft); color: var(--warn); }
+  .addbtn { border: 0; min-width: 32px; height: 32px; padding: 0 11px; border-radius: 99px; background: var(--surface-2); color: var(--text); font-size: var(--f-tekst); font-weight: 600; line-height: 1; }
+  .more { width: 100%; margin-top: var(--sp3); }
+  .seg.vol { display: flex; width: 100%; } .seg.vol button { flex: 1; padding: 6px 4px !important; }
+  .frow { display: flex; align-items: center; justify-content: space-between; gap: var(--sp3); font-weight: 600; } .frow input[type=number] { width: 104px; text-align: right; }
+  .sheet .sec { font-size: var(--f-klein); font-weight: 600; color: var(--muted); margin: var(--sp4) 0 var(--sp1); }
+  .sheet .desc { color: var(--text-2); font-size: var(--f-klein); word-break: break-word; }
+}
+html.ascii {
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --pix: "Silkscreen", "IBM Plex Mono", ui-monospace, monospace;  
+  --frame: color-mix(in srgb, var(--text) 28%, transparent);
+  --link: var(--accent);
+}
+html.ascii body { font-family: var(--mono) !important; font-size: 14px !important; letter-spacing: -.01em; }
+html.ascii *, html.ascii *::before, html.ascii *::after { border-radius: 0 !important; }
+html.ascii ::selection { background: var(--accent); color: var(--bg); }
+html.ascii input, html.ascii select, html.ascii textarea, html.ascii button { font-family: var(--mono) !important; }
+html.ascii .card { background: transparent !important; box-shadow: none !important; border-top: 1px dashed var(--frame) !important; }
+html.ascii :is(.stats > div, .mstats > div, .facts > div) { background: transparent !important; box-shadow: none !important; }
+html.ascii .li .av { background: transparent; }
+html.ascii h2 { text-transform: uppercase !important; letter-spacing: .04em; font-size: 15px !important; }
+html.ascii h2::before { content: ">> "; color: var(--accent); white-space: pre; }
+html.ascii .card h2 { justify-content: flex-start !important; } html.ascii .card h2 > :last-child { margin-left: auto; }
+html.ascii .appbar h1 { font-family: var(--pix); font-weight: 400; font-size: 24px; text-transform: uppercase; letter-spacing: .02em; line-height: 1; text-shadow: 0 0 10px color-mix(in srgb, var(--text) 35%, transparent); }
+html.ascii .appbar h1::after { content: "_"; margin-left: 2px; animation: ablink 1s steps(1) infinite; color: var(--accent); }
+@keyframes ablink { 50% { opacity: 0; } }
+html.ascii .appbar { background: var(--bg); border-bottom: 1px dashed var(--frame); }
+html.ascii :is(.hval, .big, .acc .at, .stats .v) {
+  font-family: var(--pix) !important; font-weight: 400 !important; letter-spacing: 0 !important; line-height: 1.1 !important;
+  text-shadow: 0 0 10px color-mix(in srgb, currentColor 40%, transparent); }
+html.ascii .hval { font-size: 38px; } html.ascii .big { font-size: 26px; } html.ascii .acc .at { font-size: 19px; }
+html.ascii :is(.grp, .stats .l, .hlabel) { text-transform: uppercase; letter-spacing: .05em; }
+html.ascii :is(.seg, .seg-toggle, .ranges) { background: transparent !important; outline: 0; box-shadow: none; }
+:root.ascii:not(.x) :is(.seg, .seg-toggle, .ranges) button, html.ascii :is(.btn, .addbtn, .fchip, .opt) {
+  background: transparent !important; color: var(--link) !important; box-shadow: none !important; outline: 0 !important; border: 0 !important; text-transform: uppercase; letter-spacing: .03em; }
+:root.ascii:not(.x) :is(.seg, .seg-toggle, .ranges) button::before, html.ascii :is(.btn, .addbtn, .fchip)::before { content: "["; color: var(--muted); }
+:root.ascii:not(.x) :is(.seg, .seg-toggle, .ranges) button::after, html.ascii :is(.btn, .addbtn, .fchip)::after { content: "]"; color: var(--muted); }
+:root.ascii:not(.x) :is(.seg, .seg-toggle, .ranges) button.on, html.ascii :is(.fchip.on, .sheet .opt.on) {
+  background: transparent !important; color: var(--text) !important; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-shadow: 0 0 8px color-mix(in srgb, var(--text) 40%, transparent); }
+html.ascii :is(button, a, .li, .acc, .opt):hover { text-decoration: underline; text-underline-offset: 3px; }
+html.ascii .iconbtn { background: transparent; box-shadow: none; outline: 0; color: var(--link); width: auto; padding: 0 6px; }
+html.ascii .iconbtn::before { content: "["; color: var(--muted); font: 16px var(--mono); } html.ascii .iconbtn::after { content: "]"; color: var(--muted); font: 16px var(--mono); }
+html.ascii .iconbtn { display: inline-flex; align-items: center; gap: 2px; }
+html.ascii .sheet .opt { padding: 6px 0; }
+html.ascii input:not([type=checkbox]):not([type=range]), html.ascii select, html.ascii textarea {
+  background: transparent !important; border: 0 !important; border-bottom: 1px dashed var(--frame) !important; caret-color: var(--accent); }
+html.ascii .pill { background: transparent !important; outline: 0; text-transform: uppercase; letter-spacing: 0; padding: 0 !important; font-size: 12px; }
+html.ascii .pill::before { content: "["; } html.ascii .pill::after { content: "]"; }
+html.ascii .acc { background: transparent !important; box-shadow: none !important; padding-left: 0; padding-right: 0; border-bottom: 1px dashed var(--frame); }
+html.ascii .acc.ba { color: var(--text) !important; } html.ascii .acc.bb { color: var(--bankb); } html.ascii .acc.bc { color: var(--bankc); } html.ascii .acc.bel { color: #4d8bf0; }
+html.ascii .acc .an, html.ascii .acc .al div span:first-child { overflow: hidden; white-space: nowrap; }
+html.ascii .acc .an::after, html.ascii .acc .al div span:first-child::after { content: " ................................................................"; opacity: .45; }
+html.ascii .acc .al { border-top: 0; opacity: 1; color: var(--text-2); }
+html.ascii .acc .al div { justify-content: flex-start; } html.ascii .acc .al div span:first-child { flex: 1 1 0; min-width: 0; } html.ascii .acc .al div span:last-child { flex: none; }
+html.ascii .acc .an { min-width: 0; }
+html.ascii :is(.track, .mix, .bar, .pbar, .alloc, .sbar) > :is(i, span, div) {
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px); mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px); }
+html.ascii .tabs { border-top: 1px dashed var(--frame); background: var(--bg) !important; backdrop-filter: none; }
+html.ascii .tabs a { color: var(--link) !important; }
+html.ascii .tabs a span { text-transform: uppercase; letter-spacing: .04em; }
+html.ascii .tabs a.on { color: var(--text) !important; }
+html.ascii .tabs a.on span::before { content: ">"; color: var(--accent); } html.ascii .tabs a.on span::after { content: "<"; color: var(--accent); }
+@media (min-width: 900px) { html.ascii .tabs { border-top: 0; } html.ascii .tabs a.on { background: transparent; box-shadow: none; } }
+html.ascii .sheet { box-shadow: none !important; border-top: 1px dashed var(--frame); }
+html.ascii .sheet .grab { background: none; height: auto; width: auto; text-align: center; color: var(--muted); font: 12px/1 var(--mono); }
+html.ascii .sheet .grab::before { content: "═══════"; }
+html.ascii .toast { font-family: var(--mono); box-shadow: none; }
+html.ascii .toast::before { content: "> "; }
+html.ascii body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 300;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 1px, transparent 1px 3px); }
+html.ascii .a-hit { animation: ahit .16s steps(2) 1; }
+@keyframes ahit { 0% { filter: invert(1) contrast(1.3); } 100% { filter: none; } }
+.a-spark { position: fixed; z-index: 400; pointer-events: none; font: 600 14px/1 "IBM Plex Mono", ui-monospace, monospace; color: var(--accent);
+  transition: transform .45s cubic-bezier(.2,.7,.3,1), opacity .45s; text-shadow: 0 0 6px currentColor; }
+@media (prefers-reduced-motion: reduce) { html.ascii .a-hit, html.ascii .appbar h1::after { animation: none; } }
+html.ascii .acc { overflow: hidden; min-width: 0; } html.ascii .acc .al { min-width: 0; } html.ascii .acc .al div { min-width: 0; }
+:root.ascii:not(.x) :is(.seg, .seg-toggle, .ranges) button { padding-left: 4px !important; padding-right: 4px !important; }
+html.ascii .card h2 .sub { font-size: 12px; text-transform: none; }
+</style><script>// Gedeeld thema: bovenbalk + tabbalk, bedragen verbergen, server-API, onderbladen en grafieken waarop je kan slepen.
+(() => {
+  const TAILNET = "";
+  const onServer = !window.SITE_MODE && location.protocol.startsWith("http") && !location.hostname.endsWith("github.io");
+  const snap = location.protocol === "file:";  
+  const pub = snap || !!window.PUBLIC || location.pathname.includes("/openbaar/");
+  const ghBase = snap ? "/financien/" : (() => { const p = location.pathname, i = p.indexOf("/financien/"); return i >= 0 ? p.slice(0, i + 11) : "/"; })();
+  const base = onServer ? "/" : ghBase + (pub ? "openbaar/" : "");
+  const I = {
+    dash: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    bel: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
+    proj: '<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>',
+    bood: '<circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/><path d="M2 3h3l2.6 12.2h11.2L21.5 7H6"/>',
+    beheer: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+    kaart: '<path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
+    bots: '<rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M9 13v2M15 13v2"/><circle cx="12" cy="3.5" r="1"/>',
+    eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    eyeoff: '<path d="M2 12s3.6-7 10-7c2 0 3.8.7 5.2 1.6M22 12s-3.6 7-10 7c-2 0-3.8-.7-5.2-1.6"/><path d="M3 3l18 18"/>',
+    refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    out: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M10 17l5-5-5-5M15 12H3"/>',
+  };
+  const svgI = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+  const PAGES = [["dash", "Overzicht", ""], ["bel", "Beleggen", "beleggingen"], ["bood", "Boodschappen", "boodschappen"], ["kaart", "Kaart", "kaart"], ["bots", "Bots", "bots"], ["beheer", "Beheer", "beheer"]];  
+  const ZONDER_KNOP = { vooruit: "dash" };  
+  const TITLES = { dash: "Overzicht", vooruit: "Vooruitkijken", bel: "Beleggingen", proj: "Toekomst", bood: "Boodschappen", kaart: "Kaart", bots: "Tradingbots", beheer: "Beheer" };
+  const href = p => p === "beheer" ? (onServer ? "/beheer" : base + "beheer/") : base + (p ? (onServer ? p : p + "/") : "");  
+  window.FIN = window.FIN || {};
+  const FONTS = "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Silkscreen&display=swap";
+  const loadFonts = () => { if (document.getElementById("asciiFonts")) return;
+    const l = document.createElement("link"); l.id = "asciiFonts"; l.rel = "stylesheet"; l.href = FONTS; document.head.appendChild(l); };
+  FIN.ascii = () => document.documentElement.classList.contains("ascii");
+  FIN.setStyle = on => { document.documentElement.classList.toggle("ascii", on); try { localStorage.setItem("fin_style", on ? "ascii" : "normaal"); } catch (e) {}
+    if (on) { loadFonts(); setTimeout(decodeAll, 50); } };
+  try { const st = new URLSearchParams(location.search).get("stijl");
+    if (st === "ascii" || st === "normaal") { localStorage.setItem("fin_style", st);
+      const u = new URL(location.href); u.searchParams.delete("stijl"); history.replaceState(null, "", u.pathname + u.search + u.hash); } } catch (e) {}
+  let styleOn = false; try { styleOn = localStorage.getItem("fin_style") === "ascii"; } catch (e) {}  
+  if (styleOn) { document.documentElement.classList.add("ascii"); loadFonts(); }
+  const GLYPHS = "0123456789#%&$@*+=?";
+  function decode(el) {
+    const nodes = []; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (/\d/.test(n.nodeValue)) nodes.push([n, n.nodeValue]);
+    if (!nodes.length) return; const t0 = performance.now(), D = 520;
+    const step = t => { const k = Math.min(1, (t - t0) / D);
+      for (const [nd, fin] of nodes) { if (!nd.isConnected) continue; let i = 0;
+        nd.nodeValue = fin.replace(/\d/g, ch => (i++ / 12 < k * 1.15 ? ch : GLYPHS[Math.random() * GLYPHS.length | 0])); }
+      if (k < 1) requestAnimationFrame(step); else for (const [nd, fin] of nodes) if (nd.isConnected) nd.nodeValue = fin; };
+    requestAnimationFrame(step);
+  }
+  function decodeAll() { if (!FIN.ascii() || document.documentElement.classList.contains("priv") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.querySelectorAll(".hval, .big, .acc .at, .stats .v").forEach(decode); }
+  addEventListener("load", () => setTimeout(decodeAll, 80));
+  const SPARK = ["*", "+", "·", "×", "#", "░", "▒", "/"];
+  document.addEventListener("pointerdown", e => {
+    if (!FIN.ascii() || e.button > 0) return;
+    const hit = e.target.closest && e.target.closest("button, a, .li, .acc, .pot, .opt, input[type=range]");
+    if (hit && !hit.closest(".fchart")) { hit.classList.remove("a-hit"); void hit.offsetWidth; hit.classList.add("a-hit"); setTimeout(() => hit.classList.remove("a-hit"), 200); }
+    if (e.target.closest && e.target.closest(".fchart")) return;  
+    for (let i = 0; i < 7; i++) {
+      const sp = document.createElement("span"); sp.className = "a-spark"; sp.textContent = SPARK[Math.random() * SPARK.length | 0];
+      sp.style.left = e.clientX - 4 + "px"; sp.style.top = e.clientY - 7 + "px"; document.body.appendChild(sp);
+      const ang = Math.random() * Math.PI * 2, dist = 18 + Math.random() * 26;
+      requestAnimationFrame(() => { sp.style.transform = `translate(${Math.cos(ang) * dist}px, ${Math.sin(ang) * dist}px) rotate(${(Math.random() - .5) * 90}deg)`; sp.style.opacity = "0"; });
+      setTimeout(() => sp.remove(), 480);
+    }
+  }, { passive: true, capture: true });
+  FIN.onServer = onServer; FIN.public = pub; FIN.canEdit = !pub;
+  FIN.apiBase = onServer ? "" : TAILNET;
+  FIN.icon = svgI;
+  FIN.href = k => { if (k in ZONDER_KNOP) return href(k); const p = PAGES.find(x => x[0] === k); return p ? href(p[2] === "beheer" ? "beheer" : p[2]) : "#"; };
+  FIN.eur = (v, d = 0) => (v < 0 ? "−" : "") + "€" + Math.abs(v).toLocaleString("nl-BE", { minimumFractionDigits: d, maximumFractionDigits: d });
+  FIN.signed = (v, d = 0) => (v >= 0 ? "+" : "−") + "€" + Math.abs(v).toLocaleString("nl-BE", { minimumFractionDigits: d, maximumFractionDigits: d });
+  FIN.pct = v => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toLocaleString("nl-BE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
+  FIN.esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const EURO = /([−+\-]?\s?€\s?)(\d[\d.  ]*(?:,\d+)?)/g;
+  const orig = new Map();
+  const maskNode = n => {
+    const t = n.nodeValue; if (!t || !t.includes("€") || !/€\s?\d/.test(t)) return;
+    if (!orig.has(n)) orig.set(n, t);
+    n.nodeValue = t.replace(EURO, (m, pre, num) => pre + (pub ? "•••" : num.replace(/\d/g, "•")));  
+  };
+  const walk = root => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) maskNode(n); };
+  let mo = null;
+  FIN.setPriv = on => {
+    document.documentElement.classList.toggle("priv", on);
+    if (!pub) try { localStorage.setItem("fin_priv", on ? "1" : "0"); } catch (e) {}
+    const b = document.getElementById("privBtn"); if (b) { b.innerHTML = svgI(on ? "eyeoff" : "eye"); b.title = on ? "Bedragen tonen" : "Bedragen verbergen"; }
+    if (on) { walk(document.body);
+      mo = mo || new MutationObserver(ms => { for (const m of ms) { if (m.type === "characterData") maskNode(m.target); else m.addedNodes.forEach(x => x.nodeType === 3 ? maskNode(x) : x.nodeType === 1 && walk(x)); } });
+      mo.observe(document.body, { subtree: true, childList: true, characterData: true });
+    } else { if (mo) mo.disconnect(); for (const [n, t] of orig) if (n.isConnected && /•/.test(n.nodeValue)) n.nodeValue = t; orig.clear(); }
+  };
+  FIN.toast = (msg, err = false, ms = 3000, knop = null) => {  
+    document.querySelectorAll(".toast").forEach(t => t.remove());
+    const t = document.createElement("div"); t.className = "toast" + (err ? " err" : ""); t.textContent = msg;
+    if (knop) { const b = document.createElement("button"); b.textContent = knop[0]; b.onclick = () => { t.remove(); knop[1](); }; t.append(" ", b); }
+    document.body.appendChild(t); setTimeout(() => t.remove(), ms);
+  };
+  FIN.api = async (action, args = {}) => {
+    let r;
+    try { r = await fetch(FIN.apiBase + "/api/beheer", { method: "POST", headers: { "X-Dashboard": "1", "Content-Type": "application/json" }, body: JSON.stringify({ action, args }) }); }
+    catch (e) { throw new Error(onServer ? "server niet bereikbaar" : "server niet bereikbaar: staat de verbinding aan?"); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.fout || "serverfout " + r.status);
+    return j;
+  };
+  let sheet = null;
+  FIN.closeSheet = () => { if (!sheet) return; const [bg, s] = sheet; sheet = null; bg.classList.remove("open"); s.classList.remove("open"); setTimeout(() => { bg.remove(); s.remove(); }, 250); document.documentElement.style.overflow = ""; };
+  FIN.sheet = html => {
+    FIN.closeSheet(); FIN.closePop();
+    const bg = document.createElement("div"); bg.className = "sheet-bg";
+    const s = document.createElement("div"); s.className = "sheet"; s.setAttribute("role", "dialog");
+    s.innerHTML = `<div class="grab"></div>${html}`;
+    document.body.append(bg, s); sheet = [bg, s];
+    document.documentElement.style.overflow = "hidden";
+    requestAnimationFrame(() => { bg.classList.add("open"); s.classList.add("open"); });
+    bg.onclick = FIN.closeSheet;
+    let y0 = null;
+    s.addEventListener("touchstart", e => { y0 = s.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+    s.addEventListener("touchmove", e => { if (y0 == null) return; const dy = e.touches[0].clientY - y0; if (dy > 0) { s.style.transition = "none"; s.style.transform = `translateY(${dy}px)`; } }, { passive: true });
+    s.addEventListener("touchend", e => { if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; s.style.transition = ""; s.style.transform = ""; y0 = null; if (dy > 90) FIN.closeSheet(); });
+    return s;
+  };
+  let pop = null;
+  FIN.closePop = () => { if (pop) { pop.remove(); pop = null; } };
+  FIN.pop = (anchor, html) => {
+    if (matchMedia("(max-width: 700px)").matches) return FIN.sheet(html.replace(/<h4>/g, "<h3>").replace(/<\/h4>/g, "</h3>"));
+    FIN.closePop(); pop = document.createElement("div"); pop.className = "pop"; pop.innerHTML = html; document.body.appendChild(pop);
+    const r = anchor.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    pop.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + "px";
+    pop.style.top = (r.bottom + h + 8 < innerHeight ? r.bottom + 4 : Math.max(8, r.top - h - 4)) + "px";
+    setTimeout(() => { const f = pop && pop.querySelector("input,select"); if (f) f.focus(); }, 0);
+    return pop;
+  };
+  document.addEventListener("mousedown", e => { if (pop && !pop.contains(e.target)) FIN.closePop(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { FIN.closePop(); FIN.closeSheet(); } });
+  function scrubber(el, n, xOf, onMove, onEnd, onTap) {
+    let active = false, sx = 0, moved = false;
+    if (el._scrub) el._scrub.abort();  
+    const on = { signal: (el._scrub = new AbortController()).signal };
+    const idx = e => { const r = el.getBoundingClientRect(), px = e.clientX - r.left; let best = 0, bd = 1e9;
+      for (let i = 0; i < n; i++) { const d = Math.abs(xOf(i) - px); if (d < bd) { bd = d; best = i; } } return best; };
+    el.addEventListener("pointerdown", e => { active = true; sx = e.clientX; moved = false; if (e.pointerType !== "mouse") { try { el.setPointerCapture(e.pointerId); } catch (_) {} } onMove(idx(e)); }, on);
+    el.addEventListener("pointermove", e => { if (Math.abs(e.clientX - sx) > 6) moved = true; if (active || e.pointerType === "mouse") onMove(idx(e)); }, on);
+    const end = e => { const was = active; active = false; if (e.type === "pointerup" && was && !moved && onTap) onTap(idx(e)); if (e.pointerType !== "mouse" || e.type === "pointerleave") onEnd(); };
+    el.addEventListener("pointerup", end, on); el.addEventListener("pointercancel", end, on); el.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") end(e); }, on);
+  }
+  const niceStep = span => { const raw = span / 3, p = Math.pow(10, Math.floor(Math.log10(raw || 1))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(s => raw <= s); };
+  FIN.line = (el, o) => {
+    o = { ...o, label: null };  
+    const S = o.series.filter(s => s.vals && s.vals.length), n = S.length ? S[0].vals.length : 0;
+    const W = Math.max(200, el.clientWidth), H = o.height || 200, T = o.label ? 22 : 8, B = o.xlabels ? 22 : 6, R = o.axis ? 46 : 2, L = 2;
+    el.classList.add("fchart");
+    if (!n) { el.innerHTML = `<div class="sub" style="padding:20px 0">Nog geen gegevens.</div>`; return; }
+    const all = S.flatMap(s => s.lo ? [...s.vals, ...s.lo] : s.vals).filter(v => v != null); if (o.base != null) all.push(o.base); if (o.zero) all.push(0);
+    let lo = Math.min(...all), hi = Math.max(...all); if (hi - lo < 1e-9) { hi += 1; lo -= 1; }
+    let step = null; if (o.axis) { step = niceStep(hi - lo); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step; }
+    else { const pad = (hi - lo) * .08; lo -= pad; hi += pad; }
+    const x = i => L + (W - L - R) * (n === 1 ? .5 : i / (n - 1)), y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+    const P = vals => { let s = "", on = false; vals.forEach((v, i) => { if (v == null) { on = false; return; } s += `${on ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`; on = true; }); return s; };
+    let g = "";
+    if (o.axis) for (let v = lo; v <= hi + step / 2; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${W - R + 6}" y="${y(v) + 4}">${(o.fmt || FIN.eur)(Math.abs(v) < step / 1e6 ? 0 : v)}</text>`;
+    if (o.xlabels) { const k = Math.min(n, W < 420 ? 3 : 5); for (let j = 0; j < k; j++) { const i = Math.round(j * (n - 1) / Math.max(1, k - 1));
+      g += `<text x="${x(i)}" y="${H - 5}" text-anchor="${j === 0 ? "start" : j === k - 1 ? "end" : "middle"}">${o.xlabels(i)}</text>`; } }
+    if (o.base != null) g += `<line x1="${L}" x2="${W - R}" y1="${y(o.base)}" y2="${y(o.base)}" stroke="var(--muted)" stroke-dasharray="1 4" stroke-linecap="round" opacity=".7"/>`;
+    const gid = "g" + Math.random().toString(36).slice(2, 8);
+    S.forEach((s, k) => {
+      if (s.lo) {  
+        g += `<path d="${P(s.vals)}${s.lo.map((v, i) => `L${x(s.lo.length - 1 - i).toFixed(1)},${y(s.lo[s.lo.length - 1 - i]).toFixed(1)}`).join("")}Z" fill="${s.color}" opacity="${s.opacity || .15}"/>`;
+        return; }
+      if (s.fill) { const first = s.vals.findIndex(v => v != null);
+        g += `<defs><linearGradient id="${gid}${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.color}" stop-opacity=".22"/><stop offset="1" stop-color="${s.color}" stop-opacity="0"/></linearGradient></defs>
+          <path d="${P(s.vals)}L${x(n - 1)},${H - B}L${x(first)},${H - B}Z" fill="url(#${gid}${k})"/>`; }
+      g += `<path d="${P(s.vals)}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2}" stroke-linejoin="round" stroke-linecap="round" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""}/>`;
+    });
+    for (const m of o.marks || []) {  
+      const v = S.at(-1).vals[m.i]; if (v == null) continue;
+      g += `<circle cx="${x(m.i)}" cy="${y(v)}" r="4" fill="${m.hollow ? "var(--surface)" : m.color}" stroke="${m.hollow ? m.color : "var(--surface)"}" stroke-width="2"/>`
+        + (m.text ? `<text x="${Math.max(16, Math.min(W - R - 16, x(m.i)))}" y="${y(v) + (m.hollow ? 18 : -9)}" text-anchor="middle" paint-order="stroke" stroke="var(--surface)" stroke-width="3">${m.text}</text>` : "");
+    }
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}">${g}<line class="cx" y1="${T - 4}" y2="${H - B}" stroke="var(--muted)" stroke-width="1" opacity="0"/>
+      ${S.map((s, k) => s.dot === false || s.lo ? "" : `<circle class="cd" data-k="${k}" r="5" fill="${s.color}" stroke="var(--surface)" stroke-width="2" opacity="0"/>`).join("")}</svg>${o.label ? `<div class="flabel" style="opacity:0"></div>` : ""}`;
+    const svg = el.querySelector("svg"), cx = svg.querySelector(".cx"), dots = [...svg.querySelectorAll(".cd")], lab = el.querySelector(".flabel");
+    scrubber(el, n, x, i => {
+      cx.setAttribute("x1", x(i)); cx.setAttribute("x2", x(i)); cx.setAttribute("opacity", .6);
+      dots.forEach(d => { const v = S[+d.dataset.k].vals[i]; if (v == null) return d.setAttribute("opacity", 0); d.setAttribute("cx", x(i)); d.setAttribute("cy", y(v)); d.setAttribute("opacity", 1); });
+      if (lab) { lab.textContent = o.label(i); lab.style.opacity = 1; lab.style.left = Math.max(lab.offsetWidth / 2, Math.min(W - R - lab.offsetWidth / 2, x(i))) + "px"; }
+      if (o.onScrub) o.onScrub(i);
+    }, () => { cx.setAttribute("opacity", 0); dots.forEach(d => d.setAttribute("opacity", 0)); if (lab) lab.style.opacity = 0; if (o.onScrub) o.onScrub(null); });
+  };
+  FIN.bars = (el, o) => {
+    const n = o.labels.length, S = o.series, W = Math.max(200, el.clientWidth), H = o.height || 180, T = 8, B = 22, R = o.axis ? 46 : 0, L = 0;
+    el.classList.add("fchart");
+    if (!n) { el.innerHTML = `<div class="sub" style="padding:20px 0">Nog geen gegevens.</div>`; return; }
+    const all = S.flatMap(s => s.vals); let lo = Math.min(0, ...all), hi = Math.max(0, ...all, 1e-9);
+    const step = niceStep(hi - lo); lo = Math.floor(lo / step + 1e-9) * step; hi = Math.ceil(hi / step - 1e-9) * step; if (hi === lo) hi = lo + step;
+    const slot = (W - L - R) / n, x = i => L + slot * (i + .5), y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+    const gap = S.length > 1 ? 2 : 0, bw = Math.max(3, Math.min(26, (slot * .62 - gap * (S.length - 1)) / S.length));
+    let g = "";
+    if (o.axis) for (let v = lo; v <= hi + step / 2; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${W - R + 6}" y="${y(v) + 4}">${(o.fmt || FIN.eur)(Math.abs(v) < step / 1e6 ? 0 : v)}</text>`;
+    if (lo < 0) g += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)" opacity=".5"/>`;
+    for (let i = 0; i < n; i++) {
+      const tot = S.length * bw + gap * (S.length - 1); let bars = "";
+      S.forEach((s, k) => { const v = s.vals[i]; if (!v) return; const x0 = x(i) - tot / 2 + k * (bw + gap), y0 = y(0), y1 = y(v), h = Math.abs(y0 - y1), r = Math.min(4, h, bw / 2), up = v > 0;
+        const c = typeof s.color === "function" ? s.color(v, i) : s.color;
+        bars += up ? `<path d="M${x0},${y0}V${y1 + r}q0,-${r} ${r},-${r}H${x0 + bw - r}q${r},0 ${r},${r}V${y0}Z" fill="${c}"/>`
+                   : `<path d="M${x0},${y0}V${y1 - r}q0,${r} ${r},${r}H${x0 + bw - r}q${r},0 ${r},-${r}V${y0}Z" fill="${c}"/>`; });
+      g += `<g class="bg" data-i="${i}" opacity="${o.selected != null && o.selected !== i ? .4 : 1}">${bars}</g>`;
+    }
+    const k = n <= 13 ? n : Math.min(n, W < 420 ? 4 : 6), every = n <= 13 ? (W / n < 26 ? 2 : 1) : null;
+    if (o.xlabel) for (let j = 0; j < (every ? n : k); j++) { const i = every ? j : Math.round(j * (n - 1) / Math.max(1, k - 1)); if (every && (n - 1 - i) % every) continue;
+      g += `<text x="${every ? x(i) : j === 0 ? L : j === k - 1 ? W - R : x(i)}" y="${H - 5}" text-anchor="${every || (j && j < k - 1) ? "middle" : j ? "end" : "start"}" style="${o.selected === i ? "fill:var(--text);font-weight:700" : ""}">${o.xlabel(i)}</text>`; }
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}">${g}</svg>`;
+    const groups = [...el.querySelectorAll(".bg")];
+    const dim = i => groups.forEach((gg, j) => gg.setAttribute("opacity", i == null ? (o.selected != null && o.selected !== j ? .4 : 1) : j === i ? 1 : .35));
+    scrubber(el, n, x, i => { dim(i); if (o.onScrub) o.onScrub(i); }, () => { dim(null); if (o.onScrub) o.onScrub(null); }, o.onPick);
+  };
+  let tsvg = null;
+  addEventListener("pointerdown", e => { if (e.pointerType === "touch") document.documentElement.classList.add("touch"); }, { passive: true, capture: true });
+  const fwd = e => {
+    if (e.pointerType !== "touch") return;
+    const t = document.elementFromPoint(e.clientX, e.clientY), s = t && t.closest && t.closest("svg");
+    if (e.type === "pointerdown") tsvg = s && !s.closest(".fchart") ? s : null;
+    if (!tsvg) return;
+    (t && tsvg.contains(t) ? t : tsvg).dispatchEvent(new MouseEvent("mousemove", { clientX: e.clientX, clientY: e.clientY, bubbles: true }));
+  };
+  addEventListener("pointerdown", fwd, { passive: true }); addEventListener("pointermove", fwd, { passive: true });
+  const tend = () => { if (tsvg) { tsvg.dispatchEvent(new MouseEvent("mouseleave")); tsvg = null; } };
+  addEventListener("pointerup", tend); addEventListener("pointercancel", tend);
+  const queued = [];
+  FIN.addAction = (icon, title, onclick, id) => {
+    const acts = document.querySelector(".appbar .acts"); if (!acts) { queued.push([icon, title, onclick, id]); return null; }
+    const b = document.createElement("button"); b.className = "iconbtn"; b.title = title; b.setAttribute("aria-label", title); b.innerHTML = svgI(icon); b.onclick = onclick; if (id) b.id = id;
+    acts.prepend(b); return b;
+  };
+  function bar() {
+    const page = window.PAGE || "dash";
+    const pages = PAGES.filter(([k]) => !(pub && (k === "beheer" || k === "bots")));
+    const el = document.createElement("div"); el.className = "appbar";
+    el.innerHTML = `<div class="in"><h1>${page in ZONDER_KNOP ? `<a class="terug" href="${FIN.href(ZONDER_KNOP[page])}" aria-label="Terug">‹</a> ` : ""}${TITLES[page] || ""}</h1><nav class="tabs" id="tabs">${pages.map(([k, l, p]) =>
+      `<a href="${href(p === "beheer" ? "beheer" : p)}" class="${k === (ZONDER_KNOP[page] || page) ? "on" : ""}" ${k === page ? 'aria-current="page"' : ""}>${svgI(k)}<span>${l}</span></a>`).join("")}</nav>
+      <div class="acts">${pub ? "" : `<button id="privBtn" class="iconbtn" aria-label="Bedragen verbergen">${svgI("eye")}</button>`}</div></div>`;
+    document.body.prepend(el);
+    const tabs = el.querySelector(".tabs"), mq = matchMedia("(min-width: 900px)");
+    const place = () => { if (mq.matches) el.querySelector(".in").insertBefore(tabs, el.querySelector(".acts")); else document.body.appendChild(tabs); };
+    place(); mq.addEventListener ? mq.addEventListener("change", place) : mq.addListener(place);
+    tabs.addEventListener("click", e => { const t = e.target.closest("a"); if (!t) return;
+      try { const u = new URL(t.href, location.href); if (u.origin !== location.origin) { u.searchParams.set("stijl", FIN.ascii() ? "ascii" : "normaal"); t.href = u.href; } } catch (er) {} });
+    const pb = document.getElementById("privBtn"); if (pb) pb.onclick = () => FIN.setPriv(!document.documentElement.classList.contains("priv"));
+    const lo = document.getElementById("logout"); if (lo) { lo.className = "iconbtn"; lo.removeAttribute("style"); lo.innerHTML = svgI("out"); lo.title = "Afmelden"; el.querySelector(".acts").appendChild(lo); }
+    document.addEventListener("keydown", e => {
+      if (e.metaKey || e.ctrlKey || e.altKey || /input|select|textarea/i.test(document.activeElement.tagName)) return;
+      if (/^[1-6]$/.test(e.key)) { const a = document.querySelectorAll("#tabs a")[+e.key - 1]; if (a) a.click(); }
+      else if (e.key.toLowerCase() === "b" && pb) pb.click();
+      else if (e.key === "/") { const q = document.querySelector("input[type=search]"); if (q) { e.preventDefault(); q.focus(); } }
+    });
+    queued.splice(0).forEach(a => FIN.addAction(...a));
+    let on = false; try { on = localStorage.getItem("fin_priv") === "1"; } catch (e) {}
+    if (pub) { FIN.setPriv(true);  
+      const lock = FIN.addAction("lock", "Ontgrendelen met code", () => { location.href = ghBase; }); }
+    else if (on) FIN.setPriv(true);
+    document.dispatchEvent(new Event("fin:ready"));
+  }
+  addEventListener("load", () => { const lo = document.getElementById("logout"), acts = document.querySelector(".appbar .acts");
+    if (lo && acts && !acts.contains(lo)) { lo.className = "iconbtn"; lo.removeAttribute("style"); lo.innerHTML = svgI("out"); lo.title = "Afmelden"; acts.appendChild(lo); } });
+  if (window.SITE_MODE && !pub) {
+    const touch = () => { try { const s = JSON.parse(sessionStorage.getItem("fin_sess") || "null"); if (s) { s.exp = Date.now() + 30 * 60 * 1000; sessionStorage.setItem("fin_sess", JSON.stringify(s)); } } catch (e) {} };
+    let last = 0; ["click", "keydown", "scroll", "touchstart"].forEach(ev => addEventListener(ev, () => { if (Date.now() - last > 30000) { last = Date.now(); touch(); } }, { passive: true }));
+    touch();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bar); else bar();
+})();
+</script></head>
+<body>
+<div class="wrap">
+  <div id="alarm" role="status" hidden></div>
+  <div class="cols volg">
+    <div class="col">
+      <section class="hero" id="hero">
+        <div class="hlabel" id="hlabel">Vermogen</div>
+        <div class="hval" id="hval">—</div>
+        <div class="hdelta" id="hdelta"></div>
+        <div class="hsub sub" id="hchange" hidden></div>
+        <div class="hlinks"><button class="fchip" id="wopen" aria-expanded="false" aria-controls="wbox">Verloop</button><a class="fchip" id="toAhead">Vooruitkijken ›</a></div>
+        <div id="wbox" hidden>
+          <div class="hchart" id="wchart"></div>
+          <div class="sub" id="wnote" style="margin:-4px 0 10px" hidden></div>
+          <div class="seg vol" id="wrange"></div>
+        </div>
+      </section>
+      <section class="card" id="accCard">
+        <h2>Rekeningen <span class="sub" id="refreshNote"></span></h2>
+        <div class="accs" id="banks"></div>
+      </section>
+      <section class="card" id="spendCard">
+        <div class="cardhead">
+          <h2>Uitgaven</h2>
+          <div class="seg" id="spendMode"><button data-m="out" class="on">Uit</button><button data-m="net">In en uit</button></div>
+        </div>
+        <div class="readout"><span class="big" id="spendBig"></span><span class="sub" id="spendSub"></span></div>
+        <div id="monthly"></div>
+        <div class="list" id="cats"></div>
+        <button class="btn soft more" id="moreCats" hidden></button>
+        <div id="txCard"><h3>Transacties</h3>
+        <div class="txtools">
+          <input type="search" id="q" placeholder="Zoek op naam of omschrijving" enterkeyhint="search">
+          <div class="fchips" id="fchips">
+            <span id="catChip" style="display:contents"></span>
+            <button class="fchip" id="allMonths">Alle maanden</button>
+          </div>
+        </div>
+        <div id="rows" class="list"></div>
+        <button class="btn soft more" id="moreRows" hidden>Meer tonen</button>
+        </div>
+      </section>
+    </div>
+    <div class="col">
+      <section class="card" id="budgetCard">
+        <div class="cardhead">
+          <h2>Budget</h2>
+          <div class="seg" id="periodToggle"><button data-p="maand" class="on">Maand</button><button data-p="week">Week</button></div>
+        </div>
+        <div class="cardhead">
+          <div><div class="big" id="bLeft"></div><div class="sub" id="bSub"></div></div>
+          <div class="bnav" id="weekNav"><button class="addbtn" data-w="-1" aria-label="Vorige">‹</button><span id="weekLabel"></span><button class="addbtn" data-w="1" aria-label="Volgende">›</button></div>
+        </div>
+        <div class="btot" id="bBar"></div>
+        <div id="budget"></div>
+        <div id="saveBox">
+          <div class="opz"><h3>Opzij</h3><b id="sBig"></b></div>
+          <div class="sub" id="sSub"></div>
+          <div class="list dicht" id="save"></div>
+        </div>
+      </section>
+      <section class="card" id="recvCard">
+        <h2>Nog te ontvangen <span><span id="recvTotal"></span> <button class="addbtn" id="recvAdd" aria-label="Toevoegen">+</button></span></h2>
+        <div class="list" id="recv"></div>
+      </section>
+    </div>
+  </div>
+</div>
+<script>
+const DATA = {"vooruit":{"op":"2026-12-26","einde":"2027-06-26","niet":[],"let_op":[],"status":"ok","start":1300,"per_dag":28,"week_s":71,"weken":13,"komt":[{"d":"2027-01-01","n":"Huur","a":-500.0,"s":"kost"},{"d":"2027-01-03","n":"Vaste kosten","a":-20.0,"s":"kost"},{"d":"2027-01-10","n":"Voorbeeldwerk","a":1000.0,"s":"inkomst"},{"d":"2027-01-12","n":"Sparen en beleggen","a":-100.0,"s":"sparen"},{"d":"2027-02-01","n":"Huur","a":-500.0,"s":"kost"},{"d":"2027-02-03","n":"Vaste kosten","a":-20.0,"s":"kost"},{"d":"2027-02-10","n":"Voorbeeldwerk","a":1000.0,"s":"inkomst"},{"d":"2027-02-12","n":"Sparen en beleggen","a":-100.0,"s":"sparen"},{"d":"2027-03-01","n":"Huur","a":-500.0,"s":"kost"},{"d":"2027-03-03","n":"Vaste kosten","a":-20.0,"s":"kost"},{"d":"2027-03-10","n":"Voorbeeldwerk","a":1000.0,"s":"inkomst"},{"d":"2027-03-12","n":"Sparen en beleggen","a":-100.0,"s":"sparen"},{"d":"2027-04-01","n":"Huur","a":-500.0,"s":"kost"},{"d":"2027-04-03","n":"Vaste kosten","a":-20.0,"s":"kost"},{"d":"2027-04-10","n":"Voorbeeldwerk","a":1000.0,"s":"inkomst"},{"d":"2027-04-12","n":"Sparen en beleggen","a":-100.0,"s":"sparen"},{"d":"2027-05-01","n":"Huur","a":-500.0,"s":"kost"},{"d":"2027-05-03","n":"Vaste kosten","a":-20.0,"s":"kost"},{"d":"2027-05-10","n":"Voorbeeldwerk","a":1000.0,"s":"inkomst"},{"d":"2027-05-12","n":"Sparen en beleggen","a":-100.0,"s":"sparen"},{"d":"2027-06-01","n":"Huur","a":-500.0,"s":"kost"},{"d":"2027-06-03","n":"Vaste kosten","a":-20.0,"s":"kost"},{"d":"2027-06-10","n":"Voorbeeldwerk","a":1000.0,"s":"inkomst"},{"d":"2027-06-12","n":"Sparen en beleggen","a":-100.0,"s":"sparen"}]},"access":{"Bank A":{"gebruikt":0,"over":4,"max":4,"laatst":"2026-12-26 12:00"},"Bank B":{"gebruikt":0,"over":4,"max":4,"laatst":"2026-12-26 12:00"},"Bank C":{"gebruikt":0,"over":4,"max":4,"laatst":"2026-12-26 12:00"}},"tegoeden":{"open":[{"id":"","soort":"handmatig","omschrijving":"Terugbetaling","detail":"","van":"•••","bedrag":25,"verwacht":null,"status":"open"}],"recent_ontvangen":[],"totaal_open":25},"txs":[{"id":"","d":"2026-12-26","a":-23,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-12-26","a":-4,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-12-26","a":-77,"n":"Shopping","o":"","c":"Shopping","acc":"Lopend","s":""},{"id":"","d":"2026-12-26","a":-25,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"BankB","s":""},{"id":"","d":"2026-12-25","a":-25,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-12-25","a":-22,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-12-25","a":-31,"n":"Shopping","o":"","c":"Shopping","acc":"Lopend","s":""},{"id":"","d":"2026-12-23","a":-27,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-12-22","a":-27,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-12-22","a":-8,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2026-12-21","a":-6,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-12-21","a":-12,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-12-20","a":-23,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-12-19","a":-12,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-12-19","a":-40,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"BankB","s":""},{"id":"","d":"2026-12-17","a":-10,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-12-17","a":-7,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2026-12-16","a":-16,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-12-15","a":-9,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-12-12","a":-3,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-12-12","a":-100,"n":"Beleggen & sparen","o":"","c":"Beleggen & sparen","acc":"Lopend","s":""},{"id":"","d":"2026-12-11","a":-7,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-12-11","a":-28,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-12-10","a":1000,"n":"Inkomsten","o":"","c":"Inkomsten","acc":"BankB","s":"Voorbeeldwerk"},{"id":"","d":"2026-12-09","a":-9,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-12-09","a":-20,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-12-09","a":-10,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-12-08","a":-9,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-12-08","a":-39,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"Lopend","s":""},{"id":"","d":"2026-12-07","a":-42,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-12-06","a":-44,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-12-06","a":-19,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-12-05","a":-35,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-12-05","a":-10,"n":"Abonnementen","o":"","c":"Abonnementen","acc":"Lopend","s":""},{"id":"","d":"2026-12-04","a":-10,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-12-03","a":-20,"n":"Vaste kosten","o":"","c":"Vaste kosten","acc":"BankC","s":""},{"id":"","d":"2026-12-02","a":-5,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-12-01","a":-90,"n":"Shopping","o":"","c":"Shopping","acc":"Lopend","s":""},{"id":"","d":"2026-12-01","a":-500,"n":"Huur","o":"","c":"Huur","acc":"BankC","s":""},{"id":"","d":"2026-11-30","a":-25,"n":"Shopping","o":"","c":"Shopping","acc":"Lopend","s":""},{"id":"","d":"2026-11-29","a":-34,"n":"Shopping","o":"","c":"Shopping","acc":"Lopend","s":""},{"id":"","d":"2026-11-28","a":-9,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-11-28","a":-34,"n":"Shopping","o":"","c":"Shopping","acc":"Lopend","s":""},{"id":"","d":"2026-11-26","a":-19,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"Lopend","s":""},{"id":"","d":"2026-11-25","a":-52,"n":"Shopping","o":"","c":"Shopping","acc":"Lopend","s":""},{"id":"","d":"2026-11-24","a":-19,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-11-21","a":-26,"n":"Gezondheid & verzorging","o":"","c":"Gezondheid & verzorging","acc":"Lopend","s":""},{"id":"","d":"2026-11-20","a":-7,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-11-19","a":-10,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-11-19","a":-7,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-11-18","a":-20,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"Lopend","s":""},{"id":"","d":"2026-11-17","a":-3,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-11-17","a":-11,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"BankB","s":""},{"id":"","d":"2026-11-16","a":-26,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-11-15","a":-45,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-11-15","a":-16,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-11-14","a":-11,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-11-12","a":-8,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-11-12","a":-100,"n":"Beleggen & sparen","o":"","c":"Beleggen & sparen","acc":"Lopend","s":""},{"id":"","d":"2026-11-11","a":-15,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-11-11","a":-7,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2026-11-10","a":-19,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-11-10","a":-66,"n":"Shopping","o":"","c":"Shopping","acc":"BankB","s":""},{"id":"","d":"2026-11-10","a":1000,"n":"Inkomsten","o":"","c":"Inkomsten","acc":"BankB","s":"Voorbeeldwerk"},{"id":"","d":"2026-11-09","a":-27,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-11-09","a":-22,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-11-08","a":-10,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-11-06","a":-39,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-11-05","a":-10,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-11-05","a":-10,"n":"Abonnementen","o":"","c":"Abonnementen","acc":"Lopend","s":""},{"id":"","d":"2026-11-04","a":-59,"n":"Shopping","o":"","c":"Shopping","acc":"BankB","s":""},{"id":"","d":"2026-11-04","a":-32,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"Lopend","s":""},{"id":"","d":"2026-11-04","a":-35,"n":"Gezondheid & verzorging","o":"","c":"Gezondheid & verzorging","acc":"Lopend","s":""},{"id":"","d":"2026-11-03","a":-17,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-11-03","a":-20,"n":"Vaste kosten","o":"","c":"Vaste kosten","acc":"BankC","s":""},{"id":"","d":"2026-11-02","a":-5,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-11-01","a":-37,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-11-01","a":-500,"n":"Huur","o":"","c":"Huur","acc":"BankC","s":""},{"id":"","d":"2026-10-31","a":-24,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-10-30","a":-40,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-10-30","a":-86,"n":"Shopping","o":"","c":"Shopping","acc":"Lopend","s":""},{"id":"","d":"2026-10-29","a":-2,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2026-10-28","a":-28,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-10-28","a":-4,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-10-28","a":-11,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2026-10-27","a":-8,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-10-27","a":-23,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"Lopend","s":""},{"id":"","d":"2026-10-26","a":-20,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-10-26","a":-12,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-10-26","a":-14,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-10-24","a":-16,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-10-22","a":-31,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-10-22","a":-9,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2026-10-22","a":-76,"n":"Shopping","o":"","c":"Shopping","acc":"BankB","s":""},{"id":"","d":"2026-10-21","a":-40,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-10-21","a":-7,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-10-20","a":-26,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-10-19","a":-30,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-10-18","a":-12,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-10-17","a":-14,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2026-10-15","a":-9,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-10-15","a":-39,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"Lopend","s":""},{"id":"","d":"2026-10-12","a":-16,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-10-12","a":-100,"n":"Beleggen & sparen","o":"","c":"Beleggen & sparen","acc":"Lopend","s":""},{"id":"","d":"2026-10-11","a":-26,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-10-11","a":-2,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-10-11","a":-54,"n":"Shopping","o":"","c":"Shopping","acc":"Lopend","s":""},{"id":"","d":"2026-10-10","a":-9,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-10-10","a":1000,"n":"Inkomsten","o":"","c":"Inkomsten","acc":"BankB","s":"Voorbeeldwerk"},{"id":"","d":"2026-10-09","a":-38,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-10-09","a":-14,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-10-05","a":-6,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-10-05","a":-10,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-10-05","a":-10,"n":"Abonnementen","o":"","c":"Abonnementen","acc":"Lopend","s":""},{"id":"","d":"2026-10-04","a":-20,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-10-04","a":-3,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2026-10-03","a":-7,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2026-10-03","a":-20,"n":"Vaste kosten","o":"","c":"Vaste kosten","acc":"BankC","s":""},{"id":"","d":"2026-10-02","a":-22,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-10-01","a":-19,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-10-01","a":-500,"n":"Huur","o":"","c":"Huur","acc":"BankC","s":""},{"id":"","d":"2026-09-30","a":-15,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-09-29","a":-40,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-09-29","a":-14,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-09-28","a":-6,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-09-28","a":-10,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-09-28","a":-30,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"Lopend","s":""},{"id":"","d":"2026-09-27","a":-26,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-09-27","a":-5,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-09-26","a":-43,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-09-23","a":-23,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-09-23","a":-13,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-09-22","a":-11,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-09-20","a":-29,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-09-19","a":-35,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-09-18","a":-21,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-09-17","a":-9,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-09-17","a":-19,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-09-17","a":-47,"n":"Shopping","o":"","c":"Shopping","acc":"BankB","s":""},{"id":"","d":"2026-09-16","a":-33,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-09-16","a":-67,"n":"Shopping","o":"","c":"Shopping","acc":"Lopend","s":""},{"id":"","d":"2026-09-13","a":-38,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-09-12","a":-29,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-09-12","a":-100,"n":"Beleggen & sparen","o":"","c":"Beleggen & sparen","acc":"Lopend","s":""},{"id":"","d":"2026-09-10","a":-4,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-09-10","a":1000,"n":"Inkomsten","o":"","c":"Inkomsten","acc":"BankB","s":"Voorbeeldwerk"},{"id":"","d":"2026-09-09","a":-12,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-09-08","a":-14,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-09-05","a":-10,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-09-05","a":-10,"n":"Abonnementen","o":"","c":"Abonnementen","acc":"Lopend","s":""},{"id":"","d":"2026-09-04","a":-7,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-09-03","a":-20,"n":"Vaste kosten","o":"","c":"Vaste kosten","acc":"BankC","s":""},{"id":"","d":"2026-09-02","a":-2,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-09-01","a":-17,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-09-01","a":-9,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-09-01","a":-500,"n":"Huur","o":"","c":"Huur","acc":"BankC","s":""},{"id":"","d":"2026-08-31","a":-13,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2026-08-30","a":-24,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-08-29","a":-42,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-08-29","a":-20,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"Lopend","s":""},{"id":"","d":"2026-08-28","a":-5,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-08-27","a":-43,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-08-27","a":-7,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-08-26","a":-6,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-08-26","a":-13,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-08-26","a":-89,"n":"Shopping","o":"","c":"Shopping","acc":"BankB","s":""},{"id":"","d":"2026-08-25","a":-14,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-08-25","a":-15,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-08-23","a":-19,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-08-22","a":-21,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-08-21","a":-14,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-08-21","a":-20,"n":"Gezondheid & verzorging","o":"","c":"Gezondheid & verzorging","acc":"BankB","s":""},{"id":"","d":"2026-08-20","a":-5,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-08-17","a":-7,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-08-16","a":-21,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-08-14","a":-22,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-08-13","a":-24,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-08-12","a":-100,"n":"Beleggen & sparen","o":"","c":"Beleggen & sparen","acc":"Lopend","s":""},{"id":"","d":"2026-08-10","a":-8,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-08-10","a":1000,"n":"Inkomsten","o":"","c":"Inkomsten","acc":"BankB","s":"Voorbeeldwerk"},{"id":"","d":"2026-08-09","a":-39,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-08-08","a":-25,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-08-07","a":-22,"n":"Shopping","o":"","c":"Shopping","acc":"Lopend","s":""},{"id":"","d":"2026-08-05","a":-35,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-08-05","a":-10,"n":"Abonnementen","o":"","c":"Abonnementen","acc":"Lopend","s":""},{"id":"","d":"2026-08-03","a":-41,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-08-03","a":-20,"n":"Vaste kosten","o":"","c":"Vaste kosten","acc":"BankC","s":""},{"id":"","d":"2026-08-02","a":-11,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-08-01","a":-4,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-08-01","a":-8,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-08-01","a":-500,"n":"Huur","o":"","c":"Huur","acc":"BankC","s":""},{"id":"","d":"2026-07-31","a":-41,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-07-30","a":-39,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-07-29","a":-8,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-07-29","a":-2,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-07-28","a":-27,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-07-26","a":-12,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-07-25","a":-14,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-07-24","a":-18,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-07-23","a":-13,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-07-21","a":-23,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-07-18","a":-12,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-07-18","a":-20,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-07-18","a":-12,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-07-17","a":-40,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-07-17","a":-25,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-07-16","a":-41,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-07-15","a":-19,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-07-14","a":-13,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-07-13","a":-4,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-07-12","a":-9,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-07-12","a":-100,"n":"Beleggen & sparen","o":"","c":"Beleggen & sparen","acc":"Lopend","s":""},{"id":"","d":"2026-07-10","a":-10,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-07-10","a":-28,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"Lopend","s":""},{"id":"","d":"2026-07-10","a":1000,"n":"Inkomsten","o":"","c":"Inkomsten","acc":"BankB","s":"Voorbeeldwerk"},{"id":"","d":"2026-07-09","a":-43,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-07-09","a":-3,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-07-07","a":-9,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-07-07","a":-24,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-07-07","a":-44,"n":"Shopping","o":"","c":"Shopping","acc":"Lopend","s":""},{"id":"","d":"2026-07-06","a":-18,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-07-06","a":-12,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-07-05","a":-25,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"Lopend","s":""},{"id":"","d":"2026-07-05","a":-10,"n":"Abonnementen","o":"","c":"Abonnementen","acc":"Lopend","s":""},{"id":"","d":"2026-07-04","a":-20,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-07-03","a":-30,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-07-03","a":-20,"n":"Vaste kosten","o":"","c":"Vaste kosten","acc":"BankC","s":""},{"id":"","d":"2026-07-02","a":-21,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-07-01","a":-5,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-07-01","a":-500,"n":"Huur","o":"","c":"Huur","acc":"BankC","s":""},{"id":"","d":"2026-06-30","a":-45,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-06-28","a":-4,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-06-27","a":-32,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-06-26","a":-17,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-06-24","a":-9,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-06-24","a":-6,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-06-24","a":-26,"n":"Shopping","o":"","c":"Shopping","acc":"BankB","s":""},{"id":"","d":"2026-06-23","a":-18,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-06-23","a":-51,"n":"Shopping","o":"","c":"Shopping","acc":"BankB","s":""},{"id":"","d":"2026-06-22","a":-26,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-06-22","a":-9,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2026-06-21","a":-5,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-06-20","a":-27,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-06-20","a":-10,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-06-18","a":-14,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-06-18","a":-17,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-06-17","a":-16,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-06-17","a":-21,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-06-17","a":-11,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-06-16","a":-12,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-06-15","a":-14,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-06-14","a":-7,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-06-13","a":-31,"n":"Gezondheid & verzorging","o":"","c":"Gezondheid & verzorging","acc":"Lopend","s":""},{"id":"","d":"2026-06-12","a":-35,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-06-12","a":-12,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-06-12","a":-6,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-06-12","a":-12,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"BankB","s":""},{"id":"","d":"2026-06-12","a":-100,"n":"Beleggen & sparen","o":"","c":"Beleggen & sparen","acc":"Lopend","s":""},{"id":"","d":"2026-06-10","a":-5,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-06-10","a":-10,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"BankB","s":""},{"id":"","d":"2026-06-10","a":1000,"n":"Inkomsten","o":"","c":"Inkomsten","acc":"BankB","s":"Voorbeeldwerk"},{"id":"","d":"2026-06-09","a":-8,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-06-09","a":-14,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2026-06-08","a":-17,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-06-07","a":-25,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-06-06","a":-23,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-06-05","a":-20,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-06-05","a":-10,"n":"Abonnementen","o":"","c":"Abonnementen","acc":"Lopend","s":""},{"id":"","d":"2026-06-03","a":-20,"n":"Vaste kosten","o":"","c":"Vaste kosten","acc":"BankC","s":""},{"id":"","d":"2026-06-01","a":-22,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-06-01","a":-500,"n":"Huur","o":"","c":"Huur","acc":"BankC","s":""},{"id":"","d":"2026-05-31","a":-25,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-05-31","a":-10,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2026-05-29","a":-19,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-05-28","a":-15,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-05-27","a":-37,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-05-26","a":-33,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-05-26","a":-25,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-05-25","a":-18,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-05-24","a":-29,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"Lopend","s":""},{"id":"","d":"2026-05-23","a":-17,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-05-23","a":-7,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-05-22","a":-36,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-05-22","a":-4,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-05-21","a":-12,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-05-21","a":-14,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-05-21","a":-17,"n":"Shopping","o":"","c":"Shopping","acc":"Lopend","s":""},{"id":"","d":"2026-05-20","a":-39,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-05-20","a":-8,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"Lopend","s":""},{"id":"","d":"2026-05-19","a":-20,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-05-18","a":-7,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-05-18","a":-18,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-05-18","a":-14,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-05-17","a":-37,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-05-17","a":-24,"n":"Shopping","o":"","c":"Shopping","acc":"Lopend","s":""},{"id":"","d":"2026-05-15","a":-24,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-05-15","a":-22,"n":"Shopping","o":"","c":"Shopping","acc":"Lopend","s":""},{"id":"","d":"2026-05-12","a":-100,"n":"Beleggen & sparen","o":"","c":"Beleggen & sparen","acc":"Lopend","s":""},{"id":"","d":"2026-05-11","a":-25,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-05-10","a":-6,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-05-10","a":1000,"n":"Inkomsten","o":"","c":"Inkomsten","acc":"BankB","s":"Voorbeeldwerk"},{"id":"","d":"2026-05-08","a":-29,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-05-07","a":-12,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-05-05","a":-23,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-05-05","a":-10,"n":"Abonnementen","o":"","c":"Abonnementen","acc":"Lopend","s":""},{"id":"","d":"2026-05-03","a":-4,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-05-03","a":-11,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2026-05-03","a":-20,"n":"Vaste kosten","o":"","c":"Vaste kosten","acc":"BankC","s":""},{"id":"","d":"2026-05-02","a":-28,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-05-02","a":-2,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2026-05-01","a":-11,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2026-05-01","a":-500,"n":"Huur","o":"","c":"Huur","acc":"BankC","s":""},{"id":"","d":"2026-04-30","a":-33,"n":"Gezondheid & verzorging","o":"","c":"Gezondheid & verzorging","acc":"BankB","s":""},{"id":"","d":"2026-04-29","a":-10,"n":"Gezondheid & verzorging","o":"","c":"Gezondheid & verzorging","acc":"BankB","s":""},{"id":"","d":"2026-04-28","a":-22,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"Lopend","s":""},{"id":"","d":"2026-04-26","a":-13,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-04-25","a":-7,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-04-25","a":-23,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-04-24","a":-41,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-04-22","a":-5,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-04-22","a":-6,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-04-21","a":-18,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-04-20","a":-29,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-04-20","a":-2,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-04-20","a":-10,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"Lopend","s":""},{"id":"","d":"2026-04-19","a":-40,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-04-17","a":-4,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-04-16","a":-12,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2026-04-14","a":-23,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-04-14","a":-86,"n":"Shopping","o":"","c":"Shopping","acc":"BankB","s":""},{"id":"","d":"2026-04-13","a":-4,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-04-12","a":-100,"n":"Beleggen & sparen","o":"","c":"Beleggen & sparen","acc":"Lopend","s":""},{"id":"","d":"2026-04-11","a":-30,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-04-11","a":-9,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-04-10","a":-25,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-04-10","a":-12,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"Lopend","s":""},{"id":"","d":"2026-04-10","a":1000,"n":"Inkomsten","o":"","c":"Inkomsten","acc":"BankB","s":"Voorbeeldwerk"},{"id":"","d":"2026-04-08","a":-18,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-04-06","a":-25,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-04-05","a":-13,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-04-05","a":-22,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"Lopend","s":""},{"id":"","d":"2026-04-05","a":-10,"n":"Abonnementen","o":"","c":"Abonnementen","acc":"Lopend","s":""},{"id":"","d":"2026-04-04","a":-29,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-04-04","a":-26,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-04-03","a":-3,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-04-03","a":-64,"n":"Shopping","o":"","c":"Shopping","acc":"Lopend","s":""},{"id":"","d":"2026-04-03","a":-20,"n":"Vaste kosten","o":"","c":"Vaste kosten","acc":"BankC","s":""},{"id":"","d":"2026-04-02","a":-3,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-04-01","a":-37,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-04-01","a":-4,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-04-01","a":-500,"n":"Huur","o":"","c":"Huur","acc":"BankC","s":""},{"id":"","d":"2026-03-30","a":-35,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-03-30","a":-7,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-03-30","a":-9,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-03-29","a":-44,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-03-27","a":-25,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-03-27","a":-10,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2026-03-24","a":-44,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-03-24","a":-8,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-03-23","a":-73,"n":"Shopping","o":"","c":"Shopping","acc":"Lopend","s":""},{"id":"","d":"2026-03-22","a":-22,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-03-22","a":-65,"n":"Shopping","o":"","c":"Shopping","acc":"Lopend","s":""},{"id":"","d":"2026-03-21","a":-13,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-03-20","a":-12,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-03-19","a":-38,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-03-19","a":-4,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-03-18","a":-9,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-03-17","a":-25,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-03-17","a":-8,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-03-16","a":-27,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-03-16","a":-12,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2026-03-12","a":-6,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-03-12","a":-100,"n":"Beleggen & sparen","o":"","c":"Beleggen & sparen","acc":"Lopend","s":""},{"id":"","d":"2026-03-10","a":-5,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-03-10","a":1000,"n":"Inkomsten","o":"","c":"Inkomsten","acc":"BankB","s":"Voorbeeldwerk"},{"id":"","d":"2026-03-09","a":-42,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-03-08","a":-8,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-03-05","a":-10,"n":"Abonnementen","o":"","c":"Abonnementen","acc":"Lopend","s":""},{"id":"","d":"2026-03-04","a":-13,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2026-03-03","a":-9,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-03-03","a":-20,"n":"Vaste kosten","o":"","c":"Vaste kosten","acc":"BankC","s":""},{"id":"","d":"2026-03-02","a":-23,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-03-01","a":-12,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-03-01","a":-19,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-03-01","a":-10,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-03-01","a":-500,"n":"Huur","o":"","c":"Huur","acc":"BankC","s":""},{"id":"","d":"2026-02-28","a":-20,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-02-28","a":-13,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-02-28","a":-30,"n":"Gezondheid & verzorging","o":"","c":"Gezondheid & verzorging","acc":"Lopend","s":""},{"id":"","d":"2026-02-26","a":-8,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-02-25","a":-37,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-02-25","a":-12,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2026-02-25","a":-21,"n":"Gezondheid & verzorging","o":"","c":"Gezondheid & verzorging","acc":"BankB","s":""},{"id":"","d":"2026-02-24","a":-5,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-02-22","a":-26,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-02-21","a":-13,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-02-21","a":-34,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"Lopend","s":""},{"id":"","d":"2026-02-20","a":-26,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-02-18","a":-35,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-02-17","a":-40,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-02-16","a":-37,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-02-16","a":-7,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-02-16","a":-52,"n":"Shopping","o":"","c":"Shopping","acc":"BankB","s":""},{"id":"","d":"2026-02-15","a":-43,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-02-14","a":-14,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-02-13","a":-15,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-02-13","a":-37,"n":"Shopping","o":"","c":"Shopping","acc":"Lopend","s":""},{"id":"","d":"2026-02-12","a":-4,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-02-12","a":-100,"n":"Beleggen & sparen","o":"","c":"Beleggen & sparen","acc":"Lopend","s":""},{"id":"","d":"2026-02-10","a":-41,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-02-10","a":-2,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2026-02-10","a":1000,"n":"Inkomsten","o":"","c":"Inkomsten","acc":"BankB","s":"Voorbeeldwerk"},{"id":"","d":"2026-02-09","a":-55,"n":"Shopping","o":"","c":"Shopping","acc":"BankB","s":""},{"id":"","d":"2026-02-07","a":-14,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-02-06","a":-25,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-02-05","a":-3,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-02-05","a":-10,"n":"Abonnementen","o":"","c":"Abonnementen","acc":"Lopend","s":""},{"id":"","d":"2026-02-04","a":-12,"n":"Gezondheid & verzorging","o":"","c":"Gezondheid & verzorging","acc":"BankB","s":""},{"id":"","d":"2026-02-03","a":-42,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-02-03","a":-20,"n":"Vaste kosten","o":"","c":"Vaste kosten","acc":"BankC","s":""},{"id":"","d":"2026-02-02","a":-7,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2026-02-01","a":-500,"n":"Huur","o":"","c":"Huur","acc":"BankC","s":""},{"id":"","d":"2026-01-31","a":-43,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-01-28","a":-26,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-01-28","a":-3,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-01-27","a":-25,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-01-25","a":-22,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-01-25","a":-7,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2026-01-24","a":-38,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-01-23","a":-21,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-01-22","a":-45,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-01-22","a":-17,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-01-20","a":-49,"n":"Shopping","o":"","c":"Shopping","acc":"Lopend","s":""},{"id":"","d":"2026-01-19","a":-37,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-01-19","a":-8,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-01-17","a":-11,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"BankB","s":""},{"id":"","d":"2026-01-17","a":-25,"n":"Gezondheid & verzorging","o":"","c":"Gezondheid & verzorging","acc":"Lopend","s":""},{"id":"","d":"2026-01-16","a":-4,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-01-14","a":-17,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-01-12","a":-36,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-01-12","a":-23,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"BankB","s":""},{"id":"","d":"2026-01-12","a":-100,"n":"Beleggen & sparen","o":"","c":"Beleggen & sparen","acc":"Lopend","s":""},{"id":"","d":"2026-01-11","a":-45,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-01-10","a":1000,"n":"Inkomsten","o":"","c":"Inkomsten","acc":"BankB","s":"Voorbeeldwerk"},{"id":"","d":"2026-01-09","a":-23,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"Lopend","s":""},{"id":"","d":"2026-01-08","a":-8,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-01-07","a":-21,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"Lopend","s":""},{"id":"","d":"2026-01-06","a":-16,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2026-01-05","a":-10,"n":"Abonnementen","o":"","c":"Abonnementen","acc":"Lopend","s":""},{"id":"","d":"2026-01-04","a":-21,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2026-01-03","a":-20,"n":"Vaste kosten","o":"","c":"Vaste kosten","acc":"BankC","s":""},{"id":"","d":"2026-01-02","a":-26,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2026-01-02","a":-7,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2026-01-01","a":-34,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"BankB","s":""},{"id":"","d":"2026-01-01","a":-500,"n":"Huur","o":"","c":"Huur","acc":"BankC","s":""},{"id":"","d":"2025-12-29","a":-23,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2025-12-29","a":-5,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2025-12-29","a":-34,"n":"Shopping","o":"","c":"Shopping","acc":"Lopend","s":""},{"id":"","d":"2025-12-27","a":-40,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2025-12-25","a":-28,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2025-12-25","a":-6,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2025-12-24","a":-5,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2025-12-24","a":-9,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2025-12-23","a":-9,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2025-12-23","a":-5,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2025-12-22","a":-9,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2025-12-21","a":-9,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2025-12-19","a":-88,"n":"Shopping","o":"","c":"Shopping","acc":"Lopend","s":""},{"id":"","d":"2025-12-18","a":-25,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2025-12-18","a":-8,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2025-12-17","a":-44,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2025-12-17","a":-20,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"Lopend","s":""},{"id":"","d":"2025-12-16","a":-28,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2025-12-15","a":-28,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"Lopend","s":""},{"id":"","d":"2025-12-13","a":-7,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2025-12-12","a":-100,"n":"Beleggen & sparen","o":"","c":"Beleggen & sparen","acc":"Lopend","s":""},{"id":"","d":"2025-12-11","a":-29,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2025-12-10","a":-37,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2025-12-10","a":-67,"n":"Shopping","o":"","c":"Shopping","acc":"Lopend","s":""},{"id":"","d":"2025-12-10","a":1000,"n":"Inkomsten","o":"","c":"Inkomsten","acc":"BankB","s":"Voorbeeldwerk"},{"id":"","d":"2025-12-09","a":-16,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2025-12-08","a":-12,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2025-12-06","a":-17,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2025-12-06","a":-10,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"Lopend","s":""},{"id":"","d":"2025-12-05","a":-34,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2025-12-05","a":-19,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2025-12-05","a":-7,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2025-12-05","a":-10,"n":"Abonnementen","o":"","c":"Abonnementen","acc":"Lopend","s":""},{"id":"","d":"2025-12-03","a":-38,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2025-12-03","a":-20,"n":"Vaste kosten","o":"","c":"Vaste kosten","acc":"BankC","s":""},{"id":"","d":"2025-12-02","a":-16,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2025-12-01","a":-21,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2025-12-01","a":-500,"n":"Huur","o":"","c":"Huur","acc":"BankC","s":""},{"id":"","d":"2025-11-30","a":-6,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2025-11-29","a":-30,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2025-11-28","a":-8,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2025-11-27","a":-7,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2025-11-27","a":-10,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"Lopend","s":""},{"id":"","d":"2025-11-25","a":-31,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2025-11-25","a":-18,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2025-11-25","a":-74,"n":"Shopping","o":"","c":"Shopping","acc":"BankB","s":""},{"id":"","d":"2025-11-23","a":-3,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2025-11-22","a":-10,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2025-11-21","a":-17,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2025-11-19","a":-35,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2025-11-19","a":-2,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2025-11-18","a":-7,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2025-11-17","a":-43,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2025-11-16","a":-12,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2025-11-14","a":-3,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2025-11-13","a":-30,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2025-11-12","a":-39,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2025-11-12","a":-8,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2025-11-12","a":-25,"n":"Gezondheid & verzorging","o":"","c":"Gezondheid & verzorging","acc":"Lopend","s":""},{"id":"","d":"2025-11-12","a":-100,"n":"Beleggen & sparen","o":"","c":"Beleggen & sparen","acc":"Lopend","s":""},{"id":"","d":"2025-11-10","a":-3,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2025-11-10","a":-24,"n":"Uitgaan & tickets","o":"","c":"Uitgaan & tickets","acc":"BankB","s":""},{"id":"","d":"2025-11-10","a":1000,"n":"Inkomsten","o":"","c":"Inkomsten","acc":"BankB","s":"Voorbeeldwerk"},{"id":"","d":"2025-11-08","a":-39,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2025-11-08","a":-5,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"BankB","s":""},{"id":"","d":"2025-11-08","a":-11,"n":"Transport","o":"","c":"Transport","acc":"Lopend","s":""},{"id":"","d":"2025-11-05","a":-9,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"Lopend","s":""},{"id":"","d":"2025-11-05","a":-11,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2025-11-05","a":-10,"n":"Abonnementen","o":"","c":"Abonnementen","acc":"Lopend","s":""},{"id":"","d":"2025-11-03","a":-11,"n":"Boodschappen","o":"","c":"Boodschappen","acc":"BankB","s":""},{"id":"","d":"2025-11-03","a":-19,"n":"Eten & drinken","o":"","c":"Eten & drinken","acc":"Lopend","s":""},{"id":"","d":"2025-11-03","a":-14,"n":"Transport","o":"","c":"Transport","acc":"BankB","s":""},{"id":"","d":"2025-11-03","a":-20,"n":"Vaste kosten","o":"","c":"Vaste kosten","acc":"BankC","s":""}],"holdings":{"gekoppeld":{"Lopend":400,"Spaar":1500,"BankB":300,"BankC":600},"handmatig":{"Voorbeeldpotje":{"waarde":200,"gezet_op":"2026-10-27"}}},"investments":{"posities":[{"ticker":"FONDS1","naam":"Voorbeeldfonds Noord","aantal":9,"aankoop":974,"koers":120,"koers_datum":"2026-12-26","munt":"EUR"},{"ticker":"FONDS2","naam":"Voorbeeldfonds Zuid","aantal":14,"aankoop":721,"koers":60,"koers_datum":"2026-12-26","munt":"EUR"}],"overig":[{"ticker":"FONDS3","naam":"Voorbeeldfonds Oost","aantal":10,"aankoop":334,"koers":40,"koers_datum":"2026-12-26","platform":"Bank D","aankoop_aantal":10,"soort":"etf","waarde":400},{"ticker":"MUNT1","naam":"Voorbeeldmunt","aantal":2,"aankoop":336,"koers":200,"koers_datum":"2026-12-26","platform":"Bank E","aankoop_aantal":2,"soort":"crypto","waarde":400}],"cash_eur":50,"cash_overig":{},"bijgewerkt":"2026-12-26 12:00","waarde":1970,"aankoopwaarde":1695},"profile":{"buffer_doel":2000,"inkomsten":[{"naam":"Voorbeeldwerk","rekening":"Bank B","bedrag":1000,"per":"maand","per_maand":1000}],"vaste_kosten":[{"naam":"Huur","bedrag":500,"per":"maand","rekening":"Bank C","per_maand":500},{"naam":"Vaste kosten","bedrag":20,"per":"maand","rekening":"Bank C","per_maand":20}],"budgetten":[{"naam":"Eten","bedrag":400,"per":"maand","categorieen":["Boodschappen","Eten & drinken"],"icoon":"🛒","per_maand":400},{"naam":"Vervoer","bedrag":50,"per":"maand","categorieen":["Transport"],"icoon":"🚆","per_maand":50},{"naam":"Shopping","bedrag":100,"per":"maand","categorieen":["Shopping"],"icoon":"🛍️","per_maand":100,"soort":"spaarpot"}],"jaarlijkse_kosten":[],"geen_budget":{"Uitgaan & tickets":""}},"generated":"26/12/2026 12:00","notSpending":["Bankkosten","Beleggen & sparen","Buiten budget","Eenmalig ontvangen","Inkomsten","Terugbetaald","Voorgeschoten"],"vermogen":[{"datum":"2026-08-29","Zichtrekeningen":977,"Spaargeld":1191,"Beleggingen":2207,"Crypto":398,"geschat":false},{"datum":"2026-08-30","Zichtrekeningen":956,"Spaargeld":1193,"Beleggingen":2202,"Crypto":394,"geschat":false},{"datum":"2026-08-31","Zichtrekeningen":930,"Spaargeld":1195,"Beleggingen":2202,"Crypto":390,"geschat":false},{"datum":"2026-09-01","Zichtrekeningen":981,"Spaargeld":1201,"Beleggingen":2211,"Crypto":398,"geschat":false},{"datum":"2026-09-02","Zichtrekeningen":975,"Spaargeld":1192,"Beleggingen":2220,"Crypto":392,"geschat":false},{"datum":"2026-09-03","Zichtrekeningen":976,"Spaargeld":1202,"Beleggingen":2238,"Crypto":392,"geschat":false},{"datum":"2026-09-04","Zichtrekeningen":976,"Spaargeld":1210,"Beleggingen":2248,"Crypto":392,"geschat":false},{"datum":"2026-09-05","Zichtrekeningen":976,"Spaargeld":1209,"Beleggingen":2262,"Crypto":392,"geschat":false},{"datum":"2026-09-06","Zichtrekeningen":977,"Spaargeld":1213,"Beleggingen":2275,"Crypto":392,"geschat":false},{"datum":"2026-09-07","Zichtrekeningen":989,"Spaargeld":1222,"Beleggingen":2289,"Crypto":394,"geschat":false},{"datum":"2026-09-08","Zichtrekeningen":990,"Spaargeld":1233,"Beleggingen":2312,"Crypto":390,"geschat":false},{"datum":"2026-09-09","Zichtrekeningen":991,"Spaargeld":1239,"Beleggingen":2317,"Crypto":386,"geschat":false},{"datum":"2026-09-10","Zichtrekeningen":974,"Spaargeld":1235,"Beleggingen":2332,"Crypto":392,"geschat":false},{"datum":"2026-09-11","Zichtrekeningen":978,"Spaargeld":1231,"Beleggingen":2304,"Crypto":400,"geschat":false},{"datum":"2026-09-12","Zichtrekeningen":977,"Spaargeld":1230,"Beleggingen":2318,"Crypto":392,"geschat":false},{"datum":"2026-09-13","Zichtrekeningen":947,"Spaargeld":1243,"Beleggingen":2300,"Crypto":390,"geschat":false},{"datum":"2026-09-14","Zichtrekeningen":920,"Spaargeld":1244,"Beleggingen":2276,"Crypto":398,"geschat":false},{"datum":"2026-09-15","Zichtrekeningen":935,"Spaargeld":1245,"Beleggingen":2281,"Crypto":404,"geschat":false},{"datum":"2026-09-16","Zichtrekeningen":953,"Spaargeld":1243,"Beleggingen":2295,"Crypto":402,"geschat":false},{"datum":"2026-09-17","Zichtrekeningen":962,"Spaargeld":1248,"Beleggingen":2301,"Crypto":392,"geschat":false},{"datum":"2026-09-18","Zichtrekeningen":957,"Spaargeld":1244,"Beleggingen":2314,"Crypto":382,"geschat":false},{"datum":"2026-09-19","Zichtrekeningen":961,"Spaargeld":1240,"Beleggingen":2287,"Crypto":382,"geschat":false},{"datum":"2026-09-20","Zichtrekeningen":963,"Spaargeld":1257,"Beleggingen":2329,"Crypto":380,"geschat":false},{"datum":"2026-09-21","Zichtrekeningen":961,"Spaargeld":1260,"Beleggingen":2301,"Crypto":386,"geschat":false},{"datum":"2026-09-22","Zichtrekeningen":941,"Spaargeld":1270,"Beleggingen":2301,"Crypto":390,"geschat":false},{"datum":"2026-09-23","Zichtrekeningen":904,"Spaargeld":1276,"Beleggingen":2319,"Crypto":388,"geschat":false},{"datum":"2026-09-24","Zichtrekeningen":921,"Spaargeld":1277,"Beleggingen":2333,"Crypto":384,"geschat":false},{"datum":"2026-09-25","Zichtrekeningen":961,"Spaargeld":1257,"Beleggingen":2328,"Crypto":386,"geschat":false},{"datum":"2026-09-26","Zichtrekeningen":976,"Spaargeld":1265,"Beleggingen":2342,"Crypto":382,"geschat":false},{"datum":"2026-09-27","Zichtrekeningen":961,"Spaargeld":1266,"Beleggingen":2351,"Crypto":388,"geschat":false},{"datum":"2026-09-28","Zichtrekeningen":980,"Spaargeld":1273,"Beleggingen":2341,"Crypto":388,"geschat":false},{"datum":"2026-09-29","Zichtrekeningen":996,"Spaargeld":1282,"Beleggingen":2332,"Crypto":392,"geschat":false},{"datum":"2026-09-30","Zichtrekeningen":1003,"Spaargeld":1280,"Beleggingen":2313,"Crypto":384,"geschat":false},{"datum":"2026-10-01","Zichtrekeningen":1012,"Spaargeld":1287,"Beleggingen":2323,"Crypto":384,"geschat":false},{"datum":"2026-10-02","Zichtrekeningen":1041,"Spaargeld":1303,"Beleggingen":2314,"Crypto":386,"geschat":false},{"datum":"2026-10-03","Zichtrekeningen":1014,"Spaargeld":1302,"Beleggingen":2351,"Crypto":380,"geschat":false},{"datum":"2026-10-04","Zichtrekeningen":996,"Spaargeld":1313,"Beleggingen":2342,"Crypto":380,"geschat":false},{"datum":"2026-10-05","Zichtrekeningen":1027,"Spaargeld":1315,"Beleggingen":2356,"Crypto":374,"geschat":false},{"datum":"2026-10-06","Zichtrekeningen":1033,"Spaargeld":1314,"Beleggingen":2324,"Crypto":376,"geschat":false},{"datum":"2026-10-07","Zichtrekeningen":1012,"Spaargeld":1325,"Beleggingen":2362,"Crypto":380,"geschat":false},{"datum":"2026-10-08","Zichtrekeningen":1039,"Spaargeld":1330,"Beleggingen":2347,"Crypto":376,"geschat":false},{"datum":"2026-10-09","Zichtrekeningen":1057,"Spaargeld":1332,"Beleggingen":2338,"Crypto":372,"geschat":false},{"datum":"2026-10-10","Zichtrekeningen":1041,"Spaargeld":1337,"Beleggingen":2339,"Crypto":372,"geschat":false},{"datum":"2026-10-11","Zichtrekeningen":1032,"Spaargeld":1337,"Beleggingen":2311,"Crypto":376,"geschat":false},{"datum":"2026-10-12","Zichtrekeningen":1044,"Spaargeld":1337,"Beleggingen":2297,"Crypto":378,"geschat":false},{"datum":"2026-10-13","Zichtrekeningen":1061,"Spaargeld":1336,"Beleggingen":2319,"Crypto":378,"geschat":false},{"datum":"2026-10-14","Zichtrekeningen":1036,"Spaargeld":1338,"Beleggingen":2328,"Crypto":386,"geschat":false},{"datum":"2026-10-15","Zichtrekeningen":1054,"Spaargeld":1335,"Beleggingen":2300,"Crypto":386,"geschat":false},{"datum":"2026-10-16","Zichtrekeningen":1039,"Spaargeld":1335,"Beleggingen":2277,"Crypto":390,"geschat":false},{"datum":"2026-10-17","Zichtrekeningen":1058,"Spaargeld":1332,"Beleggingen":2291,"Crypto":396,"geschat":false},{"datum":"2026-10-18","Zichtrekeningen":1037,"Spaargeld":1344,"Beleggingen":2282,"Crypto":392,"geschat":false},{"datum":"2026-10-19","Zichtrekeningen":1034,"Spaargeld":1362,"Beleggingen":2273,"Crypto":390,"geschat":false},{"datum":"2026-10-20","Zichtrekeningen":1027,"Spaargeld":1357,"Beleggingen":2250,"Crypto":392,"geschat":false},{"datum":"2026-10-21","Zichtrekeningen":1027,"Spaargeld":1352,"Beleggingen":2250,"Crypto":394,"geschat":false},{"datum":"2026-10-22","Zichtrekeningen":1017,"Spaargeld":1351,"Beleggingen":2269,"Crypto":400,"geschat":false},{"datum":"2026-10-23","Zichtrekeningen":1023,"Spaargeld":1351,"Beleggingen":2283,"Crypto":398,"geschat":false},{"datum":"2026-10-24","Zichtrekeningen":1049,"Spaargeld":1351,"Beleggingen":2278,"Crypto":408,"geschat":false},{"datum":"2026-10-25","Zichtrekeningen":1031,"Spaargeld":1359,"Beleggingen":2269,"Crypto":410,"geschat":false},{"datum":"2026-10-26","Zichtrekeningen":1061,"Spaargeld":1367,"Beleggingen":2255,"Crypto":414,"geschat":false},{"datum":"2026-10-27","Zichtrekeningen":1064,"Spaargeld":1364,"Beleggingen":2278,"Crypto":410,"geschat":false},{"datum":"2026-10-28","Zichtrekeningen":1052,"Spaargeld":1369,"Beleggingen":2301,"Crypto":400,"geschat":false},{"datum":"2026-10-29","Zichtrekeningen":1068,"Spaargeld":1371,"Beleggingen":2287,"Crypto":400,"geschat":false},{"datum":"2026-10-30","Zichtrekeningen":1123,"Spaargeld":1377,"Beleggingen":2278,"Crypto":398,"geschat":false},{"datum":"2026-10-31","Zichtrekeningen":1063,"Spaargeld":1381,"Beleggingen":2297,"Crypto":400,"geschat":false},{"datum":"2026-11-01","Zichtrekeningen":1040,"Spaargeld":1378,"Beleggingen":2302,"Crypto":394,"geschat":false},{"datum":"2026-11-02","Zichtrekeningen":1035,"Spaargeld":1381,"Beleggingen":2279,"Crypto":400,"geschat":false},{"datum":"2026-11-03","Zichtrekeningen":1018,"Spaargeld":1387,"Beleggingen":2279,"Crypto":398,"geschat":false},{"datum":"2026-11-04","Zichtrekeningen":1023,"Spaargeld":1390,"Beleggingen":2305,"Crypto":394,"geschat":false},{"datum":"2026-11-05","Zichtrekeningen":991,"Spaargeld":1399,"Beleggingen":2296,"Crypto":402,"geschat":false},{"datum":"2026-11-06","Zichtrekeningen":1028,"Spaargeld":1404,"Beleggingen":2286,"Crypto":402,"geschat":false},{"datum":"2026-11-07","Zichtrekeningen":1003,"Spaargeld":1408,"Beleggingen":2290,"Crypto":398,"geschat":false},{"datum":"2026-11-08","Zichtrekeningen":1002,"Spaargeld":1418,"Beleggingen":2267,"Crypto":400,"geschat":false},{"datum":"2026-11-09","Zichtrekeningen":1029,"Spaargeld":1415,"Beleggingen":2263,"Crypto":404,"geschat":false},{"datum":"2026-11-10","Zichtrekeningen":990,"Spaargeld":1413,"Beleggingen":2258,"Crypto":408,"geschat":false},{"datum":"2026-11-11","Zichtrekeningen":1007,"Spaargeld":1440,"Beleggingen":2272,"Crypto":412,"geschat":false},{"datum":"2026-11-12","Zichtrekeningen":1049,"Spaargeld":1445,"Beleggingen":2263,"Crypto":414,"geschat":false},{"datum":"2026-11-13","Zichtrekeningen":1039,"Spaargeld":1453,"Beleggingen":2245,"Crypto":412,"geschat":false},{"datum":"2026-11-14","Zichtrekeningen":1061,"Spaargeld":1465,"Beleggingen":2240,"Crypto":412,"geschat":false},{"datum":"2026-11-15","Zichtrekeningen":1051,"Spaargeld":1470,"Beleggingen":2245,"Crypto":412,"geschat":false},{"datum":"2026-11-16","Zichtrekeningen":1030,"Spaargeld":1469,"Beleggingen":2269,"Crypto":416,"geschat":false},{"datum":"2026-11-17","Zichtrekeningen":1087,"Spaargeld":1477,"Beleggingen":2251,"Crypto":410,"geschat":false},{"datum":"2026-11-18","Zichtrekeningen":1068,"Spaargeld":1485,"Beleggingen":2260,"Crypto":402,"geschat":false},{"datum":"2026-11-19","Zichtrekeningen":1080,"Spaargeld":1487,"Beleggingen":2259,"Crypto":406,"geschat":false},{"datum":"2026-11-20","Zichtrekeningen":1095,"Spaargeld":1480,"Beleggingen":2251,"Crypto":402,"geschat":false},{"datum":"2026-11-21","Zichtrekeningen":1044,"Spaargeld":1479,"Beleggingen":2236,"Crypto":396,"geschat":false},{"datum":"2026-11-22","Zichtrekeningen":1113,"Spaargeld":1475,"Beleggingen":2254,"Crypto":388,"geschat":false},{"datum":"2026-11-23","Zichtrekeningen":1099,"Spaargeld":1478,"Beleggingen":2272,"Crypto":390,"geschat":false},{"datum":"2026-11-24","Zichtrekeningen":1124,"Spaargeld":1479,"Beleggingen":2272,"Crypto":394,"geschat":false},{"datum":"2026-11-25","Zichtrekeningen":1132,"Spaargeld":1486,"Beleggingen":2291,"Crypto":398,"geschat":false},{"datum":"2026-11-26","Zichtrekeningen":1167,"Spaargeld":1499,"Beleggingen":2264,"Crypto":400,"geschat":false},{"datum":"2026-11-27","Zichtrekeningen":1173,"Spaargeld":1509,"Beleggingen":2282,"Crypto":404,"geschat":false},{"datum":"2026-11-28","Zichtrekeningen":1198,"Spaargeld":1526,"Beleggingen":2296,"Crypto":408,"geschat":false},{"datum":"2026-11-29","Zichtrekeningen":1225,"Spaargeld":1525,"Beleggingen":2288,"Crypto":408,"geschat":false},{"datum":"2026-11-30","Zichtrekeningen":1240,"Spaargeld":1539,"Beleggingen":2261,"Crypto":416,"geschat":false},{"datum":"2026-12-01","Zichtrekeningen":1194,"Spaargeld":1542,"Beleggingen":2261,"Crypto":418,"geschat":false},{"datum":"2026-12-02","Zichtrekeningen":1224,"Spaargeld":1531,"Beleggingen":2298,"Crypto":418,"geschat":false},{"datum":"2026-12-03","Zichtrekeningen":1193,"Spaargeld":1531,"Beleggingen":2284,"Crypto":414,"geschat":false},{"datum":"2026-12-04","Zichtrekeningen":1201,"Spaargeld":1543,"Beleggingen":2289,"Crypto":420,"geschat":false},{"datum":"2026-12-05","Zichtrekeningen":1214,"Spaargeld":1553,"Beleggingen":2293,"Crypto":418,"geschat":false},{"datum":"2026-12-06","Zichtrekeningen":1169,"Spaargeld":1545,"Beleggingen":2293,"Crypto":414,"geschat":false},{"datum":"2026-12-07","Zichtrekeningen":1210,"Spaargeld":1559,"Beleggingen":2298,"Crypto":418,"geschat":false},{"datum":"2026-12-08","Zichtrekeningen":1235,"Spaargeld":1563,"Beleggingen":2293,"Crypto":414,"geschat":false},{"datum":"2026-12-09","Zichtrekeningen":1248,"Spaargeld":1579,"Beleggingen":2283,"Crypto":412,"geschat":false},{"datum":"2026-12-10","Zichtrekeningen":1252,"Spaargeld":1589,"Beleggingen":2316,"Crypto":406,"geschat":false},{"datum":"2026-12-11","Zichtrekeningen":1260,"Spaargeld":1603,"Beleggingen":2297,"Crypto":406,"geschat":false},{"datum":"2026-12-12","Zichtrekeningen":1255,"Spaargeld":1598,"Beleggingen":2297,"Crypto":402,"geschat":false},{"datum":"2026-12-13","Zichtrekeningen":1233,"Spaargeld":1599,"Beleggingen":2311,"Crypto":402,"geschat":false},{"datum":"2026-12-14","Zichtrekeningen":1225,"Spaargeld":1596,"Beleggingen":2311,"Crypto":398,"geschat":false},{"datum":"2026-12-15","Zichtrekeningen":1223,"Spaargeld":1607,"Beleggingen":2311,"Crypto":398,"geschat":false},{"datum":"2026-12-16","Zichtrekeningen":1254,"Spaargeld":1614,"Beleggingen":2311,"Crypto":400,"geschat":false},{"datum":"2026-12-17","Zichtrekeningen":1243,"Spaargeld":1617,"Beleggingen":2334,"Crypto":398,"geschat":false},{"datum":"2026-12-18","Zichtrekeningen":1248,"Spaargeld":1621,"Beleggingen":2324,"Crypto":400,"geschat":false},{"datum":"2026-12-19","Zichtrekeningen":1255,"Spaargeld":1636,"Beleggingen":2347,"Crypto":400,"geschat":false},{"datum":"2026-12-20","Zichtrekeningen":1248,"Spaargeld":1645,"Beleggingen":2347,"Crypto":400,"geschat":false},{"datum":"2026-12-21","Zichtrekeningen":1266,"Spaargeld":1655,"Beleggingen":2347,"Crypto":402,"geschat":false},{"datum":"2026-12-22","Zichtrekeningen":1279,"Spaargeld":1662,"Beleggingen":2347,"Crypto":402,"geschat":false},{"datum":"2026-12-23","Zichtrekeningen":1283,"Spaargeld":1671,"Beleggingen":2347,"Crypto":400,"geschat":false},{"datum":"2026-12-24","Zichtrekeningen":1287,"Spaargeld":1680,"Beleggingen":2370,"Crypto":400,"geschat":false},{"datum":"2026-12-25","Zichtrekeningen":1292,"Spaargeld":1691,"Beleggingen":2370,"Crypto":400,"geschat":false},{"datum":"2026-12-26","Zichtrekeningen":1300,"Spaargeld":1700,"Beleggingen":2370,"Crypto":400,"geschat":false}],"vroeger":{},"beleg":[["2025-05-06",0,0],["2025-05-07",0,0],["2025-05-08",0,0],["2025-05-09",0,0],["2025-05-10",0,0],["2025-05-11",0,0],["2025-05-12",0,0],["2025-05-13",0,0],["2025-05-14",0,0],["2025-05-15",0,0],["2025-05-16",0,0],["2025-05-17",0,0],["2025-05-18",0,0],["2025-05-19",0,0],["2025-05-20",0,0],["2025-05-21",0,0],["2025-05-22",0,0],["2025-05-23",0,0],["2025-05-24",0,0],["2025-05-25",0,0],["2025-05-26",0,0],["2025-05-27",0,0],["2025-05-28",0,0],["2025-05-29",0,0],["2025-05-30",0,0],["2025-05-31",0,0],["2025-06-01",0,0],["2025-06-02",0,0],["2025-06-03",0,0],["2025-06-04",0,0],["2025-06-05",0,0],["2025-06-06",0,0],["2025-06-07",0,0],["2025-06-08",0,0],["2025-06-09",0,0],["2025-06-10",0,0],["2025-06-11",0,0],["2025-06-12",0,0],["2025-06-13",0,0],["2025-06-14",0,0],["2025-06-15",429,429],["2025-06-16",429,429],["2025-06-17",431,429],["2025-06-18",431,429],["2025-06-19",432,429],["2025-06-20",431,429],["2025-06-21",429,429],["2025-06-22",426,429],["2025-06-23",427,429],["2025-06-24",429,429],["2025-06-25",429,429],["2025-06-26",427,429],["2025-06-27",421,429],["2025-06-28",425,429],["2025-06-29",421,429],["2025-06-30",421,429],["2025-07-01",432,429],["2025-07-02",435,429],["2025-07-03",438,429],["2025-07-04",435,429],["2025-07-05",604,600],["2025-07-06",612,600],["2025-07-07",605,600],["2025-07-08",608,600],["2025-07-09",609,600],["2025-07-10",610,600],["2025-07-11",605,600],["2025-07-12",604,600],["2025-07-13",608,600],["2025-07-14",604,600],["2025-07-15",609,600],["2025-07-16",602,600],["2025-07-17",598,600],["2025-07-18",599,600],["2025-07-19",596,600],["2025-07-20",589,600],["2025-07-21",595,600],["2025-07-22",605,600],["2025-07-23",601,600],["2025-07-24",601,600],["2025-07-25",601,600],["2025-07-26",605,600],["2025-07-27",603,600],["2025-07-28",603,600],["2025-07-29",608,600],["2025-07-30",606,600],["2025-07-31",605,600],["2025-08-01",603,600],["2025-08-02",606,600],["2025-08-03",611,600],["2025-08-04",614,600],["2025-08-05",616,600],["2025-08-06",617,600],["2025-08-07",610,600],["2025-08-08",606,600],["2025-08-09",606,600],["2025-08-10",606,600],["2025-08-11",608,600],["2025-08-12",605,600],["2025-08-13",608,600],["2025-08-14",610,600],["2025-08-15",602,600],["2025-08-16",605,600],["2025-08-17",606,600],["2025-08-18",609,600],["2025-08-19",607,600],["2025-08-20",604,600],["2025-08-21",597,600],["2025-08-22",605,600],["2025-08-23",598,600],["2025-08-24",601,600],["2025-08-25",606,600],["2025-08-26",614,600],["2025-08-27",618,600],["2025-08-28",616,600],["2025-08-29",618,600],["2025-08-30",617,600],["2025-08-31",618,600],["2025-09-01",610,600],["2025-09-02",603,600],["2025-09-03",592,600],["2025-09-04",597,600],["2025-09-05",606,600],["2025-09-06",608,600],["2025-09-07",606,600],["2025-09-08",614,600],["2025-09-09",614,600],["2025-09-10",626,600],["2025-09-11",621,600],["2025-09-12",628,600],["2025-09-13",615,600],["2025-09-14",616,600],["2025-09-15",620,600],["2025-09-16",618,600],["2025-09-17",622,600],["2025-09-18",624,600],["2025-09-19",626,600],["2025-09-20",625,600],["2025-09-21",629,600],["2025-09-22",632,600],["2025-09-23",628,600],["2025-09-24",631,600],["2025-09-25",630,600],["2025-09-26",628,600],["2025-09-27",630,600],["2025-09-28",625,600],["2025-09-29",625,600],["2025-09-30",624,600],["2025-10-01",626,600],["2025-10-02",631,600],["2025-10-03",632,600],["2025-10-04",637,600],["2025-10-05",634,600],["2025-10-06",637,600],["2025-10-07",632,600],["2025-10-08",629,600],["2025-10-09",625,600],["2025-10-10",630,600],["2025-10-11",634,600],["2025-10-12",638,600],["2025-10-13",633,600],["2025-10-14",635,600],["2025-10-15",637,600],["2025-10-16",643,600],["2025-10-17",648,600],["2025-10-18",646,600],["2025-10-19",640,600],["2025-10-20",641,600],["2025-10-21",640,600],["2025-10-22",640,600],["2025-10-23",646,600],["2025-10-24",640,600],["2025-10-25",649,600],["2025-10-26",652,600],["2025-10-27",644,600],["2025-10-28",650,600],["2025-10-29",652,600],["2025-10-30",653,600],["2025-10-31",642,600],["2025-11-01",643,600],["2025-11-02",1069,1031],["2025-11-03",1094,1031],["2025-11-04",1085,1031],["2025-11-05",1095,1031],["2025-11-06",1108,1031],["2025-11-07",1107,1031],["2025-11-08",1108,1031],["2025-11-09",1092,1031],["2025-11-10",1092,1031],["2025-11-11",1096,1031],["2025-11-12",1075,1031],["2025-11-13",1054,1031],["2025-11-14",1064,1031],["2025-11-15",1075,1031],["2025-11-16",1079,1031],["2025-11-17",1080,1031],["2025-11-18",1089,1031],["2025-11-19",1079,1031],["2025-11-20",1085,1031],["2025-11-21",1083,1031],["2025-11-22",1064,1031],["2025-11-23",1055,1031],["2025-11-24",1049,1031],["2025-11-25",1048,1031],["2025-11-26",1062,1031],["2025-11-27",1060,1031],["2025-11-28",1064,1031],["2025-11-29",1067,1031],["2025-11-30",1072,1031],["2025-12-01",1068,1031],["2025-12-02",1076,1031],["2025-12-03",1064,1031],["2025-12-04",1068,1031],["2025-12-05",1064,1031],["2025-12-06",1072,1031],["2025-12-07",1062,1031],["2025-12-08",1068,1031],["2025-12-09",1075,1031],["2025-12-10",1078,1031],["2025-12-11",1081,1031],["2025-12-12",1085,1031],["2025-12-13",1084,1031],["2025-12-14",1087,1031],["2025-12-15",1085,1031],["2025-12-16",1098,1031],["2025-12-17",1088,1031],["2025-12-18",1092,1031],["2025-12-19",1110,1031],["2025-12-20",1100,1031],["2025-12-21",1104,1031],["2025-12-22",1104,1031],["2025-12-23",1105,1031],["2025-12-24",1099,1031],["2025-12-25",1110,1031],["2025-12-26",1102,1031],["2025-12-27",1103,1031],["2025-12-28",1106,1031],["2025-12-29",1107,1031],["2025-12-30",1096,1031],["2025-12-31",1089,1031],["2026-01-01",1078,1031],["2026-01-02",1070,1031],["2026-01-03",1071,1031],["2026-01-04",1074,1031],["2026-01-05",1067,1031],["2026-01-06",1062,1031],["2026-01-07",1073,1031],["2026-01-08",1050,1031],["2026-01-09",1049,1031],["2026-01-10",1050,1031],["2026-01-11",1046,1031],["2026-01-12",1042,1031],["2026-01-13",1059,1031],["2026-01-14",1054,1031],["2026-01-15",1060,1031],["2026-01-16",1056,1031],["2026-01-17",1060,1031],["2026-01-18",1057,1031],["2026-01-19",1058,1031],["2026-01-20",1059,1031],["2026-01-21",1061,1031],["2026-01-22",1065,1031],["2026-01-23",1064,1031],["2026-01-24",1071,1031],["2026-01-25",1062,1031],["2026-01-26",1071,1031],["2026-01-27",1071,1031],["2026-01-28",1081,1031],["2026-01-29",1083,1031],["2026-01-30",1092,1031],["2026-01-31",1092,1031],["2026-02-01",1094,1031],["2026-02-02",1091,1031],["2026-02-03",1105,1031],["2026-02-04",1119,1031],["2026-02-05",1113,1031],["2026-02-06",1110,1031],["2026-02-07",1111,1031],["2026-02-08",1105,1031],["2026-02-09",1099,1031],["2026-02-10",1105,1031],["2026-02-11",1106,1031],["2026-02-12",1093,1031],["2026-02-13",1083,1031],["2026-02-14",1085,1031],["2026-02-15",1102,1031],["2026-02-16",1097,1031],["2026-02-17",1091,1031],["2026-02-18",1095,1031],["2026-02-19",1097,1031],["2026-02-20",1104,1031],["2026-02-21",1091,1031],["2026-02-22",1095,1031],["2026-02-23",1097,1031],["2026-02-24",1084,1031],["2026-02-25",1085,1031],["2026-02-26",1082,1031],["2026-02-27",1076,1031],["2026-02-28",1074,1031],["2026-03-01",1078,1031],["2026-03-02",1238,1196],["2026-03-03",1242,1196],["2026-03-04",1248,1196],["2026-03-05",1244,1196],["2026-03-06",1240,1196],["2026-03-07",1244,1196],["2026-03-08",1248,1196],["2026-03-09",1244,1196],["2026-03-10",1236,1196],["2026-03-11",1242,1196],["2026-03-12",1264,1196],["2026-03-13",1278,1196],["2026-03-14",1276,1196],["2026-03-15",1268,1196],["2026-03-16",1292,1196],["2026-03-17",1302,1196],["2026-03-18",1308,1196],["2026-03-19",1314,1196],["2026-03-20",1294,1196],["2026-03-21",1300,1196],["2026-03-22",1748,1644],["2026-03-23",1763,1644],["2026-03-24",1769,1644],["2026-03-25",1775,1644],["2026-03-26",1758,1644],["2026-03-27",1788,1644],["2026-03-28",1794,1644],["2026-03-29",1784,1644],["2026-03-30",1782,1644],["2026-03-31",1787,1644],["2026-04-01",1774,1644],["2026-04-02",1776,1644],["2026-04-03",1766,1644],["2026-04-04",1769,1644],["2026-04-05",1771,1644],["2026-04-06",1782,1644],["2026-04-07",1778,1644],["2026-04-08",1780,1644],["2026-04-09",1785,1644],["2026-04-10",1785,1644],["2026-04-11",1788,1644],["2026-04-12",1796,1644],["2026-04-13",1799,1644],["2026-04-14",1819,1644],["2026-04-15",1819,1644],["2026-04-16",1822,1644],["2026-04-17",1822,1644],["2026-04-18",1828,1644],["2026-04-19",1822,1644],["2026-04-20",1817,1644],["2026-04-21",1819,1644],["2026-04-22",1812,1644],["2026-04-23",1812,1644],["2026-04-24",1839,1644],["2026-04-25",1847,1644],["2026-04-26",1856,1644],["2026-04-27",1864,1644],["2026-04-28",1850,1644],["2026-04-29",1823,1644],["2026-04-30",1824,1644],["2026-05-01",1823,1644],["2026-05-02",1793,1644],["2026-05-03",1805,1644],["2026-05-04",1804,1644],["2026-05-05",1805,1644],["2026-05-06",1796,1644],["2026-05-07",1788,1644],["2026-05-08",1803,1644],["2026-05-09",1798,1644],["2026-05-10",1788,1644],["2026-05-11",1776,1644],["2026-05-12",1782,1644],["2026-05-13",1766,1644],["2026-05-14",1767,1644],["2026-05-15",1778,1644],["2026-05-16",1771,1644],["2026-05-17",1790,1644],["2026-05-18",1780,1644],["2026-05-19",1758,1644],["2026-05-20",1758,1644],["2026-05-21",1770,1644],["2026-05-22",1744,1644],["2026-05-23",1738,1644],["2026-05-24",1743,1644],["2026-05-25",1754,1644],["2026-05-26",1783,1644],["2026-05-27",1782,1644],["2026-05-28",1770,1644],["2026-05-29",1766,1644],["2026-05-30",1784,1644],["2026-05-31",1780,1644],["2026-06-01",1811,1644],["2026-06-02",1814,1644],["2026-06-03",1847,1644],["2026-06-04",1836,1644],["2026-06-05",1855,1644],["2026-06-06",1844,1644],["2026-06-07",1861,1644],["2026-06-08",1864,1644],["2026-06-09",1852,1644],["2026-06-10",1854,1644],["2026-06-11",1863,1644],["2026-06-12",1868,1644],["2026-06-13",1880,1644],["2026-06-14",1874,1644],["2026-06-15",1849,1644],["2026-06-16",1862,1644],["2026-06-17",1856,1644],["2026-06-18",1860,1644],["2026-06-19",1865,1644],["2026-06-20",1846,1644],["2026-06-21",1861,1644],["2026-06-22",1866,1644],["2026-06-23",1861,1644],["2026-06-24",1890,1644],["2026-06-25",1902,1644],["2026-06-26",1900,1644],["2026-06-27",1884,1644],["2026-06-28",1866,1644],["2026-06-29",1866,1644],["2026-06-30",1832,1644],["2026-07-01",1839,1644],["2026-07-02",1858,1644],["2026-07-03",1842,1644],["2026-07-04",1842,1644],["2026-07-05",1847,1644],["2026-07-06",1843,1644],["2026-07-07",1821,1644],["2026-07-08",1828,1644],["2026-07-09",1821,1644],["2026-07-10",1836,1644],["2026-07-11",1836,1644],["2026-07-12",1833,1644],["2026-07-13",1836,1644],["2026-07-14",1842,1644],["2026-07-15",1852,1644],["2026-07-16",1864,1644],["2026-07-17",1882,1644],["2026-07-18",1884,1644],["2026-07-19",1887,1644],["2026-07-20",1874,1644],["2026-07-21",1873,1644],["2026-07-22",1878,1644],["2026-07-23",1893,1644],["2026-07-24",1900,1644],["2026-07-25",1881,1644],["2026-07-26",1873,1644],["2026-07-27",1871,1644],["2026-07-28",1859,1644],["2026-07-29",1868,1644],["2026-07-30",1852,1644],["2026-07-31",1860,1644],["2026-08-01",1868,1644],["2026-08-02",1860,1644],["2026-08-03",1863,1644],["2026-08-04",1852,1644],["2026-08-05",1873,1644],["2026-08-06",1869,1644],["2026-08-07",1873,1644],["2026-08-08",1859,1644],["2026-08-09",2642,2415],["2026-08-10",2657,2415],["2026-08-11",2623,2415],["2026-08-12",2613,2415],["2026-08-13",2629,2415],["2026-08-14",2621,2415],["2026-08-15",2633,2415],["2026-08-16",2631,2415],["2026-08-17",2657,2415],["2026-08-18",2632,2415],["2026-08-19",2630,2415],["2026-08-20",2631,2415],["2026-08-21",2635,2415],["2026-08-22",2634,2415],["2026-08-23",2636,2415],["2026-08-24",2612,2415],["2026-08-25",2630,2415],["2026-08-26",2649,2415],["2026-08-27",2634,2415],["2026-08-28",2660,2415],["2026-08-29",2605,2415],["2026-08-30",2596,2415],["2026-08-31",2592,2415],["2026-09-01",2609,2415],["2026-09-02",2612,2415],["2026-09-03",2630,2415],["2026-09-04",2640,2415],["2026-09-05",2654,2415],["2026-09-06",2667,2415],["2026-09-07",2683,2415],["2026-09-08",2702,2415],["2026-09-09",2703,2415],["2026-09-10",2724,2415],["2026-09-11",2704,2415],["2026-09-12",2710,2415],["2026-09-13",2690,2415],["2026-09-14",2674,2415],["2026-09-15",2685,2415],["2026-09-16",2697,2415],["2026-09-17",2693,2415],["2026-09-18",2696,2415],["2026-09-19",2669,2415],["2026-09-20",2709,2415],["2026-09-21",2687,2415],["2026-09-22",2691,2415],["2026-09-23",2707,2415],["2026-09-24",2717,2415],["2026-09-25",2714,2415],["2026-09-26",2724,2415],["2026-09-27",2739,2415],["2026-09-28",2729,2415],["2026-09-29",2724,2415],["2026-09-30",2697,2415],["2026-10-01",2707,2415],["2026-10-02",2700,2415],["2026-10-03",2731,2415],["2026-10-04",2722,2415],["2026-10-05",2730,2415],["2026-10-06",2700,2415],["2026-10-07",2742,2415],["2026-10-08",2723,2415],["2026-10-09",2710,2415],["2026-10-10",2711,2415],["2026-10-11",2687,2415],["2026-10-12",2675,2415],["2026-10-13",2697,2415],["2026-10-14",2714,2415],["2026-10-15",2686,2415],["2026-10-16",2667,2415],["2026-10-17",2687,2415],["2026-10-18",2674,2415],["2026-10-19",2663,2415],["2026-10-20",2642,2415],["2026-10-21",2644,2415],["2026-10-22",2669,2415],["2026-10-23",2681,2415],["2026-10-24",2686,2415],["2026-10-25",2679,2415],["2026-10-26",2669,2415],["2026-10-27",2688,2415],["2026-10-28",2701,2415],["2026-10-29",2687,2415],["2026-10-30",2676,2415],["2026-10-31",2697,2415],["2026-11-01",2696,2415],["2026-11-02",2679,2415],["2026-11-03",2677,2415],["2026-11-04",2699,2415],["2026-11-05",2698,2415],["2026-11-06",2688,2415],["2026-11-07",2688,2415],["2026-11-08",2667,2415],["2026-11-09",2667,2415],["2026-11-10",2666,2415],["2026-11-11",2684,2415],["2026-11-12",2677,2415],["2026-11-13",2657,2415],["2026-11-14",2652,2415],["2026-11-15",2657,2415],["2026-11-16",2685,2415],["2026-11-17",2661,2415],["2026-11-18",2662,2415],["2026-11-19",2665,2415],["2026-11-20",2653,2415],["2026-11-21",2632,2415],["2026-11-22",2642,2415],["2026-11-23",2662,2415],["2026-11-24",2666,2415],["2026-11-25",2689,2415],["2026-11-26",2664,2415],["2026-11-27",2686,2415],["2026-11-28",2704,2415],["2026-11-29",2696,2415],["2026-11-30",2677,2415],["2026-12-01",2679,2415],["2026-12-02",2716,2415],["2026-12-03",2698,2415],["2026-12-04",2709,2415],["2026-12-05",2711,2415],["2026-12-06",2707,2415],["2026-12-07",2716,2415],["2026-12-08",2707,2415],["2026-12-09",2695,2415],["2026-12-10",2722,2415],["2026-12-11",2703,2415],["2026-12-12",2699,2415],["2026-12-13",2713,2415],["2026-12-14",2709,2415],["2026-12-15",2709,2415],["2026-12-16",2711,2415],["2026-12-17",2732,2415],["2026-12-18",2724,2415],["2026-12-19",2747,2415],["2026-12-20",2747,2415],["2026-12-21",2749,2415],["2026-12-22",2749,2415],["2026-12-23",2747,2415],["2026-12-24",2770,2415],["2026-12-25",2770,2415],["2026-12-26",2770,2415]],"categorieen":["Abonnementen","Beleggen & sparen","Boodschappen","Eten & drinken","Gezondheid & verzorging","Huur","Inkomsten","Overig","Shopping","Transport","Uitgaan & tickets","Vaste kosten"]};
+const NOT_SPENDING = new Set(DATA.notSpending.concat(["Intern"]));
+const eur = FIN.eur, eur2 = v => eur(v, 2), esc = FIN.esc, pctS = FIN.pct;
+const sgnEur = (v, d = 0) => FIN.signed(v, d);
+const MONTHS = ["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
+const MLONG = ["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"];
+const mLabel = m => { const [y, mo] = m.split("-"); return `${MONTHS[+mo - 1]} ${y}`; };
+const dShort = d => `${+d.slice(8, 10)} ${MONTHS[+d.slice(5, 7) - 1]}`;
+const dLong = d => `${+d.slice(8, 10)} ${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const $ = id => document.getElementById(id);
+const sgn = v => v >= 0 ? "pos" : "neg";
+const txs = DATA.txs.map(t => ({ ...t, m: t.d.slice(0, 7) }));
+const THIS_MONTH = iso(new Date()).slice(0, 7);
+const months = [...new Set([...txs.map(t => t.m), ...(FIN.public ? [] : [THIS_MONTH])])].sort().reverse();  
+const state = { month: months[0], cat: null, pot: null, acc: null, period: "maand", weekOffset: 0, all: false, intern: false, cats: false, shown: 5 };
+const PROFILE = DATA.profile || {};
+const BELEG = DATA.beleg || [];
+const CAT_ICON = { "Boodschappen": "🛒", "Eten & drinken": "🍽️", "Transport": "🚆", "Abonnementen": "🔁", "Shopping": "🛍️", "Huur": "🏠", "Vaste kosten": "📄",
+  "Gezondheid & verzorging": "💊", "Reizen & verblijf": "✈️", "Uitgaan & tickets": "🎟️", "Studie": "📚", "Cash": "💶", "Naar personen": "👤", "Inkomsten": "💰",
+  "Intern": "⇄", "Beleggen & sparen": "📈", "Bankkosten": "🏦", "Terugbetaald": "↩️", "Voorgeschoten": "↪️", "Eenmalig ontvangen": "🌱", "Buiten budget": "🚫", "Overig": "•" };
+const catIcon = c => CAT_ICON[c] || "•";
+const ACC_NAME = { Lopend: "Bank A", Spaar: "Bank A spaar", BankB: "Bank B", BankC: "Bank C" };
+const H = DATA.holdings || {}, G = H.gekoppeld || {}, INV = DATA.investments || {};
+const isSav = k => k.split(" ").includes("Spaar"), EXTRA = Object.entries(G).filter(([k]) => !["Lopend", "Spaar", "Bank B", "Bank C"].includes(k));
+const GROUPS = [
+  { name: "Rekeningen", color: "var(--s1)", items: [["Bank A", G.Lopend], ["Bank B", G.BankB], ["Bank C", G.BankC], ...EXTRA.filter(([k]) => !isSav(k))] },
+  { name: "Spaargeld", color: "var(--s3)", items: [["Spaarrekening", G.Spaar], ...EXTRA.filter(([k]) => isSav(k)), ...Object.entries(H.handmatig || {}).map(([k, v]) => [k, v.waarde])] },
+  { name: "Beleggingen", color: "var(--s2)", items: [["Bank A", INV.waarde], ...(INV.overig || []).filter(o => o.soort !== "crypto").map(o => [`${o.platform} ${o.ticker}`, o.waarde])] },
+  { name: "Crypto", color: "var(--s4)", items: (INV.overig || []).filter(o => o.soort === "crypto").map(o => [`${o.ticker} (${o.platform})`, o.waarde]) },
+].map(gr => ({ ...gr, items: gr.items.filter(([, v]) => v != null), total: gr.items.reduce((a, [, v]) => a + (v || 0), 0) }));
+const TOTAL = GROUPS.reduce((a, gr) => a + gr.total, 0);
+const WSER = (() => {
+  const flow = {};
+  for (const t of txs) if (t.c === "Inkomsten" || !NOT_SPENDING.has(t.c)) flow[t.d] = (flow[t.d] || 0) + t.a;
+  const gain = {}; for (const [d, v, n] of BELEG) gain[d] = v - n;
+  const first = txs.reduce((a, t) => t.d < a ? t.d : a, iso(new Date()));
+  const real = {}; for (const r of DATA.vermogen || []) real[r.datum] = r.Zichtrekeningen + r.Spaargeld + r.Beleggingen + r.Crypto;
+  const r0 = Object.keys(real).sort()[0];
+  const end = new Date(); end.setHours(12, 0, 0, 0);
+  const pts = []; let c = 0, m = 0;
+  for (const [d, v, n] of BELEG) { if (d > first) break; m = v - n; }
+  for (let d = new Date(first + "T12:00:00"); d <= end; d.setDate(d.getDate() + 1)) {
+    const k = iso(d); c += flow[k] || 0; if (k in gain) m = gain[k];
+    pts.push({ d: k, c, m });
+  }
+  const last = pts.at(-1), an = (r0 && pts.find(p => p.d === r0)) || last, av = an === last ? TOTAL : real[r0];  
+  let known = av;
+  const old = DATA.vroeger || {}, ex = old.extra || [];
+  let xi = -1; for (const p of pts) { while (xi + 1 < ex.length && ex[xi + 1][0] <= p.d) xi++; p.x = xi < 0 ? (ex[0] || [0, 0])[1] : ex[xi][1]; }
+  const begin = (old.begin || []).filter(([d]) => d < first).map(([d, v]) => ({ d, v, est: true, old: true }));
+  return begin.concat(pts.map(p => { if (p.d < an.d) return { d: p.d, est: true, v: av - (an.c - p.c) - (an.m - p.m) - (an.x - p.x) };
+    known = p === last ? TOTAL : real[p.d] ?? known; return { d: p.d, est: false, v: known }; }));
+})();
+const RANGES = [["1W", 7], ["1M", 30], ["3M", 91], ["YTD", "ytd"], ["1J", 365], ["Alles", 1e6]];
+let WR = "1M"; try { WR = localStorage.getItem("wRange") || "1M"; } catch (e) {}
+if (!RANGES.some(r => r[0] === WR)) WR = "1M";
+const RANGE_TXT = { "1W": "afgelopen week", "1M": "afgelopen maand", "3M": "afgelopen 3 maanden", "YTD": "sinds 1 januari", "1J": "afgelopen jaar", "Alles": "sinds het begin" };
+function wSlice() {
+  const r = RANGES.find(x => x[0] === WR)[1];
+  const days = r === "ytd" ? Math.round((new Date().setHours(12, 0, 0, 0) - new Date(new Date().getFullYear(), 0, 1, 12)) / 864e5) : r;
+  return WSER.slice(Math.max(0, WSER.length - 1 - days));
+}
+function heroText(p, p0, label) {
+  const dv = p.v - p0.v, pc = p0.v ? dv / Math.abs(p0.v) : 0;
+  $("hval").textContent = eur(p.v);
+  $("hdelta").innerHTML = `<span class="${sgn(dv)}">${dv >= 0 ? "▲" : "▼"} ${eur(Math.abs(dv))} ${p0.old ? "" : `(${pctS(pc).replace(/^[+−]/, "")})`}</span> <span class="sub">${label}</span>`;
+}
+function renderHero() {
+  const pts = wSlice(), p0 = pts[0], last = pts.at(-1), up = last.v >= p0.v, col = up ? "var(--pos)" : "var(--neg)";
+  $("hlabel").textContent = "Vermogen";
+  const lbl = RANGE_TXT[WR] + (p0.est ? " · geschat" : "");
+  heroText(last, p0, lbl);
+  const n0 = pts.find(p => !p.est); $("wnote").hidden = !p0.est; $("wnote").textContent = `┄ geschat tot ${dLong(n0.d)}`;
+  if ($("wbox").hidden) return;
+  FIN.line($("wchart"), { height: 170, base: p0.v, series: [
+      { vals: pts.map((p, i) => p.est || pts[i - 1]?.est ? p.v : null), color: "var(--muted)", width: 1.8, dash: "4 4" },
+      { vals: pts.map(p => p.est ? null : p.v), color: col, width: 2.2, fill: true }].filter(x => x.vals.some(v => v != null)),
+    onScrub: i => { if (i == null) { $("hlabel").textContent = "Vermogen"; heroText(last, p0, lbl); return; }
+      $("hlabel").textContent = (pts[i].old ? "Belegd en gespaard op " : pts[i].est ? "Geschat vermogen op " : "Vermogen op ") + dLong(pts[i].d); heroText(pts[i], p0, "sinds " + dShort(p0.d)); } });
+}
+$("wrange").innerHTML = RANGES.map(([k]) => `<button data-r="${k}" class="${k === WR ? "on" : ""}">${k}</button>`).join("");
+$("wrange").onclick = e => { const b = e.target.closest("button"); if (!b) return; WR = b.dataset.r; try { localStorage.setItem("wRange", WR); } catch (er) {}
+  $("wrange").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderHero(); };
+$("wopen").onclick = () => { const open = $("wbox").hidden; $("wbox").hidden = !open; $("wopen").classList.toggle("on", open); $("wopen").setAttribute("aria-expanded", open); renderHero(); };
+$("toAhead").href = FIN.href("vooruit");
+const fmtTime = t => t ? `${t.slice(8, 10)}/${t.slice(5, 7)} ${t.slice(11, 16)}` : "—";
+let STATUS = DATA.access || {};
+function renderBanks() {
+  const crypto = GROUPS[3].total, invAll = GROUPS[2].total;
+  const pockets = Object.entries(H.handmatig || {}).map(([k, v]) => [k, v.waarde]);
+  const box = (cls, name, lines, go) => { const tot = lines.reduce((a, [, v]) => a + (v || 0), 0);
+    return `<button class="acc ${cls}" data-go="${go}"><div class="an">${name}</div><div class="at">${eur2(tot)}</div>
+      ${lines.length > 1 ? `<div class="al">${lines.map(([k, v]) => `<div><span>${esc(k)}</span><span>${eur(v || 0)}</span></div>`).join("")}</div>` : ""}</button>`; };
+  $("banks").innerHTML = [
+    box("ba", "Bank A", [["Lopend", G.Lopend], ["Spaar", G.Spaar], ...pockets].filter(([, v]) => v != null), "acc:Lopend,Spaar"),
+    box("bb", "Bank B", [["Zicht", G.BankB]], "acc:BankB"),
+    box("bc", "Bank C", [["Zicht", G.BankC]], "acc:BankC"),
+    box("bel", "Beleggingen", [["ETF's", invAll], ...(crypto ? [["Crypto", crypto]] : [])], "bel"),
+  ].join("");
+  $("banks").querySelectorAll(".acc").forEach(el => el.onclick = () => { const go = el.dataset.go;
+    if (go === "bel") { location.href = FIN.href("bel"); return; }
+    state.acc = go.slice(4).split(","); state.cat = null; state.pot = null; state.all = false; renderRows(); $("txCard").scrollIntoView({ behavior: "smooth" }); });
+}
+const SERVER_URL = "";
+const NOTS = "Server niet bereikbaar: zet de verbinding aan op dit toestel en probeer opnieuw.";
+const serverUp = async (base = "") => { try { return (await fetch(base + "/api/refresh-status", { cache: "no-store", signal: AbortSignal.timeout(5000) })).ok; } catch (e) { return false; } };
+const onServer = () => !window.SITE_MODE && location.protocol.startsWith("http");
+const daysOld = t => t ? (Date.now() - new Date(t.replace(" ", "T"))) / 864e5 : null;
+const dagenGeleden = t => Math.round((new Date().setHours(12, 0, 0, 0) - new Date(t.slice(0, 10) + "T12:00")) / 864e5);  
+const bankOf = acc => ["Lopend", "Spaar"].includes(acc.split(" ")[0]) ? "Bank A" : acc.split(" ")[0];
+function bankProblems() {  
+  if (FIN.public || !Object.keys(STATUS).length) return [];
+  const today = iso(new Date()), out = [];
+  for (const [b, s] of Object.entries(STATUS)) {
+    const d = daysOld(s.laatst), oud = d == null ? "nog nooit bijgewerkt" : d > 1.5 ? `al ${dagenGeleden(s.laatst)} dagen niet bijgewerkt` : "";
+    if (s.geldig_tot && s.geldig_tot < today) out.push([b, oud || "toestemming verlopen", true]);
+    else if (oud) out.push([b, oud, false]);
+  }
+  for (const b of new Set(Object.keys(G).map(bankOf))) if (!(b in STATUS)) out.push([b, "niet gekoppeld", true]);
+  return out;
+}
+function renderRefresh() {
+  const bad = bankProblems(), times = Object.values(STATUS).map(s => s.laatst).filter(Boolean).sort(), last = times[0], al = $("alarm");  
+  const page = !onServer() && !FIN.public && DATA.generated ? daysOld(DATA.generated.replace(/(\d+)\/(\d+)\/(\d+)/, "$3-$2-$1")) : 0;  
+  const koppel = bad.some(x => x[2]);
+  al.hidden = !bad.length && !(page > 1.5);
+  al.innerHTML = al.hidden ? "" : `<span>${bad.length ? bad.map(([b, w]) => `${esc(b)}: ${w}`).join("<br>") : `Deze pagina is ${Math.round(page)} dagen oud`}</span><button class="addbtn">${koppel ? "Koppelen" : "Vernieuwen"}</button>`;
+  if (!al.hidden) al.querySelector("button").onclick = () => koppel ? location.href = FIN.href("beheer") : doRefresh();
+  $("refreshNote").textContent = window.REFRESH_MSG || (last ? `bijgewerkt ${fmtTime(last)}` : "");
+  $("refreshNote").classList.toggle("stale", !!bad.length);
+}
+async function loadStatus() {
+  if (!onServer()) return renderRefresh();
+  try { STATUS = await fetch("/api/status", { cache: "no-store" }).then(r => r.json()); } catch (e) {}
+  renderBanks(); renderRefresh();
+}
+async function doRefresh() {
+  const btn = $("refreshBtn"), note = $("refreshNote");
+  if (btn) { btn.disabled = true; btn.classList.add("spin"); }
+  if (!(await serverUp(onServer() ? "" : SERVER_URL))) {  
+    if (btn) { btn.disabled = false; btn.classList.remove("spin"); }
+    return FIN.toast(NOTS, true, 6000);
+  }
+  if (!onServer()) { location.href = SERVER_URL + "/?vernieuw=1&stijl=" + (FIN.ascii() ? "ascii" : "normaal"); return; }  
+  const FASES = { start: "starten…", banken: "banken ophalen…", koersen: "koersen ophalen…", dashboard: "bijwerken…" };
+  const get = async url => { try { return await fetch(url, { cache: "no-store" }).then(r => r.json()); } catch (e) { throw new Error(NOTS); } };
+  try {
+    let r0;
+    try { r0 = await fetch("/api/refresh", { method: "POST", headers: { "X-Dashboard": "1" } }); } catch (e) { throw new Error(NOTS); }
+    if (!r0.ok) throw new Error((await r0.json().catch(() => ({}))).fout || `serverfout ${r0.status}`);
+    const t0 = Date.now();
+    while (Date.now() - t0 < 6 * 60 * 1000) {  
+      await new Promise(r => setTimeout(r, 2000));
+      const p = await get("/api/refresh-status");
+      if (p.fase === "fout") throw new Error(p.fout || "serverfout");
+      if (!p.bezig && !["dashboard_klaar", "excel", "site", "klaar"].includes(p.fase)) throw new Error("de vernieuwing stopte onverwacht (zie logboek op de server)");
+      note.textContent = FASES[p.fase] || "";
+      if (["dashboard_klaar", "excel", "site", "klaar"].includes(p.fase)) {
+        const r = p.resultaat || {};
+        const msg = [r.ververst?.length ? `vernieuwd: ${r.ververst.join(", ")}` : "", r.overgeslagen?.length ? `limiet: ${r.overgeslagen.join(", ")}` : "",
+          r.toestemming_nodig?.length ? `opnieuw toestemming nodig: ${r.toestemming_nodig.join(", ")}` : "", r.fouten?.length ? `fout: ${r.fouten[0]}` : ""].filter(Boolean).join(" · ");
+        try { sessionStorage.setItem("refreshMsg", msg || "vernieuwd"); } catch (e) {}
+        location.reload(); return;
+      }
+    }
+    throw new Error("duurt te lang");
+  } catch (e) { if (btn) { btn.disabled = false; btn.classList.remove("spin"); } FIN.toast(e.message === NOTS ? NOTS : "Vernieuwen mislukt: " + e.message, true, 5000); renderRefresh(); }
+}
+if (!FIN.public) FIN.addAction("refresh", "Saldi vernieuwen", doRefresh, "refreshBtn");
+const recv = () => DATA.tegoeden || (DATA.tegoeden = { open: [], recent_ontvangen: [], totaal_open: 0, regels: [] });
+const recvLater = i => i.verwacht ? `verwacht ${dShort(i.verwacht)}` : "";
+function recvGroups() {  
+  const g = new Map();
+  for (const i of recv().open) { const k = i.soort === "loon" ? i.id : i.van.trim().toLowerCase(); (g.get(k) || g.set(k, []).get(k)).push(i); }
+  return [...g.values()].map(items => { const i = items[0], loon = i.soort === "loon";
+    return { items, loon, som: items.reduce((a, x) => a + x.bedrag, 0), naam: loon ? i.omschrijving.replace(/ \d{4}$/, "") : i.van,
+      wat: loon ? recvLater(i) : [...new Set(items.map(x => x.omschrijving))].join(", ") }; }).sort((a, b) => a.loon - b.loon);
+}
+function renderReceivables() {
+  const r = recv(), gs = recvGroups();
+  r.totaal_open = r.open.reduce((a, i) => a + i.bedrag, 0);
+  $("recvCard").hidden = !r.open.length && !FIN.canEdit;  
+  $("recvTotal").innerHTML = r.open.length ? `<span>${eur2(r.totaal_open)}</span>` : "";
+  $("recv").innerHTML = gs.map((g, k) => `<div class="li" data-k="${k}"><div class="mid"><div class="t">${esc(g.naam)}</div>
+      <div class="s rd">${esc(g.wat)}</div></div><div class="end">${eur2(g.som)}</div>${FIN.canEdit ? `<button class="addbtn" aria-label="${esc(g.naam)} heeft betaald">✓</button>` : ""}</div>`).join("")
+    || `<div class="empty">Niets openstaand.</div>`;
+  $("recv").querySelectorAll(".li").forEach(el => { const g = gs[+el.dataset.k];
+    el.onclick = () => g.items.length > 1 ? recvList(g) : recvItem(g.items[0]);
+    const b = el.querySelector(".addbtn"); if (b) b.onclick = e => { e.stopPropagation(); b.disabled = true; setRecv(g.items, "ontvangen", iso(new Date()), g.naam).then(ok => { if (!ok) b.disabled = false; }); }; });
+}
+async function setRecv(items, status, datum, naam) {  
+  const id = items.map(i => i.id), r = recv();
+  try { await FIN.api("tegoed_status", { id, status, ...(status === "ontvangen" ? { datum } : {}) }); } catch (e) { FIN.toast(e.message, true); return false; }
+  recvEdits++; r.open = status === "open" ? r.open.concat(items) : r.open.filter(i => !id.includes(i.id)); renderReceivables();
+  if (status === "ontvangen") FIN.toast(`${naam}: betaald`, false, 7000, ["Ongedaan maken", () => setRecv(items, "open")]);
+  return true;
+}
+function recvList(g) {  
+  const s = FIN.sheet(`<h3>${esc(g.naam)}</h3><div class="big">${eur2(g.som)}</div><div class="list" style="margin-top:6px">${g.items.map((i, k) => `<div class="li" data-k="${k}"><div class="mid"><div class="t">${esc(i.omschrijving)}</div>
+    <div class="s">${i.aangemaakt ? dShort(i.aangemaakt) : ""}</div></div><div class="end">${eur2(i.bedrag)}</div></div>`).join("")}</div>`);
+  s.querySelectorAll(".li").forEach(el => el.onclick = () => recvItem(g.items[+el.dataset.k]));
+}
+function recvItem(i) {
+  const loon = i.soort === "loon", info = [loon ? "" : `van ${esc(i.van)}`, recvLater(i), esc(i.detail || ""), i.geschat ? "bedrag is een schatting" : ""].filter(Boolean);
+  const s = FIN.sheet(`<h3>${esc(i.omschrijving)}</h3><div class="big">${eur2(i.bedrag)}</div><div class="desc">${info.join(" · ")}</div>
+    ${FIN.canEdit ? `<label>Betaald op <input class="dt" type="date" value="${iso(new Date())}" max="${iso(new Date())}"></label>
+      <div class="srow"><button class="btn" data-a="ontvangen">✓ Betaald</button>${loon ? "" : `<button class="btn soft" data-a="verwijderen">Verwijderen</button>`}</div>
+      ${i.regel ? `<div class="srow"><button class="btn soft" data-a="regel">${esc(i.regel)} niet meer automatisch</button></div>` : ""}` : ""}`);
+  const btns = s.querySelectorAll("[data-a]");
+  btns.forEach(b => b.onclick = async () => {
+    const datum = s.querySelector(".dt").value, a = b.dataset.a;
+    if (a === "ontvangen" && (!datum || datum > iso(new Date()))) return FIN.toast("Kies een geldige datum", true);
+    btns.forEach(x => x.disabled = true);
+    if (a === "regel") { try { await FIN.api("tegoed_regel", { categorie: i.regel, aan: false }); recv().regels = (recv().regels || []).filter(x => x.categorie !== i.regel); FIN.closeSheet(); render(); FIN.toast("Voortaan niet meer automatisch"); return; } catch (e) { FIN.toast(e.message, true); } }
+    else if (await setRecv([i], a, datum, i.omschrijving)) { FIN.closeSheet(); if (a === "verwijderen") FIN.toast("Verwijderd"); return; }
+    btns.forEach(x => x.disabled = false);
+  });
+}
+let recvEdits = 0;
+async function syncReceivables() {
+  if (!FIN.canEdit) return;
+  const n = recvEdits;
+  try { const r = await fetch(FIN.apiBase + "/api/tegoeden", { cache: "no-store" });
+    if (!r.ok) return;
+    const j = await r.json();
+    if (n === recvEdits && Array.isArray(j.open)) { DATA.tegoeden = j; renderReceivables(); renderBudgets(); } } catch (e) {}
+}
+$("recvAdd").hidden = !FIN.canEdit;
+$("recvAdd").onclick = () => {
+  const s = FIN.sheet(`<h3>Nog te ontvangen</h3><div class="desc">Iemand moet je nog iets terugbetalen.</div>
+    <div class="srow"><input class="om" placeholder="Omschrijving"></div>
+    <div class="srow"><input class="van" placeholder="Van wie"><input class="bd" type="number" inputmode="decimal" step="0.01" placeholder="Bedrag"></div>
+    <div class="srow"><input class="dt" type="date"></div><div class="srow"><button class="btn sv">Toevoegen</button></div>`);
+  s.querySelector(".sv").onclick = async () => { const a = { omschrijving: s.querySelector(".om").value.trim(), van: s.querySelector(".van").value.trim(), bedrag: +s.querySelector(".bd").value, verwacht: s.querySelector(".dt").value || null };
+    if (!a.omschrijving || !a.van || !a.bedrag) return FIN.toast("Vul omschrijving, van wie en bedrag in", true);
+    try { const { id } = await FIN.api("tegoed_add", a); recvEdits++; FIN.closeSheet(); recv().open.push({ ...a, id, soort: "handmatig" }); renderReceivables(); FIN.toast("Toegevoegd"); } catch (er) { FIN.toast(er.message, true); } };
+};
+function monthStats(m) {
+  let out = 0, inc = 0, saved = 0;
+  for (const t of txs) { if (t.m !== m) continue;
+    if (t.c === "Inkomsten") inc += t.a;
+    else if (t.c === "Beleggen & sparen") saved += -t.a;
+    else if (!NOT_SPENDING.has(t.c)) out += -t.a; }
+  return { out, inc, saved };
+}
+const last12 = months.slice(0, 12);
+let SPEND_MODE = "out";
+function renderMonthly() {
+  const ms = last12.slice().reverse(), st = ms.map(monthStats), sel = ms.indexOf(state.month);
+  const read = i => { const s = st[i], net = s.inc - s.out;
+    if (SPEND_MODE === "out") { $("spendBig").textContent = eur(s.out); $("spendSub").textContent = `${MLONG[+ms[i].slice(5) - 1]} ${ms[i].slice(0, 4)}`; }
+    else { $("spendBig").innerHTML = `<span class="${sgn(net)}">${sgnEur(net)}</span>`; $("spendSub").textContent = `${MLONG[+ms[i].slice(5) - 1]} ${ms[i].slice(0, 4)} · in ${eur(s.inc)} · uit ${eur(s.out)}`; } };
+  read(sel < 0 ? ms.length - 1 : sel);
+  FIN.bars($("monthly"), { labels: ms, height: 120, selected: sel, xlabel: i => MONTHS[+ms[i].slice(5) - 1],
+    series: [SPEND_MODE === "out" ? { vals: st.map(s => s.out), color: "var(--accent)" }
+                                   : { vals: st.map(s => s.inc), color: "var(--pos)" }, ...(SPEND_MODE === "out" ? [] : [{ vals: st.map(s => s.out), color: "var(--neg)" }])],
+    onScrub: i => read(i == null ? (sel < 0 ? ms.length - 1 : sel) : i),
+    onPick: i => { state.month = ms[i]; state.weekOffset = 0; render(); } });
+}
+document.querySelectorAll("#spendMode button").forEach(b => b.onclick = () => { SPEND_MODE = b.dataset.m;
+  document.querySelectorAll("#spendMode button").forEach(x => x.classList.toggle("on", x === b)); renderMonthly(); });
+function renderCats() {
+  const s = {}; for (const t of txs) if (t.m === state.month && !NOT_SPENDING.has(t.c)) s[t.c] = (s[t.c] || 0) - t.a;
+  const rows = Object.entries(s).filter(([, v]) => v > 0.5).sort((a, b) => b[1] - a[1]);
+  const few = !state.cats && rows.length > 4;  
+  $("moreCats").hidden = !few; $("moreCats").textContent = `Alle ${rows.length} categorieën`;
+  $("cats").innerHTML = rows.length ? rows.slice(0, few ? 3 : 99).map(([c, v]) => `<div class="li cat" data-c="${esc(c)}"><div class="av">${catIcon(c)}</div><div class="mid"><div class="t">${esc(c)}</div>
+      <div class="track"><i style="width:${v / rows[0][1] * 100}%"></i></div></div><div class="end">${eur(v)}</div></div>`).join("")
+    : `<div class="empty">Geen uitgaven deze maand.</div>`;
+  $("cats").querySelectorAll(".cat").forEach(r => r.onclick = () => { const c = r.dataset.c;
+    txSheet(`${catIcon(c)} ${c}`, mLabel(state.month), txs.filter(t => t.m === state.month && t.c === c), () => { state.cat = c; state.pot = null; state.acc = null; renderRows(); $("txCard").scrollIntoView({ behavior: "smooth" }); }); });
+}
+$("moreCats").onclick = () => { state.cats = true; renderCats(); };
+const VERSCHIL = { dagen: 7, euro: 20, deel: .25 };  
+const SOORT = { "Boodschappen": "eten", "Eten & drinken": "eten", "Transport": "vervoer", "Shopping": "shopping", "Gezondheid & verzorging": "gezondheid",
+  "Reizen & verblijf": "reizen", "Uitgaan & tickets": "uitgaan", "Studie": "studie" };  
+function refunded() {  
+  const L = txs.map(t => ({ d: t.d, n: t.n.trim().toLowerCase(), c: t.c, a: t.a, t })), out = L.filter(x => x.a < 0 && !isYearlyTx(x.t));
+  for (const x of L.filter(x => x.a > 0 && (x.c in SOORT || x.c === "Inkomsten")).sort((a, b) => a.d.localeCompare(b.d))) {
+    const vast = x.c === "Inkomsten";  
+    const koop = out.filter(p => p.n === x.n && p.d <= x.d && (p.c in SOORT || p.c === "Voorgeschoten") && (vast ? Math.abs(p.a + x.a) < .005 : -p.a > x.a - .005)).sort((a, b) => b.d.localeCompare(a.d))[0];
+    if (koop) koop.a += x.a; else if (!vast) out.push(x);
+  }
+  return out;
+}
+function whatChanged() {
+  if (FIN.public) return null;
+  const banken = DATA.access || {}, laatst = Object.values(banken).map(s => s.laatst);
+  if (!laatst.length || laatst.some(t => !t) || Object.keys(G).some(k => !(bankOf(k) in banken))) return null;
+  const tot = new Date(laatst.sort()[0].slice(0, 10) + "T12:00"); tot.setDate(tot.getDate() - 1);  
+  const nu = iso(tot).slice(0, 7); if (nu !== THIS_MONTH) return null;
+  const vm = new Date(+nu.slice(0, 4), +nu.slice(5) - 2, 1, 12), vorig = iso(vm).slice(0, 7);
+  const n = Math.min(tot.getDate(), daysIn(vorig)); if (n < VERSCHIL.dagen) return null;
+  const in_ = (d, m) => d.slice(0, 7) === m && +d.slice(8) <= n, eerste = {}, som = {};
+  for (const t of txs) if (!eerste[t.acc] || t.d < eerste[t.acc]) eerste[t.acc] = t.d;
+  const regels = (DATA.tegoeden || {}).regels || [], anders = new Set(regels.filter(r => r.vanaf <= `${nu}-${String(n).padStart(2, "0")}`).map(r => SOORT[r.categorie]));
+  for (const x of refunded()) { const k = SOORT[x.c], a = in_(x.d, nu), b = in_(x.d, vorig); if (!k || anders.has(k) || !(a || b)) continue;
+    if (eerste[x.t.acc] > `${vorig}-01`) return null;  
+    (som[k] = som[k] || [0, 0])[a ? 0 : 1] -= x.a; }
+  if (!Object.values(som).some(v => v[1] > 0) || !Object.values(som).some(v => v[0] > 0)) return null;
+  const [k, v] = Object.entries(som).map(([k, [a, b]]) => [k, a - b, Math.max(a, b)]).filter(([, v, m]) => Math.abs(v) >= VERSCHIL.euro && Math.abs(v) >= m * VERSCHIL.deel)
+    .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0] || [];
+  return k ? `${eur(Math.abs(v))} ${v < 0 ? "minder" : "meer"} aan ${k} dan vorige maand, t/m ${n} ${MONTHS[+nu.slice(5) - 1]}` : null;
+}
+function renderChange() { const z = whatChanged(); $("hchange").hidden = !z; $("hchange").textContent = z || ""; }
+const daysIn = m => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate();
+const isYearlyTx = t => (PROFILE.jaarlijkse_kosten || []).find(y => t.n.toLowerCase().includes(y.trefwoord));
+const inPot = (b, t) => b.overzetten_naar ? (t.c === "Beleggen & sparen" && b.overzetten_naar.some(k => t.n.toLowerCase().includes(k)))
+  : b.categorieen.includes(t.c) && (!b.alleen || b.alleen.some(k => t.n.toLowerCase().includes(k)));
+const isMine = (b, m) => b.soort || !b.categorieen.every(c => ((DATA.tegoeden || {}).regels || []).some(r => r.categorie === c && r.vanaf.slice(0, 7) <= m));
+function sinking(m = state.month) {
+  const sp = (PROFILE.budgetten || []).filter(b => b.soort === "spaarpot"), monthly = b => b.per === "week" ? b.bedrag * daysIn(m) / 7 : b.bedrag;
+  const daily = potState(m).filter(p => !p.soort), over = Math.max(0, daily.reduce((a, p) => a + p.spent - p.avail, 0));
+  const sum = keep => txs.filter(t => t.m === m && keep(t)).reduce((x, t) => x - t.a, 0);
+  const bought = b => b.overzetten_naar ? 0 : sum(t => inPot(b, t)), room = b => Math.max(0, monthly(b) - bought(b));  
+  const first = sp.filter(b => b.naam !== "Sparen"), firstTot = first.reduce((a, b) => a + room(b), 0);
+  const eatFirst = Math.min(over, firstTot); let rest = over - eatFirst;
+  const res = {};
+  for (const b of sp) {
+    const full = monthly(b);
+    const eaten = first.includes(b) ? (firstTot ? eatFirst * room(b) / firstTot : 0) : (() => { const e = Math.min(rest, room(b)); rest -= e; return e; })();
+    const spent = bought(b), moved = (b.overzetten_naar || []).length ? sum(t => inPot(b, t)) : 0;
+    res[b.naam] = { full, eaten, spent, moved, balance: full - eaten - spent };
+  }
+  return res;
+}
+const asideText = (cut, nu, perDag, maand) => cut > 0.5 ? `${eur(cut)} ging eraf: over je budget` : !nu ? `in ${maand}` : `eind ${maand}` + (perDag >= 0.5 ? `, als je onder ${eur(perDag)} per dag blijft` : "");
+let SINK = {};
+function potState(m) {
+  const isCurrent = m === THIS_MONTH;
+  const dim = daysIn(m), day = isCurrent ? new Date().getDate() : dim, frac = day / dim;
+  const yearly = PROFILE.jaarlijkse_kosten || [];
+  const isYearly = t => yearly.some(y => t.n.toLowerCase().includes(y.trefwoord));
+  const spentCats = b => txs.filter(t => t.m === m && inPot(b, t) && !isYearly(t)).reduce((a, t) => a - t.a, 0);
+  const yearlyShare = name => yearly.filter(y => y.pot === name).reduce((a, y) => a + (y.jouw_deel ?? y.bedrag) / 12, 0);
+  return (PROFILE.budgetten || []).filter(b => isMine(b, m)).map(b => {
+    if (b.soort === "spaarpot") return { ...b, ...SINK[b.naam], budget: b.bedrag, avail: b.bedrag, isCurrent, frac, day, dim };
+    const budget = b.per === "week" ? b.bedrag * dim / 7 : b.bedrag;
+    const spent = spentCats(b) + yearlyShare(b.naam), avail = budget;
+    const pct = avail > 0 ? spent / avail : (spent > 0 ? 9 : 0);
+    let status = "ok";
+    if (b.soort === "doel") status = spent >= budget ? "good" : (spent >= budget * frac ? "ok" : "warn");
+    else if (spent > avail + 2) status = "over";  
+    else if (spent > avail) status = "warn";
+    else if (isCurrent && !b.vast && spent > avail * frac * 1.15 + 5 && frac < 0.97) status = "warn";
+    return { ...b, budget, avail, spent, pct, status, frac, day, dim, isCurrent };
+  });
+}
+function weekRange(offset) {  
+  const now = new Date(); now.setHours(12, 0, 0, 0);
+  const mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7) + offset * 7);
+  const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+  const isCurrent = offset === 0, day = isCurrent ? ((now.getDay() + 6) % 7) + 1 : 7;
+  return { from: iso(mon), to: iso(sun), mon, sun, isCurrent, day };
+}
+const WEEK = 12 / 52;  
+function potStateWeek(r) {
+  const yearly = PROFILE.jaarlijkse_kosten || [];
+  const isYearly = t => yearly.some(y => t.n.toLowerCase().includes(y.trefwoord));
+  const yearlyShare = name => yearly.filter(y => y.pot === name).reduce((a, y) => a + (y.jouw_deel ?? y.bedrag) / 52, 0);
+  const frac = r.day / 7;
+  return (PROFILE.budgetten || []).filter(b => isMine(b, r.to.slice(0, 7))).map(b => {
+    if (b.soort === "spaarpot") return { ...b, ...SINK[b.naam], budget: b.bedrag, avail: b.bedrag, isCurrent: r.isCurrent, frac, day: r.day, dim: 7 };
+    const budget = b.per === "week" ? b.bedrag : b.bedrag * WEEK;
+    const spent = txs.filter(t => t.d >= r.from && t.d <= r.to && inPot(b, t) && !isYearly(t)).reduce((a, t) => a - t.a, 0) + yearlyShare(b.naam);
+    const avail = budget, pct = avail > 0 ? spent / avail : 0;
+    let status = "ok";
+    if (b.soort === "doel") status = spent >= budget ? "good" : "ok";
+    else if (spent > avail + 2) status = "over";
+    else if (spent > avail) status = "warn";
+    else if (r.isCurrent && !b.vast && spent > avail * frac * 1.15 + 3 && frac < 0.95) status = "warn";
+    return { ...b, bedrag: b.per === "week" ? b.bedrag : b.bedrag * WEEK, budget, avail, spent, pct, status, frac, day: r.day, dim: 7, isCurrent: r.isCurrent };
+  });
+}
+function renderBudgets() {
+  SINK = sinking();
+  const week = state.period === "week", r = weekRange(state.weekOffset);
+  const pots = week ? potStateWeek(r) : potState(state.month), p0 = pots[0] || {};
+  const fmtShort = d => `${d.getDate()} ${MONTHS[d.getMonth()]}`, mi = months.indexOf(state.month);
+  $("weekLabel").textContent = week ? `${fmtShort(r.mon)} – ${fmtShort(r.sun)}` : mLabel(state.month);
+  document.querySelector('#weekNav [data-w="1"]').disabled = week ? state.weekOffset >= 0 : mi <= 0;
+  document.querySelector('#weekNav [data-w="-1"]').disabled = !week && mi >= months.length - 1;
+  const flex = pots.filter(p => !p.soort), save = pots.filter(p => p.soort);
+  const fAvail = flex.reduce((a, p) => a + p.avail, 0), fSpent = flex.reduce((a, p) => a + p.spent, 0), left = fAvail - fSpent;
+  const daysLeft = p0.isCurrent ? (p0.dim - p0.day + 1) : 0;
+  $("bLeft").innerHTML = `<span class="${left < 0 ? "neg" : ""}">${eur(Math.abs(left))}</span>`;
+  const tot = week ? "zondag" : `${p0.dim} ${MONTHS[+state.month.slice(5) - 1]}`;
+  $("bSub").textContent = left > 0 && daysLeft > 1 ? `${eur(left / daysLeft)} per dag t/m ${tot}` : `${left >= 0 ? "over" : "te veel"} van ${eur(fAvail)}`;
+  $("bBar").innerHTML = `<div class="track"><i style="width:${Math.min(100, fSpent / Math.max(fAvail, 1) * 100)}%;background:${left < 0 ? "var(--neg)" : fSpent > fAvail * (p0.frac || 1) * 1.1 && p0.isCurrent ? "var(--amber)" : "var(--accent)"}"></i></div>` +
+    (p0.isCurrent ? `<s style="left:${p0.frac * 100}%"></s>` : "");
+  $("budget").innerHTML = flex.map(p => `<div class="pot ${p.status}" data-pot="${esc(p.naam)}"><div class="ph"><span class="nm">${p.icoon || ""} ${esc(p.naam)}</span>
+      <span class="vv"><b>${eur(p.spent)}</b> <span class="sub">/ ${eur(p.avail)}</span></span></div>
+      <div class="track"><i style="width:${Math.min(100, p.pct * 100)}%"></i></div></div>`).join("");
+  const doel = save.filter(p => p.soort === "spaarpot"), opzij = doel.reduce((a, p) => a + p.balance, 0), cut = doel.reduce((a, p) => a + p.eaten, 0), nu = state.month === THIS_MONTH;
+  const mLeft = week ? potState(state.month).filter(p => !p.soort).reduce((a, p) => a + p.avail - p.spent, 0) : left, dLeft = daysIn(state.month) - new Date().getDate() + 1;
+  $("saveBox").hidden = !save.length;
+  $("sBig").innerHTML = `<span class="${opzij < 0 ? "neg" : ""}">${eur(opzij)}</span>`;
+  $("sSub").textContent = asideText(cut, nu, mLeft / dLeft, MLONG[+state.month.slice(5) - 1]);
+  $("save").innerHTML = save.map(p => { const sink = p.soort === "spaarpot";
+    const wat = sink ? [p.spent > 0.5 ? `${eur(p.spent)} gekocht` : "", p.moved > 0.5 ? `${eur(p.moved)} al overgezet` : "", p.eaten > 0.5 ? `${eur(p.eaten)} eraf` : ""].filter(Boolean).join(" · ") : `doel ${eur(p.avail)}`;
+    const v = sink ? p.balance : p.spent;
+    return `<div class="li" data-pot="${esc(p.naam)}"><div class="mid"><div class="t">${p.icoon || ""} ${esc(p.naam)}</div>${wat ? `<div class="s">${wat}</div>` : ""}</div><div class="end ${v < 0 ? "neg" : ""}">${eur(v)}</div></div>`; }).join("");
+  document.querySelectorAll("#budget .pot, #save .li").forEach(el => el.onclick = () => potSheet(pots.find(p => p.naam === el.dataset.pot), week, r));
+}
+function potSheet(p, week, r) {
+  const b = (PROFILE.budgetten || []).find(x => x.naam === p.naam);
+  const list = txs.filter(t => (week ? (t.d >= r.from && t.d <= r.to) : t.m === state.month) && inPot(b, t));
+  const per = week ? $("weekLabel").textContent : mLabel(state.month);
+  const s = txSheet(`${p.icoon || ""} ${p.naam}`, per, list, () => { state.pot = p.naam; state.cat = null; state.acc = null; renderRows(); $("txCard").scrollIntoView({ behavior: "smooth" }); },
+    p.soort === "spaarpot" ? `<div class="desc">${esc(b.opmerking || "Spaarzakje: vult elke maand aan.")}</div>`
+      : `<div class="desc"><b>${eur2(p.spent)}</b> van ${eur2(p.avail)} · ${esc(b.categorieen.join(", "))}${list.some(isYearlyTx) ? "<br>Jaarlijkse kosten tellen als 1/12 per maand." : ""}</div>`,
+    FIN.canEdit ? `<div class="sec">Budget aanpassen</div><div class="srow"><input class="bd" type="number" inputmode="decimal" step="1" value="${b.bedrag}">
+      <select class="per"><option value="maand" ${b.per !== "week" ? "selected" : ""}>per maand</option><option value="week" ${b.per === "week" ? "selected" : ""}>per week</option></select></div>
+      <div class="srow"><button class="btn soft sv">Opslaan</button></div>` : "");
+  const sv = s.querySelector(".sv"); if (sv) sv.onclick = async () => { const bedrag = +s.querySelector(".bd").value, per = s.querySelector(".per").value;
+    try { await FIN.api("profiel_bedrag", { groep: "budgetten", naam: b.naam, bedrag, per }); b.bedrag = bedrag; b.per = per; b.per_maand = per === "week" ? bedrag * 52 / 12 : bedrag;
+      FIN.closeSheet(); FIN.toast("Budget aangepast"); render(); } catch (e) { FIN.toast(e.message, true); } };
+}
+document.querySelectorAll("#periodToggle button").forEach(b => b.addEventListener("click", () => {
+  state.period = b.dataset.p; state.weekOffset = 0;
+  document.querySelectorAll("#periodToggle button").forEach(x => x.classList.toggle("on", x === b));
+  renderBudgets(); try { localStorage.setItem("budgetPeriod", state.period); } catch (e) {}
+}));
+document.querySelectorAll("#weekNav button").forEach(b => b.addEventListener("click", () => {
+  if (state.period === "week") { state.weekOffset = Math.min(0, state.weekOffset + +b.dataset.w); renderBudgets(); return; }
+  const i = months.indexOf(state.month) - +b.dataset.w;  
+  if (i < 0 || i >= months.length) return;
+  state.month = months[i]; render();
+}));
+try { if (localStorage.getItem("budgetPeriod") === "week") { state.period = "week";
+  document.querySelectorAll("#periodToggle button").forEach(x => x.classList.toggle("on", x.dataset.p === "week")); } } catch (e) {}
+let ROWLIST = [];
+const today = iso(new Date()), yest = iso(new Date(Date.now() - 864e5));
+const dayHead = d => d === today ? "Vandaag" : d === yest ? "Gisteren" : `${["zo","ma","di","wo","do","vr","za"][new Date(d + "T12:00").getDay()]} ${dLong(d)}`;
+const txRow = (t, i) => `<div class="li tx" data-tx="${i}"><div class="av">${catIcon(t.c)}</div><div class="mid"><div class="t tn">${esc(t.n)}</div>
+  <div class="s">${esc(t.c)}</div></div>
+  <div class="end ${t.a > 0 ? "in" : ""}">${t.a > 0 ? "+" : ""}${eur2(t.a)}</div></div>`;
+function txListHtml(list, limit) {
+  let h = "", last = null;
+  list.slice(0, limit).forEach((t, i) => { if (t.d !== last) { last = t.d; h += `<div class="grp">${dayHead(t.d)}</div>`; } h += txRow(t, i); });
+  return h;
+}
+function renderRows() {
+  const q = $("q").value.trim().toLowerCase();
+  const pot = state.pot && (PROFILE.budgetten || []).find(b => b.naam === state.pot);
+  const wr = state.period === "week" && pot ? weekRange(state.weekOffset) : null;
+  const accs = state.acc;
+  const list = txs.filter(t => (state.all || q || (wr ? (t.d >= wr.from && t.d <= wr.to) : t.m === state.month)) && (state.intern || t.c !== "Intern" || pot) && (!state.cat || t.c === state.cat) && (!accs || accs.includes(t.acc))
+    && (!pot || inPot(pot, t)) && (!q || (t.n + " " + t.o).toLowerCase().includes(q)));
+  const label = pot ? `${pot.icoon || ""} ${pot.naam}` : state.cat ? `${catIcon(state.cat)} ${state.cat}` : accs ? ACC_NAME[accs[0]] || accs[0] : "";
+  $("catChip").innerHTML = label ? `<button class="fchip on" id="clearCat">${esc(label)} ✕</button>` : "";
+  const cc = $("clearCat"); if (cc) cc.onclick = () => { state.cat = null; state.pot = null; state.acc = null; renderRows(); };
+  $("allMonths").classList.toggle("on", state.all); $("allMonths").textContent = state.all || q ? "Alle maanden" : mLabel(state.month);
+  ROWLIST = list;
+  $("rows").innerHTML = txListHtml(list, state.shown) || `<div class="empty">Niets gevonden.</div>`;
+  $("moreRows").hidden = list.length <= state.shown;
+  $("moreRows").textContent = `Meer tonen (${list.length - state.shown})`;
+}
+$("rows").addEventListener("click", e => { const r = e.target.closest(".tx"); if (r) txDetail(ROWLIST[+r.dataset.tx]); });
+$("moreRows").onclick = () => { state.shown += 60; renderRows(); };
+$("allMonths").onclick = () => { state.all = !state.all; state.shown = 5; renderRows(); };
+let qt; $("q").addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(() => { state.shown = $("q").value.trim() ? 40 : 5; renderRows(); }, 120); });
+function txSheet(title, sub, list, onAll, top = "", bottom = "") {
+  list = list.slice().sort((a, b) => b.d.localeCompare(a.d));
+  const tot = list.reduce((a, t) => a - t.a, 0);
+  const s = FIN.sheet(`<h3>${esc(title)}</h3><div class="sub">${esc(sub)} · ${list.length} transactie${list.length === 1 ? "" : "s"}</div>
+    <div class="big">${eur2(tot)}</div>${top}<div class="list" style="margin-top:6px">${txListHtml(list, 200) || `<div class="empty">Geen transacties.</div>`}</div>
+    ${bottom}<div class="srow"><button class="btn soft all">Toon in transacties</button></div>`);
+  s.querySelectorAll(".tx").forEach(r => r.onclick = () => txDetail(list[+r.dataset.tx]));
+  s.querySelector(".all").onclick = () => { FIN.closeSheet(); onAll(); };
+  return s;
+}
+const recvPeople = () => { const seen = new Map();  
+  for (const i of [...(recv().regels || []), ...recv().open, ...(recv().recent_ontvangen || [])]) if (i.soort !== "loon" && !seen.has(i.van.trim().toLowerCase())) seen.set(i.van.trim().toLowerCase(), i.van.trim());
+  return [...seen.values()].slice(0, 6); };
+function advance(t, bedrag) {  
+  const own = Math.round((t.a + bedrag) * 100) / 100;
+  if (own <= -0.01) { txs.splice(txs.indexOf(t) + 1, 0, { ...t, a: -bedrag, c: "Voorgeschoten" }); t.a = own; } else t.c = "Voorgeschoten";
+}
+async function lend(t, s, van) {
+  const bedrag = +s.querySelector(".bd").value, cat = t.c, rule = s.querySelector(".rule").checked;
+  if (!van || !(bedrag > 0) || bedrag > -t.a + 0.005) return FIN.toast(van ? "Vul een bedrag in, hoogstens wat je betaalde" : "Vul in wie", true);
+  try {
+    const { id } = await FIN.api("tegoed_add", { omschrijving: t.n, bedrag, van, uitgave: t.id }); recvEdits++;
+    recv().open.push({ id, omschrijving: t.n, bedrag, van, soort: "handmatig", aangemaakt: t.d }); advance(t, bedrag);
+    if (rule) { await FIN.api("tegoed_regel", { categorie: cat, van }); const vanaf = THIS_MONTH + "-01"; recv().regels = (recv().regels || []).filter(x => x.categorie !== cat).concat({ categorie: cat, van, vanaf });
+      for (const x of txs) if (x.c === cat && x.a < 0 && x.d >= vanaf) x.c = "Voorgeschoten"; await syncReceivables(); }
+    FIN.closeSheet(); renderReceivables(); render(); FIN.toast(rule ? `${van}: voortaan vanzelf voor ${cat}` : `${van} moet je nog ${eur2(bedrag)}`);
+  } catch (e) { FIN.toast(e.message, true); }
+}
+const CATS = DATA.categorieen || [...new Set(txs.map(t => t.c))].sort();
+function txDetail(t) {
+  const ed = FIN.canEdit;
+  const s = FIN.sheet(`<div class="sub">${dayHead(t.d)} · ${esc(ACC_NAME[t.acc] || t.acc)}</div><h3 style="margin-top:4px">${esc(t.n)}</h3>
+    <div class="big ${t.a > 0 ? "pos" : ""}">${t.a > 0 ? "+" : ""}${eur2(t.a)}</div>
+    <div class="desc">${esc(t.o)}</div>
+    ${ed && t.a < 0 && t.id && !NOT_SPENDING.has(t.c) ? `<div class="sec">Wie betaalt je terug?</div>
+      <div class="srow"><input class="bd" type="number" inputmode="decimal" step="0.01" value="${(-t.a).toFixed(2)}" aria-label="Bedrag"><button class="btn soft half">De helft</button></div>
+      <label><input type="checkbox" class="rule"> Altijd voor ${esc(t.c)}</label>
+      <div class="opts">${recvPeople().map(p => `<div class="opt who">${esc(p)}</div>`).join("")}</div>
+      <div class="srow"><input class="van" placeholder="Iemand anders"><button class="btn soft rv">Toevoegen</button></div>` : ""}
+    <div class="sec">Categorie</div>
+    ${ed ? `<div class="opts">${CATS.map(c => `<div class="opt ${c === t.c ? "on" : ""}" data-c="${esc(c)}">${catIcon(c)} ${esc(c)}</div>`).join("")}</div>
+      <label><input type="checkbox" class="always"> Altijd zo voor “${esc(t.n)}”</label>` : `<div>${catIcon(t.c)} ${esc(t.c)}</div>`}
+    ${ed ? `<div class="sec">Naam</div><div class="srow"><input class="nm" value="${esc(t.n)}"><button class="btn soft sv" style="flex:none;width:auto">Opslaan</button></div>` : ""}
+    <div class="srow"><button class="btn soft sim">Alle “${esc(t.n.slice(0, 28))}”</button></div>`);
+  s.querySelectorAll(".opt[data-c]").forEach(o => o.onclick = async () => {
+    const c = o.dataset.c, always = s.querySelector(".always").checked;
+    try {
+      if (always) await FIN.api("regel_add", { categorie: c, trefwoord: t.n });
+      if (t.id) await FIN.api("tx_categorie", { id: t.id, categorie: c });
+      for (const x of txs) if (x === t || (always && x.n === t.n)) x.c = c;
+      FIN.closeSheet(); FIN.toast(always ? `Alle “${t.n}” → ${c}` : `→ ${c}`); render();
+    } catch (e) { FIN.toast(e.message, true); }
+  });
+  const sv = s.querySelector(".sv"); if (sv) sv.onclick = async () => { const naam = s.querySelector(".nm").value.trim();
+    try { await FIN.api("tx_naam", { id: t.id, naam }); t.n = naam || t.n; FIN.closeSheet(); FIN.toast("Naam opgeslagen"); renderRows(); } catch (e) { FIN.toast(e.message, true); } };
+  const half = s.querySelector(".half"); if (half) half.onclick = () => { s.querySelector(".bd").value = (-t.a / 2).toFixed(2); };
+  s.querySelectorAll(".who").forEach(o => o.onclick = () => lend(t, s, o.textContent));
+  const rv = s.querySelector(".rv"); if (rv) rv.onclick = () => lend(t, s, s.querySelector(".van").value.trim());
+  s.querySelector(".sim").onclick = () => { FIN.closeSheet(); $("q").value = t.n; state.all = true; state.cat = null; state.pot = null; state.acc = null; renderRows(); $("txCard").scrollIntoView({ behavior: "smooth" }); };
+}
+function render() { state.shown = 5; renderChange(); renderBudgets(); renderMonthly(); renderCats(); renderRows(); }
+renderHero(); renderBanks(); renderRefresh(); loadStatus(); renderReceivables(); render(); syncReceivables();
+try { const m = sessionStorage.getItem("refreshMsg"); if (m) { window.REFRESH_MSG = m; sessionStorage.removeItem("refreshMsg"); renderRefresh(); FIN.toast(m); } } catch (e) {}
+if (onServer() && new URLSearchParams(location.search).has("vernieuw")) {
+  history.replaceState(null, "", location.pathname);
+  document.addEventListener("fin:ready", doRefresh, { once: true });
+}
+let rw = innerWidth, rt; addEventListener("resize", () => { if (innerWidth === rw) return; rw = innerWidth; clearTimeout(rt); rt = setTimeout(() => { renderHero(); renderMonthly(); }, 150); });
+</script>
+</body>
+</html>
